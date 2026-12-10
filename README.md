@@ -7,7 +7,10 @@ Repository triển khai và đánh giá các phương pháp **Conversational Ret
 - **Thiết kế kiến trúc pipeline & phân công:** [IDEA.md](IDEA.md)
 - **Quy tắc cho AI Agent:** [AGENTS.md](AGENTS.md) và thư mục [.agents/rules/](.agents/rules/)
 
-> **Phạm vi hiện tại:** Mã nguồn baseline chính thức và bộ công cụ chấm điểm/kiểm tra định dạng cho **Sub-track 2a** đã sẵn sàng tại `src/reteco/starter_kit/` và `src/reteco/utilities/`. Các module pipeline mở rộng theo `IDEA.md` (Dense Embedding + FAISS `IndexFlatIP`, LLM Query Rewriting, Weighted RRF Fusion, Cross-Encoder Reranker) đang được tổ chức khung mã nguồn trong `src/reteco/`. Phần sinh câu trả lời và LLM Judge cho **2b/2c** chưa được triển khai.
+> **Phạm vi hiện tại:**
+> - Mã nguồn baseline chính thức và bộ công cụ chấm điểm/kiểm tra định dạng cho **Sub-track 2a** đã sẵn sàng tại `src/reteco/starter_kit/` và `src/reteco/utilities/`.
+> - Phần khảo sát dữ liệu (EDA chất lượng dữ liệu, phân tích độ dài/chunking và thống kê 11 domain) đã có tại `scripts/` và `reports/eda/`.
+> - Các module pipeline mở rộng theo [IDEA.md](IDEA.md) (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`, LLM Query Rewriting bằng **Gemma 4**, Weighted RRF Fusion, Cross-Encoder Reranker, và đánh giá đối chứng **Cranfield**) hiện đang ở dạng khung/stub trong `src/reteco/`. Phần sinh câu trả lời và LLM Judge cho **2b/2c** chưa được triển khai.
 
 ---
 
@@ -34,6 +37,8 @@ Yêu cầu **Python 3.13+** (`.python-version`) và [`uv`](https://docs.astral.s
 ```bash
 uv sync
 ```
+
+> **Lưu ý về dependencies:** `pyproject.toml` hiện mới khai báo các gói phục vụ official baseline và khung cấu hình (`pyserini`, `gensim`, `pytrec-eval-terrier`, `pydantic-settings`, `huggingface-hub`, `pyarrow`, `tqdm`). Các thư viện cho pipeline mở rộng (`faiss-cpu`, `voyageai`, `google-genai`, `sentence-transformers`, `torch`) hoặc vẽ biểu đồ EDA (`numpy`, `matplotlib`) chưa được thêm vào `pyproject.toml`. Ngoài ra, entry point `reteco = "reteco:main"` trong `pyproject.toml` hiện đang trỏ tới file mẫu `src/reteco/__init__.py` chứ chưa trỏ tới `src/reteco/main.py`.
 
 Nếu chưa có dữ liệu tại `reteco_data/`, tải từ Hugging Face:
 
@@ -118,27 +123,38 @@ uv run python src/reteco/utilities/format_checker.py \
 ├── TASK.md                           # Đặc tả bài toán RETECO Track 2 & quy cách nộp bài
 ├── TODO.md                           # Checklist nội dung nghiên cứu & thực nghiệm CS419
 ├── IDEA.md                           # Thiết kế kiến trúc pipeline & CLI dự kiến
-├── pyproject.toml                    # Cấu hình dự án Python >=3.13 & uv
+├── pyproject.toml                    # Cấu hình dự án Python >=3.13 & uv (hiện mới có deps cho baseline)
 ├── reteco_data/
 │   ├── split_manifest.json           # Metadata chia tập & danh sách ID theo domain
 │   └── track2_recor/<domain>/        # documents.jsonl, benchmark_{train,dev}.json, qrels_{train,dev}.txt
+├── scripts/
+│   ├── domain_stats.py               # Thống kê corpus, hội thoại, turn depth & qrels cho 11 domain
+│   └── eda/
+│       ├── eda_data_quality.py       # EDA chất lượng dữ liệu & báo cáo tổng hợp
+│       └── eda_chunking.py           # EDA phân bố độ dài & đánh giá chiến lược chunking
+├── reports/
+│   └── eda/
+│       ├── data_quality/             # Báo cáo & biểu đồ chất lượng dữ liệu
+│       └── chunking/                 # Báo cáo & biểu đồ khảo sát chunking
+├── tests/                            # Thư mục kiểm thử (hiện đang trống)
 └── src/reteco/
+    ├── __init__.py                   # Entry point mẫu của uv (`Hello from reteco!`)
     ├── starter_kit/
     │   └── official_baseline.py      # [Đã có] Baseline Lucene BM25 + pytrec_eval
     ├── utilities/
     │   ├── scorer.py                 # [Đã có] Chấm nDCG@10 & breakdown theo turn T1..T5+
     │   ├── format_checker.py         # [Đã có] Kiểm tra định dạng file run TREC 6 cột
     │   └── ir_metrics.py             # [Đã có] Các hàm tính metric IR thuần Python
-    ├── config.py                     # [Khung] Cấu hình pydantic-settings (get_settings)
+    ├── config.py                     # [Khung] Template pydantic-settings (`get_settings()`, chưa điền cấu hình RETECO)
     ├── models.py                     # [Stub] Pydantic schemas (Document, Turn, ScoredDoc, RunConfig)
     ├── main.py                       # [Stub] CLI điều phối (retrieve | fuse | rerank | eval)
     ├── data_loader.py                # [Stub] Nạp dữ liệu theo domain & split
     ├── mornitoring.py                # [Stub] Structured logging phục vụ tái lập
-    ├── query_processing/             # [Stub] base.py, simple.py (raw/concat), rewriter.py (LLM QR)
-    ├── indexing/                     # [Stub] bm25_indexer.py (Lucene), dense_indexer.py (FAISS IndexFlatIP)
+    ├── query_processing/             # [Stub] base.py, simple.py (raw/concat), rewriter.py (Gemma 4 QR)
+    ├── indexing/                     # [Stub] bm25_indexer.py (Lucene), dense_indexer.py (Voyage AI + FAISS IndexFlatIP)
     ├── retrieval/                    # [Stub] base.py, bm25.py, dense.py
     ├── ranking/                      # [Stub] fusion.py (Weighted RRF), reranker.py (Cross-Encoder)
     └── evaluation/                   # [Stub] trec_io.py, analyzer.py (11 domains, T1..T5+, Error Analysis)
 ```
 
-> Khi các module trong `src/reteco/` được hoàn thiện theo `IDEA.md`, pipeline sẽ chạy qua CLI `src/reteco/main.py` với cơ chế cache-first tại `artifacts/`, lưu run tại `runs/` và log tái lập tại `logs/experiments.jsonl`.
+> Khi các module trong `src/reteco/` được hoàn thiện theo `IDEA.md`, pipeline sẽ chạy qua CLI `src/reteco/main.py` với cơ chế cache-first tại `artifacts/`, lưu run tại `runs/` và log tái lập tại `logs/experiments.jsonl`; đồng thời phần đánh giá đối chứng **Cranfield** (`MAP`, `P`, `R`, `F1`) được tách biệt hoàn toàn khỏi `reteco_data/` và `summary.json` của RETECO.
