@@ -17,7 +17,7 @@ Follow the layout defined in `IDEA.md` under `src/reteco/`:
   - `rewriter.py`: `LLMQueryRewriter` with JSONL disk caching under `artifacts/queries/<domain>/`.
 - `indexing/`:
   - `bm25_indexer.py`: Build per-domain Lucene index and export corpus/term statistics (unique terms before/after filtering, retention %, sample terms) for the CS419 report.
-  - `dense_indexer.py`: Batch-encode per-domain corpus into L2-normalized FAISS `IndexFlatIP` (`faiss.index` + `doc_ids.json`).
+  - `dense_indexer.py`: Batch-encode per-domain corpus via Voyage AI (`voyage-4-large`, `input_type="document"`) into L2-normalized FAISS `IndexFlatIP` (`faiss.index` + `doc_ids.json`), saving checkpoints per domain/batch.
 - `retrieval/`:
   - `base.py`: `BaseRetriever` interface.
   - `bm25.py`: `BM25Retriever` querying cached Lucene index.
@@ -28,8 +28,9 @@ Follow the layout defined in `IDEA.md` under `src/reteco/`:
 - `evaluation/`:
   - `trec_io.py`: Read/write 6-column TREC runs (`qid Q0 doc_id rank score run_id`).
   - `analyzer.py`: Generate per-domain breakdown, turn-depth breakdown (`T1..T5+`), and qualitative Best/Worst case comparisons across runs.
+  - `cranfield.py` (optional standalone module): Run isolated evaluation on Cranfield (`MAP`, `P`, `R`, `F1`) without mixing into `reteco_data/` or modifying `src/reteco/utilities/`.
 - `mornitoring.py`: Structured JSONL logger writing experiment records to `logs/experiments.jsonl`. (Preserve filename `mornitoring.py` unless all imports are updated together.)
-- `main.py`: CLI entry point supporting `retrieve`, `fuse`, `rerank`, `eval` with `--domain all|<domain>` and `--force` cache override.
+- `main.py`: CLI entry point supporting `retrieve`, `fuse`, `rerank`, `eval` with `--domain all|<domain>|<comma-separated domains>` (e.g., `drones,law,economics`) and `--force` cache override.
 
 ## Code Quality & Reuse
 

@@ -20,7 +20,7 @@
 - [ ]  **Bài toán đồ án được chọn (1/5):**
     - Chọn bài toán số 2: **So sánh các cách tiếp cận** trên cùng ngữ liệu và độ đo:
         1. *Probabilistic Lexical:* Lucene BM25.
-        2. *Dense Semantic:* Dense Embedding *(ví dụ: Gemini Embedding)*.
+        2. *Dense Semantic:* Dense Embedding *(Voyage AI `voyage-4-large`)*.
         3. *Hybrid & Two-stage:* Kết hợp BM25 + Dense (RRF Fusion) và Cross-Encoder Reranker.
         4. *Đối chiếu ngữ cảnh hội thoại:* Raw/Concat History vs. Query Rewriting.
 - [ ]  **Miền tri thức được áp dụng:**
@@ -39,7 +39,7 @@
     - Chiến lược tiền xử lý truy vấn hội thoại:
         - Cách 1 (Baseline: chỉ dùng `query` hiện tại.
         - *Cách 2 :* Nối `conversation_history` + `query` hiện tại.
-        - *Cách 3(Query Rewriting):* Dùng LLM viết lại `(H_{<t}, q_t) -> q'_t` thành câu truy vấn độc lập, giải quyết đồng tham chiếu (coreference) trước khi tách term / mã hóa vector.
+        - *Cách 3 (Query Rewriting):* Dùng LLM (**Gemma 4**) viết lại `(H_{<t}, q_t) -> q'_t` thành câu truy vấn độc lập, giải quyết đồng tham chiếu (coreference) và mở rộng thuật ngữ kỹ thuật trước khi tách term / mã hóa vector.
 - [ ]  **Thuật toán chọn term:**
     - Viết **mã giả (Pseudocode)** cho quy trình phân tích & chọn term `EXTRACT_TERMS(D, S, P)` tương ứng với bộ phân tích của Lucene/NLTK.
 - [ ]  **Danh sách term & thống kê tỷ lệ:**
@@ -64,7 +64,7 @@
 
 - [ ]  **Trình bày & đối chiếu 3 lớp mô hình:**
     1. **2-Poisson (BM25):** Mô hình xác suất dựa trên từ vựng (Probabilistic Lexical).
-    2. **Dense Embedding (Gemini Embedding):** Mô hình không gian vector ngữ nghĩa (Dense Semantic).
+    2. **Dense Embedding (Voyage AI `voyage-4-large`):** Mô hình không gian vector ngữ nghĩa (Dense Semantic).
     3.  **Cross-Encoder Hybrid (RRF) + Reranker:** Kết hợp tín hiệu từ vựng + ngữ nghĩa và tinh chỉnh xếp hạng bằng tương tác chéo (Cross-Attention) giữa cặp `(query, doc)`.
 - [ ]  **Biểu diễn tài liệu và câu truy vấn:**
     - Vẽ sơ đồ biến đổi dữ liệu cho từng mô hình:
@@ -131,7 +131,7 @@
         - Độ dài câu truy vấn & phân bố số lượng theo độ sâu lượt thoại ($T_1, T_2, T_3, T_4, T_5+$).
         - Thống kê nhãn `qrels_*.txt` (nhị phân 0/1, trung bình số tài liệu liên quan / lượt thoại).
 - [ ]  **Cài đặt & chiến lược thử nghiệm:**
-    - **Tech stack chốt:** Python 3.13+ (`uv`, Pydantic), **Pyserini / Lucene** (BM25), **FAISS `IndexFlatIP`** (Exact Dense Search), **Gemini API** (Embedding & Query Rewriting), **Sentence-Transformers / PyTorch** (Cross-Encoder Reranker), `pytrec_eval`, `scorer.py`, `format_checker.py`.
+    - **Tech stack chốt:** Python 3.13+ (`uv`, Pydantic), **Pyserini / Lucene** (BM25), **FAISS `IndexFlatIP`** (Exact Dense Search), **Voyage AI API** (`voyage-4-large` Embedding), **Google AI Studio** (`Gemma 4` Query Rewriting), **Sentence-Transformers / PyTorch** (Cross-Encoder Reranker), `pytrec_eval`, `scorer.py`, `format_checker.py`.
     - Chiến lược thực nghiệm gọn (Greedy Search):
         1. Chạy Baseline **BM25** (Raw Query vs. Concat History vs. Query Rewriting) – đối chiếu với baseline chính thức.
         2. Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting).
