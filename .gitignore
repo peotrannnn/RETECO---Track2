@@ -15,6 +15,7 @@ dist/
 
 # Data, Indexes, Runs & Logs
 reteco_data/
+cranfield_data/
 artifacts/
 baselines_official/
 runs/
