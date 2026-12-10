@@ -1,11 +1,14 @@
 # TODO – Đồ án CS419: So sánh các cách tiếp cận Truy xuất Tài liệu Hội thoại (RETECO – Sub-track 2a)
 
 > **Quy tắc tái lập (Reproducibility):** Ghi log đầy đủ `model versions`, `query_rewriting_prompt`, `preprocessing`, `index_config`, `random_seed` và `API dates` cho mọi lần chạy.
-> 
+>
+> **Định hướng thuyết trình (25 phút) & Trọng tâm Rubric:**
+> - Cấu trúc **5 mục** khớp 1–1 với yêu cầu đồ án; lấy **Mục 3 (Mô hình và công thức xếp hạng – 3.5đ)** làm trọng tâm chính.
+> - Sử dụng **1 Running Example xuyên suốt** (chọn 1 lượt thoại thực tế `turn_id >= 2` có đại từ/tham chiếu ngữ cảnh + `gold_doc` tương ứng từ RETECO) cho các ví dụ minh họa ở Mục 2, 3 và 4.
 
 ---
 
-## 1) Phát biểu bài toán tìm tài liệu
+## 1) Giới thiệu đồ án & Phát biểu bài toán tìm tài liệu *(1đ)*
 
 - [ ]  **Mô tả bài toán (Problem Description):**
     - Trình bày đặc thù của **Truy xuất tài liệu hội thoại dựa trên suy luận** (Sub-track 2a – RECOR): câu truy vấn ở lượt $t$ thường ngắn, chứa đại từ tham chiếu phụ thuộc vào lịch sử hội thoại (`conversation_history`) và đòi hỏi suy luận để khớp với đoạn văn bản liên quan.
@@ -25,7 +28,7 @@
 
 ---
 
-## 2) Chọn Term
+## 2) Chọn Term và lý giải *(1.5đ cơ bản; phần so sánh 2 cách chọn term là Optional)*
 
 - [ ]  **Loại term được chọn và lý giải:**
     - *Nhánh Lexical (BM25):* **Stemmed/Lemmatized & Filtered Unigrams** (theo chuẩn Lucene English Analyzer trong `official_baseline.py`).
@@ -47,11 +50,17 @@
     | `drones` | ... | ... | ... | ...% |
     | *... (10 domain còn lại)* | ... | ... | ... | ...% |
     | **Trung bình (11 domains)** | *(tổng)* | ... | ... | ...% *(trung bình cộng)* |
-    - Trích xuất **10–15 ví dụ term tiêu biểu** trên từng domain và nhận xét ngắn về đặc trưng từ vựng kỹ thuật.
+    - Trích xuất **10–15 ví dụ term tiêu biểu** trên từng domain và nhận xét ngắn về đặc trưng từ vựng kỹ thuật.
+- [ ]  **Ví dụ minh họa thực tế (Running Example – Bước 1):**
+    - Chọn 1 lượt thoại thực tế (`turn_id >= 2`, có đại từ/tham chiếu ngữ cảnh) và 1 `gold_doc` tương ứng từ RETECO; trình bày quá trình biến đổi ra danh sách term sau khi lọc & chuẩn hóa theo `Raw`, `Concat` và `Query Rewriting`.
+- [ ]  **[Optional – Làm nếu đủ thời gian] So sánh 2 cách chọn Term:**
+    - Chạy đối chứng thêm trên BM25 (ví dụ: *Stemmed & Filtered Unigrams* vs. *Unfiltered Unigrams* hoặc *Unigrams vs. Bigrams*) để so sánh thống kê lượng term và điểm `nDCG@10`.
 
 ---
 
-## 3) Mô hình truy xuất tài liệu
+## 3) Mô hình và công thức xếp hạng *(Trọng tâm chính – 3.5đ)*
+
+### 3.1) Mô hình truy xuất tài liệu
 
 - [ ]  **Trình bày & đối chiếu 3 lớp mô hình:**
     1. **2-Poisson (BM25):** Mô hình xác suất dựa trên từ vựng (Probabilistic Lexical).
@@ -70,7 +79,7 @@
 
 ---
 
-## 4) Công thức xếp hạng
+### 3.2) Công thức xếp hạng
 
 - [ ]  **Công thức cơ sở (Base Formula):**
     - *BM25:* Bắt đầu từ Probability Odds $O(R=1 \mid d, q) = \frac{p(d \mid R=1, q)p(R=1 \mid q)}{p(d \mid R=0, q)p(R=0 \mid q)}$, tóm tắt các bước rút gọn từ giả thiết 2-Poisson (Elite vs. Non-Elite) sang hàm bão hòa.
@@ -83,10 +92,12 @@
         - $\text{score}_{\text{RRF}}(d, q) = \sum_{m \in \{\text{BM25}, \text{Dense}\}} \frac{w_m}{k_{\text{RRF}} + \text{rank}_m(d)}$.
 - [ ]  **Công thức xếp hạng tài liệu cuối cùng ($RSV(d, q)$):**
     - Viết tường minh $RSV_{\text{BM25}}(d, q)$, $RSV_{\text{Dense}}(d, q)$, $RSV_{\text{Hybrid}}(d, q)$ và $RSV_{\text{Rerank}}(d, q)$, kèm miền giá trị và ý nghĩa các siêu tham số ($k_1, b, k_{\text{RRF}}, w_m$).
+- [ ]  **Ví dụ minh họa thực tế (Running Example – Bước 2):**
+    - Dùng lại chính cặp `(query / rewritten_query, gold_doc)` ở Mục 2 để tính minh họa bằng số thực tế: `tf`, `df`, `|d|`, `avg_dl` $\rightarrow$ điểm $RSV_{\text{BM25}}$; độ đo $\cos(v_d, v_q)$ cho Dense; thứ hạng hai nguồn $\rightarrow$ điểm RRF; và điểm Cross-Encoder Reranker.
 
 ---
 
-## 5) Lập chỉ mục và xử lý câu truy vấn
+## 4) Lập chỉ mục và xử lý câu truy vấn *(2đ)*
 
 *(Triển khai bằng thư viện: Pyserini/Lucene + FAISS `IndexFlatIP`, tách chỉ mục độc lập theo 11 domain; trình bày rõ cơ chế bên dưới trên slide).*
 
@@ -105,10 +116,12 @@
         - *Lexical Search (Lucene):* Tra cứu FST lấy postings list, gom ứng viên chứa term truy vấn và cộng dồn điểm BM25 (tối ưu cắt tỉa bằng Block-Max WAND).
         - *Exact Vector Search (FAISS `IndexFlatIP`):* Chuẩn hóa L2 vector truy vấn $v_q$ $\rightarrow$ tính tích vô hướng ma trận $S = V_D \cdot v_q^T$ (tương đương Cosine Similarity) với độ phức tạp $O(N \cdot d)$ tối ưu hóa bằng SIMD/BLAS $\rightarrow$ dùng Max-Heap chọn Top-$k$.
     - Kiểm tra hợp lệ file kết quả bằng `src/reteco/utilities/format_checker.py` (đúng định dạng `<conv_id>_turn_<turn_id>`, không trùng `doc_id`, không thiếu turn, không dùng corpus ngoài).
+- [ ]  **Ví dụ minh họa thực tế (Running Example – Bước 3):**
+    - Minh họa trực tiếp trên Running Example ở Mục 2–3: trích mẫu Term Dictionary + Postings List thực tế từ Lucene index, thông tin vector + ánh xạ `doc_ids.json` từ FAISS, và trace trọn vẹn lượt truy vấn qua các bước đến dòng kết quả trong `run.trec`.
 
 ---
 
-## 6) Thử nghiệm và đánh giá
+## 5) Thử nghiệm, đánh giá và diễn giải kết quả *(2đ)*
 
 - [ ]  **Mô tả & khảo sát ngữ liệu thử nghiệm (RETECO Track 2: RECOR):**
     - Tổng quan: Tiếng Anh, 11 lĩnh vực (6 BRIGHT + 5 StackExchange), 507,141 tài liệu.
@@ -124,11 +137,14 @@
         2. Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting).
         3. Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$).
         4. Bật **Cross-Encoder Reranker** trên Top-50/100 của cấu hình Hybrid tốt nhất.
-- [ ]  **Bảng kết quả đánh giá theo các độ đo:**
+- [ ]  **Đánh giá bắt buộc trên bộ ngữ liệu Cranfield (`MAP, P, R, F1`):**
+    - Viết pipeline/script đánh giá riêng trên bộ **Cranfield** (1,400 tài liệu / 225 truy vấn), tách biệt hoàn toàn với `reteco_data/` và không chỉnh sửa `src/reteco/utilities/`.
+    - Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc: **`MAP`**, **`P` (Precision)**, **`R` (Recall)**, **`F1`** (nêu rõ ngưỡng cutoff/cách tính).
+- [ ]  **Bảng kết quả đánh giá trên ngữ liệu chính RETECO:**
     - Trình bày công thức các độ đo: **nDCG@10** (chỉ số chính thức – **Macro-average trên 11 lĩnh vực**), **MAP@10**, **Recall@10**, **MRR** (và **P@10**).
     - *Bảng 1:* So sánh tổng hợp các cấu hình trên tập Dev (BM25, Dense, Hybrid, Hybrid+Rerank; có/không có Query Rewriting).
     - *Bảng 2 (Chẩn đoán sâu):* Phân rã `nDCG@10` theo **11 lĩnh vực** và theo **độ sâu lượt thoại ($T_1 \rightarrow T_5+$)** để chứng minh tác dụng của Query Rewriting và Dense/Hybrid ở các lượt thoại sâu.
-- [ ]  **Phân tích trường hợp kết quả cao và thấp (Error Analysis):**
+- [ ]  **Phân tích trường hợp kết quả cao và thấp trên ngữ liệu riêng RETECO (Error Analysis):**
     - Chọn **2 Best Cases**: Ví dụ trường hợp Query Rewriting + Dense/Hybrid giải quyết tốt đại từ tham chiếu và suy luận ngữ nghĩa mà BM25 bỏ sót.
     - Chọn **2 Worst Cases**: Phân tích cụ thể nguyên nhân (ví dụ: *Reasoning Gap* quá sâu, *Query Rewriting* làm lệch ý gốc, hoặc *Domain Shift* khiến Reranker giảm điểm trên domain chuyên biệt).
     - So sánh trực tiếp Top-3/Top-5 tài liệu trả về của BM25 vs. Dense vs. Hybrid cho cùng một `qid`.
