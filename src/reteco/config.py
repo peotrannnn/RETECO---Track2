@@ -1,34 +1,124 @@
-"""
-Centralized configuration for retrieval module.
-Use pydantic-settings for validation and management of configuration values.
-"""
+"""Centralized configuration for the RETECO Track 2 (RECOR) retrieval pipeline."""
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from __future__ import annotations
+
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DOMAINS: tuple[str, ...] = (
+    "biology",
+    "drones",
+    "earth_science",
+    "economics",
+    "hardware",
+    "law",
+    "medicalsciences",
+    "politics",
+    "psychology",
+    "robotics",
+    "sustainable_living",
+)
+
+REPRESENTATIVE_DOMAINS: tuple[str, ...] = ("drones", "law", "economics")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+
 
 class Settings(BaseSettings):
-    """
-    Settings for the retrieval module.
-    """
+    """Application settings loaded from environment variables and `.env`."""
 
-    # Add your configuration variables here
-    # Example:
-    # database_url: str = "sqlite:///./test.db"
-    # api_key: str = "your_api_key"
     env: str = "development"
+    random_seed: int = 20270101
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # Directory layout
+    project_root: Path = PROJECT_ROOT
+    reteco_data_dir: Path = PROJECT_ROOT / "reteco_data"
+    cranfield_data_dir: Path = PROJECT_ROOT / "cranfield_data"
+    artifacts_dir: Path = PROJECT_ROOT / "artifacts"
+    runs_dir: Path = PROJECT_ROOT / "runs"
+    logs_dir: Path = PROJECT_ROOT / "logs"
+
+    # Lexical BM25 parameters (matched to official_baseline.py defaults)
+    bm25_k1: float = 0.9
+    bm25_b: float = 0.4
+    bm25_top_k: int = 1000
+
+    # Dense embedding & FAISS IndexFlatIP parameters
+    voyage_api_key: str | None = Field(default=None, alias="VOYAGE_API_KEY")
+    dense_model_name: str = "voyage-4-large"
+    dense_dim: int = 1024
+    dense_batch_size: int = 64
+    dense_max_batch_tokens: int = 90000
+    dense_query_batch_size: int = 64
+    dense_max_retries: int = 6
+    dense_top_k: int = 1000
+
+    # Query rewriting (Member 1 / Gemma 4)
+    google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
+    qr_model_name: str = "gemma-4"
+
+    # Weighted RRF Fusion parameters
+    rrf_alpha: float = 0.5
+    rrf_k: int = 60
+    rrf_top_k: int = 1000
+
+    # Cross-Encoder Reranker parameters
+    reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
+    rerank_top_k: int = 50
+    rerank_batch_size: int = 32
+    rerank_max_length: int = 512
+    rerank_device: str | None = None
+
+    # Retrieval / evaluation defaults
+    retrieve_top_k: int = 1000
+    eval_k_values: tuple[int, ...] = (1, 5, 10, 25, 50, 100)
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_prefix="RETECO_",
+        populate_by_name=True,
+        extra="ignore",
+    )
 
     @property
     def is_production(self) -> bool:
-        """
-        Check if the application is running in production mode.
-        """
+        """Check if the application is running in production mode."""
         return self.env == "production"
+
+    def track2_domain_dir(self, domain: str) -> Path:
+        """Return the raw RETECO Track 2 data directory for a domain."""
+        return self.reteco_data_dir / "track2_recor" / domain
+
+    def index_dir(self, domain: str, kind: Literal["bm25", "dense"]) -> Path:
+        """Return the cached index directory for a RETECO domain."""
+        sub = "bm25_lucene" if kind == "bm25" else f"dense_{self.dense_model_name}"
+        return self.artifacts_dir / "indexes" / domain / sub
+
+    def query_cache_path(
+        self, domain: str, split: str, query_mode: Literal["raw", "concat", "qr"]
+    ) -> Path:
+        """Return the JSONL query cache path for a domain, split, and query mode."""
+        return self.artifacts_dir / "queries" / domain / f"{split}_{query_mode}.jsonl"
+
+    def run_dir(self, run_id: str) -> Path:
+        """Return the output directory for a run ID."""
+        return self.runs_dir / run_id
+
+    def domain_run_dir(self, run_id: str, domain: str) -> Path:
+        """Return the per-domain run output directory."""
+        return self.runs_dir / run_id / domain
+
+    def experiments_log_path(self) -> Path:
+        """Return the path to the reproducibility JSONL experiment log."""
+        return self.logs_dir / "experiments.jsonl"
+
 
 @lru_cache()
 def get_settings() -> Settings:
-    """
-    Get the settings instance with caching to avoid reloading.
-    """
+    """Return cached Settings instance."""
     return Settings()

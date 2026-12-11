@@ -27,8 +27,9 @@ Follow the layout defined in `IDEA.md` under `src/reteco/`:
   - `reranker.py`: `CrossEncoderReranker` reranking Top-K candidates from an existing `run.trec` (fail fast if missing).
 - `evaluation/`:
   - `trec_io.py`: Read/write 6-column TREC runs (`qid Q0 doc_id rank score run_id`).
+  - `eval_runner.py`: Wrap `format_checker.py`, `scorer.py`, and `pytrec_eval` to produce per-domain `metrics.json`, macro `summary.json`, and `logs/experiments.jsonl` records.
   - `analyzer.py`: Generate per-domain breakdown, turn-depth breakdown (`T1..T5+`), and qualitative Best/Worst case comparisons across runs.
-  - `cranfield.py` (optional standalone module): Run isolated evaluation on Cranfield (`MAP`, `P`, `R`, `F1`) without mixing into `reteco_data/` or modifying `src/reteco/utilities/`.
+  - `cranfield.py`: Run isolated full-dataset evaluation on Cranfield (`MAP`, `P`, `R`, `F1` without `@k`, across all 1,400 docs) without mixing into `reteco_data/` or modifying `src/reteco/utilities/`.
 - `mornitoring.py`: Structured JSONL logger writing experiment records to `logs/experiments.jsonl`. (Preserve filename `mornitoring.py` unless all imports are updated together.)
 - `main.py`: CLI entry point supporting `retrieve`, `fuse`, `rerank`, `eval` with `--domain all|<domain>|<comma-separated domains>` (e.g., `drones,law,economics`) and `--force` cache override.
 

@@ -137,9 +137,9 @@
         2. Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting).
         3. Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$).
         4. Bật **Cross-Encoder Reranker** trên Top-50/100 của cấu hình Hybrid tốt nhất.
-- [ ]  **Đánh giá bắt buộc trên bộ ngữ liệu Cranfield (`MAP, P, R, F1`):**
+- [ ]  **Đánh giá bắt buộc trên bộ ngữ liệu Cranfield (`MAP, P, R, F1` trên toàn bộ tập dữ liệu, không cắt `@k`):**
     - Viết pipeline/script đánh giá riêng trên bộ **Cranfield** (1,400 tài liệu / 225 truy vấn), tách biệt hoàn toàn với `reteco_data/` và không chỉnh sửa `src/reteco/utilities/`.
-    - Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc: **`MAP`**, **`P` (Precision)**, **`R` (Recall)**, **`F1`** (nêu rõ ngưỡng cutoff/cách tính).
+    - Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc trên toàn bộ tập dữ liệu (không dùng `@k`): **`MAP`** (toàn bộ 1,400 tài liệu), **`P` (Precision)**, **`R` (Recall)**, **`F1`** (`set_P`, `set_recall`, `set_F` — nêu rõ ngưỡng điểm `score_threshold` / `positive_only` dùng để lọc tập trả về).
 - [ ]  **Bảng kết quả đánh giá trên ngữ liệu chính RETECO:**
     - Trình bày công thức các độ đo: **nDCG@10** (chỉ số chính thức – **Macro-average trên 11 lĩnh vực**), **MAP@10**, **Recall@10**, **MRR** (và **P@10**).
     - *Bảng 1:* So sánh tổng hợp các cấu hình trên tập Dev (BM25, Dense, Hybrid, Hybrid+Rerank; có/không có Query Rewriting).

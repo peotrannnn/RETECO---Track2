@@ -31,7 +31,7 @@ description: Apply when scoring runs, validating TREC files, computing domain or
   1. Per-domain `nDCG@10` table across all 11 domains (`summary.json`).
   2. Turn-depth `nDCG@10` breakdown by buckets `T1`, `T2`, `T3`, `T4`, `T5+` (using the `turn_bucket` convention in `src/reteco/utilities/scorer.py`).
   3. Error analysis helper extracting **Best Cases** and **Worst Cases** on RETECO with side-by-side Top-3/Top-5 retrieved documents across BM25, Dense, and Hybrid for identical `qid`s.
-  4. **Mandatory Cranfield Benchmark (`MAP`, `P`, `R`, `F1`)**: Evaluate the retrieval models on the standalone Cranfield collection (`1,400` docs / `225` queries) in a separate evaluation module/script, strictly isolated from `reteco_data/`, RETECO `summary.json`, and `src/reteco/utilities/`.
+  4. **Mandatory Cranfield Benchmark (`MAP`, `P`, `R`, `F1` — full dataset, no `@k`)**: Evaluate the retrieval models on the standalone Cranfield collection (`1,400` docs / `225` queries) in a separate evaluation module (`evaluation/cranfield.py`), strictly isolated from `reteco_data/`, RETECO `summary.json`, and `src/reteco/utilities/`, computing `MAP` over all `1,400` documents and full-set `P`, `R`, `F1` (`set_P`, `set_recall`, `set_F`) via score threshold / `positive_only` rather than `@k`.
 
 ## 4. Reproducibility Logging (`mornitoring.py` -> `logs/experiments.jsonl`)
 
