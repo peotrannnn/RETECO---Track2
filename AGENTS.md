@@ -25,7 +25,7 @@ Detailed domain rules live in `.agents/rules/`.
 - `reteco_data/track2_recor/<domain>/`: Official corpus (`documents.jsonl`), conversations (`benchmark_{train,dev}.json`), relevance labels (`qrels_{train,dev}.txt`), and `reteco_data/split_manifest.json` (`seed: 20270101`).
 - `src/reteco/starter_kit/official_baseline.py`: Working official BM25 baseline (`k1=0.9, b=0.4`) + `pytrec_eval`. **Keep intact as reference parity.**
 - `src/reteco/utilities/`: Working pure-Python evaluation tools (`scorer.py`, `format_checker.py`, `ir_metrics.py`). **Reuse rather than duplicating.**
-- `src/reteco/`: CS419 modular pipeline (`main.py`, `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `query_processing/`, `indexing/`, `retrieval/`, `ranking/`, `evaluation/`). Currently mostly stubbed; implement according to `IDEA.md`.
+- `src/reteco/`: CS419 modular pipeline (`main.py`, `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `query_processing/`, `indexing/`, `retrieval/`, `ranking/`, `evaluation/`). Sub-track 2a modules (both Member 1 and Member 2) are implemented and unit-tested according to `IDEA.md`; Sub-tracks 2b/2c remain unimplemented.
 
 ## Non-Negotiable Constraints
 

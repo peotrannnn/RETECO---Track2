@@ -7,11 +7,20 @@ Repository triển khai và đánh giá các phương pháp **Conversational Ret
 - **Thiết kế kiến trúc pipeline & phân công:** [IDEA.md](IDEA.md)
 - **Quy tắc cho AI Agent:** [AGENTS.md](AGENTS.md) và thư mục [.agents/rules/](.agents/rules/)
 
-> **Phạm vi hiện tại:**
-> - Mã nguồn baseline chính thức và bộ công cụ chấm điểm/kiểm tra định dạng cho **Sub-track 2a** đã sẵn sàng tại `src/reteco/starter_kit/` và `src/reteco/utilities/`.
-> - Phần khảo sát dữ liệu (EDA chất lượng dữ liệu, phân tích độ dài/chunking và thống kê 11 domain) đã có tại `scripts/` và `reports/eda/`.
-> - Phần **khung dùng chung & pipeline Thành viên 2** theo [IDEA.md](IDEA.md) đã triển khai xong và có unit test tại `tests/test_member2_pipeline.py`: `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF), `ranking/reranker.py` (Cross-Encoder Reranker), `evaluation/{trec_io,eval_runner,cranfield}.py` (chấm **Cranfield** `MAP, P, R, F1` trên toàn bộ 1,400 tài liệu không cắt `@k`), và CLI `src/reteco/main.py`.
-> - Các module của **Thành viên 1** (`query_processing/rewriter.py` Gemma 4, `indexing/bm25_indexer.py`, `retrieval/bm25.py`, `evaluation/analyzer.py`) hiện vẫn ở dạng stub chờ ghép nối. Phần sinh câu trả lời và LLM Judge cho **2b/2c** chưa được triển khai.
+> **Phạm vi & tiến độ hiện tại (Cập nhật 2026-12-11):**
+> - **Mã nguồn Sub-track 2a đã hoàn thiện 100%** cho cả hai nhánh (11/11 unit tests pass tại `tests/test_member1_pipeline.py` & `tests/test_member2_pipeline.py`):
+>   - *Khung dùng chung & Thành viên 2:* `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `main.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF), `ranking/reranker.py` (Cross-Encoder Reranker), `evaluation/{trec_io,eval_runner,cranfield}.py`.
+>   - *Thành viên 1:* `indexing/bm25_indexer.py` (tự nhận JDK, cache chỉ mục Lucene/Gensim & xuất thống kê term), `retrieval/bm25.py` (khớp parity `official_baseline.py`), `query_processing/rewriter.py` (**Gemma 4 `gemma-4-31b-it`**, prompt `recor-qr-v1`, 8 luồng + checkpoint từng turn), `evaluation/analyzer.py` (CLI `analyze` xuất Bảng 1, Bảng 2 `11 domains × T1..T5+`, Best/Worst cases & Running Example), và `cranfield --model bm25`.
+> - **EDA dữ liệu:** Đã hoàn tất tại `scripts/` và `reports/eda/`.
+> - **Thực nghiệm đã chạy:**
+>   - Build xong chỉ mục BM25 + xuất bảng thống kê term cho **11/11 domains** (`507,141` docs) tại [reports/analysis/bm25_term_stats.md](reports/analysis/bm25_term_stats.md).
+>   - **Cranfield (`1,400` docs / `225` queries):** `cranfield_bm25` đạt `MAP = 0.25566`, `Rprec = 0.23915` (`positive_only=True`: `P = 0.00769`, `R = 0.96227`, `F1 = 0.01517`; sweep ngưỡng `11.552375`: `F1 = 0.20059`).
+>   - **RETECO `train` (`drones, law, economics`, `464` turns):** `train_bm25_raw` (`0.13401`), `train_bm25_qr` (`0.30334`, đã cache `train_qr.jsonl` cho 3 domain này), `train_bm25_concat` (`0.34919`), `train_fuse_bm25_concat_bm25_qr_a0.6_k60` (`0.34993`) — báo cáo tại [reports/analysis/train_bm25_3modes/analysis_report.md](reports/analysis/train_bm25_3modes/analysis_report.md).
+>   - **RETECO `dev` (11 domains, `858` turns):** `dev_bm25_raw` (`0.18267`), `dev_bm25_concat` (`0.43787`) — báo cáo tại [reports/analysis/dev_bm25_baseline/analysis_report.md](reports/analysis/dev_bm25_baseline/analysis_report.md).
+> - **Việc còn lại cần chạy tiếp:**
+>   1. `dev_bm25_qr` (`858` turns / 11 domains) bằng `GOOGLE_API_KEY` hiện có (để chốt đủ 3 bản BM25 trên `dev` và tạo cache `dev_qr.jsonl`).
+>   2. Nhánh **Dense (`voyage-4-large`) + Hybrid RRF** trên `train`, `dev` (11 domains) và `Cranfield` — đang chờ gắn payment method trên Voyage AI Dashboard (`Billing`) để mở Tier 1 (`3M TPM / 2,000 RPM`, vẫn trong gói **200M free tokens**; hiện đang bị giới hạn `3 RPM / 10K TPM`).
+>   3. **Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`)** Top-50/100 trên máy **GPU** (Colab L4/A100; máy local hiện chạy PyTorch CPU), sau đó chạy `reteco analyze` tổng hợp cuối và đưa vào slide/báo cáo. Phần **2b/2c** chưa triển khai.
 
 ---
 
@@ -137,10 +146,12 @@ uv run python src/reteco/utilities/format_checker.py \
 │       ├── eda_data_quality.py       # EDA chất lượng dữ liệu & báo cáo tổng hợp
 │       └── eda_chunking.py           # EDA phân bố độ dài & đánh giá chiến lược chunking
 ├── reports/
-│   └── eda/
-│       ├── data_quality/             # Báo cáo & biểu đồ chất lượng dữ liệu
-│       └── chunking/                 # Báo cáo & biểu đồ khảo sát chunking
+│   ├── eda/
+│   │   ├── data_quality/             # Báo cáo & biểu đồ chất lượng dữ liệu
+│   │   └── chunking/                 # Báo cáo & biểu đồ khảo sát chunking
+│   └── analysis/                     # Bảng thống kê term BM25 & báo cáo phân tích train/dev
 ├── tests/
+│   ├── test_member1_pipeline.py      # Unit tests cho BM25, Gemma 4 QR, Analyzer & Cranfield BM25
 │   └── test_member2_pipeline.py      # Unit tests cho Dense, RRF, Cross-Encoder, Cranfield & CLI
 └── src/reteco/
     ├── __init__.py                   # Re-export `main` từ `reteco.main`
@@ -152,14 +163,14 @@ uv run python src/reteco/utilities/format_checker.py \
     │   └── ir_metrics.py             # [Đã có] Các hàm tính metric IR thuần Python
     ├── config.py                     # [Đã có] Settings (DOMAINS, paths, hyperparams, seed)
     ├── models.py                     # [Đã có] Pydantic schemas (Document, Turn, ScoredDoc, RunConfig, ...)
-    ├── main.py                       # [Đã có] CLI điều phối (retrieve | fuse | rerank | eval | cranfield)
+    ├── main.py                       # [Đã có] CLI điều phối (retrieve | fuse | rerank | eval | analyze | cranfield)
     ├── data_loader.py                # [Đã có] Nạp dữ liệu RETECO theo domain & split + Cranfield
     ├── mornitoring.py                # [Đã có] Structured logging ra `logs/experiments.jsonl`
-    ├── query_processing/             # [Đã có] base.py, simple.py (raw/concat) | [Stub] rewriter.py (Gemma 4 QR)
-    ├── indexing/                     # [Đã có] dense_indexer.py (Voyage AI + FAISS IndexFlatIP) | [Stub] bm25_indexer.py
-    ├── retrieval/                    # [Đã có] base.py, dense.py | [Stub] bm25.py
+    ├── query_processing/             # [Đã có] base.py, simple.py (raw/concat), rewriter.py (Gemma 4 QR)
+    ├── indexing/                     # [Đã có] bm25_indexer.py (Lucene + term stats), dense_indexer.py (Voyage AI + FAISS)
+    ├── retrieval/                    # [Đã có] base.py, bm25.py, dense.py
     ├── ranking/                      # [Đã có] fusion.py (Weighted RRF), reranker.py (Cross-Encoder)
-    └── evaluation/                   # [Đã có] trec_io.py, eval_runner.py, cranfield.py | [Stub] analyzer.py
+    └── evaluation/                   # [Đã có] trec_io.py, eval_runner.py, cranfield.py, analyzer.py
 ```
 
 > Pipeline chạy qua CLI `src/reteco/main.py` với cơ chế cache-first tại `artifacts/`, lưu run tại `runs/` và log tái lập tại `logs/experiments.jsonl`; đồng thời phần đánh giá đối chứng **Cranfield** (`MAP`, `P`, `R`, `F1` trên toàn bộ 1,400 tài liệu, không cắt `@k`) được tách biệt hoàn toàn vào `runs/cranfield/` khỏi `reteco_data/` và `summary.json` của RETECO.

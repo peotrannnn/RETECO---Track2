@@ -5,6 +5,22 @@
 > **Định hướng thuyết trình (25 phút) & Trọng tâm Rubric:**
 > - Cấu trúc **5 mục** khớp 1–1 với yêu cầu đồ án; lấy **Mục 3 (Mô hình và công thức xếp hạng – 3.5đ)** làm trọng tâm chính.
 > - Sử dụng **1 Running Example xuyên suốt** (chọn 1 lượt thoại thực tế `turn_id >= 2` có đại từ/tham chiếu ngữ cảnh + `gold_doc` tương ứng từ RETECO) cho các ví dụ minh họa ở Mục 2, 3 và 4.
+>
+> ---
+>
+> ## Trạng thái tiến độ & Thực nghiệm (Cập nhật 2026-12-11)
+>
+> - **Code pipeline Sub-track 2a:** Đã hoàn thiện 100% cả phần Thành viên 1 & Thành viên 2 (`11/11` unit tests pass tại `tests/test_member1_pipeline.py` và `tests/test_member2_pipeline.py`).
+> - **Đã chạy xong:**
+>   - Lập chỉ mục BM25 (11/11 domains, `507,141` docs, `147.92s`, `308.69 MB`) & xuất bảng thống kê term + 15 ví dụ/domain tại `reports/analysis/bm25_term_stats.md` (`84.80%` retention trung bình).
+>   - **Cranfield (`1,400` docs / `225` queries):** `cranfield_bm25` đạt `MAP = 0.25566`, `Rprec = 0.23915` (`positive_only=True`: `P = 0.00769`, `R = 0.96227`, `F1 = 0.01517`; sweep threshold `11.552375` đạt `F1 = 0.20059`).
+>   - **RETECO `train` (`drones, law, economics`, `464` turns):** `train_bm25_raw` (`0.13401`), `train_bm25_qr` (`0.30334`, `gemma-4-31b-it`, đã cache `train_qr.jsonl` 3 domain), `train_bm25_concat` (`0.34919`), `train_fuse_bm25_concat_bm25_qr_a0.6_k60` (`0.34993`) — xem `reports/analysis/train_bm25_3modes/analysis_report.md`.
+>   - **RETECO `dev` (11 domains, `858` turns):** `dev_bm25_raw` (`0.18267`), `dev_bm25_concat` (`0.43787`) — xem `reports/analysis/dev_bm25_baseline/analysis_report.md`.
+> - **Chưa chạy / Điểm nghẽn hiện tại:**
+>   1. `dev_bm25_qr` (`858` turns / 11 domains) chưa chạy (đã đủ `GOOGLE_API_KEY`, chạy được ngay).
+>   2. Nhánh **Dense (`voyage-4-large`) + Hybrid RRF** (`train`, `dev`, `cranfield`) đang chờ gắn payment method trên Voyage AI Dashboard (`Billing`) để mở Tier 1 (`3M TPM / 2,000 RPM`, vẫn giữ 200M free tokens; hiện đang bị giới hạn `3 RPM / 10K TPM`).
+>   3. **Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`)** cần chạy trên GPU (Colab L4/A100) vì máy hiện tại dùng PyTorch CPU.
+>   4. Làm nội dung **Slide / Báo cáo** (Mục 1–5 bên dưới) sau khi có đủ kết quả `dev` & `Cranfield`.
 
 ---
 
@@ -42,7 +58,7 @@
         - *Cách 3 (Query Rewriting):* Dùng LLM (**Gemma 4**) viết lại `(H_{<t}, q_t) -> q'_t` thành câu truy vấn độc lập, giải quyết đồng tham chiếu (coreference) và mở rộng thuật ngữ kỹ thuật trước khi tách term / mã hóa vector.
 - [ ]  **Thuật toán chọn term:**
     - Viết **mã giả (Pseudocode)** cho quy trình phân tích & chọn term `EXTRACT_TERMS(D, S, P)` tương ứng với bộ phân tích của Lucene/NLTK.
-- [ ]  **Danh sách term & thống kê tỷ lệ:**
+- [x]  **Danh sách term & thống kê tỷ lệ:** *(Đã chạy xuất bảng 11 domain + trung bình + 15 sample terms/domain tại `reports/analysis/bm25_term_stats.md`)*
     - Báo cáo theo **bảng 11 dòng theo từng domain + 1 dòng Trung bình (Macro-average) ở cuối** gồm các cột: `Domain | Số tài liệu | Unique Term trước lọc | Unique Term sau lọc | Tỷ lệ giữ lại (%)` (dòng cuối ghi tổng số tài liệu, trung bình số term trước/sau lọc và trung bình cộng tỷ lệ % giữ lại qua 11 domain):
     
     | Domain | Số tài liệu | Unique Term trước lọc | Unique Term sau lọc | Tỷ lệ giữ lại (%) |
@@ -115,7 +131,7 @@
     - Trình bày ngắn cơ chế tìm kiếm của từng thư viện:
         - *Lexical Search (Lucene):* Tra cứu FST lấy postings list, gom ứng viên chứa term truy vấn và cộng dồn điểm BM25 (tối ưu cắt tỉa bằng Block-Max WAND).
         - *Exact Vector Search (FAISS `IndexFlatIP`):* Chuẩn hóa L2 vector truy vấn $v_q$ $\rightarrow$ tính tích vô hướng ma trận $S = V_D \cdot v_q^T$ (tương đương Cosine Similarity) với độ phức tạp $O(N \cdot d)$ tối ưu hóa bằng SIMD/BLAS $\rightarrow$ dùng Max-Heap chọn Top-$k$.
-    - Kiểm tra hợp lệ file kết quả bằng `src/reteco/utilities/format_checker.py` (đúng định dạng `<conv_id>_turn_<turn_id>`, không trùng `doc_id`, không thiếu turn, không dùng corpus ngoài).
+    - [x]  Kiểm tra hợp lệ file kết quả bằng `src/reteco/utilities/format_checker.py` (đúng định dạng `<conv_id>_turn_<turn_id>`, không trùng `doc_id`, không thiếu turn, không dùng corpus ngoài). *(Đã tích hợp tự động trong `evaluation/eval_runner.py` và kiểm chứng qua mọi run đã chạy)*
 - [ ]  **Ví dụ minh họa thực tế (Running Example – Bước 3):**
     - Minh họa trực tiếp trên Running Example ở Mục 2–3: trích mẫu Term Dictionary + Postings List thực tế từ Lucene index, thông tin vector + ánh xạ `doc_ids.json` từ FAISS, và trace trọn vẹn lượt truy vấn qua các bước đến dòng kết quả trong `run.trec`.
 
@@ -123,7 +139,7 @@
 
 ## 5) Thử nghiệm, đánh giá và diễn giải kết quả *(2đ)*
 
-- [ ]  **Mô tả & khảo sát ngữ liệu thử nghiệm (RETECO Track 2: RECOR):**
+- [x]  **Mô tả & khảo sát ngữ liệu thử nghiệm (RETECO Track 2: RECOR):** *(Đã chạy tại `scripts/domain_stats.py`, `scripts/eda/` và `reports/eda/`)*
     - Tổng quan: Tiếng Anh, 11 lĩnh vực (6 BRIGHT + 5 StackExchange), 507,141 tài liệu.
     - Tập dữ liệu: Train (496 hội thoại / 2,113 turns) & Dev (211 hội thoại / 858 turns).
     - Thống kê mô tả (chạy script tính từ dữ liệu thật):
@@ -133,13 +149,13 @@
 - [ ]  **Cài đặt & chiến lược thử nghiệm:**
     - **Tech stack chốt:** Python 3.13+ (`uv`, Pydantic), **Pyserini / Lucene** (BM25), **FAISS `IndexFlatIP`** (Exact Dense Search), **Voyage AI API** (`voyage-4-large` Embedding), **Google AI Studio** (`Gemma 4` Query Rewriting), **Sentence-Transformers / PyTorch** (Cross-Encoder Reranker), `pytrec_eval`, `scorer.py`, `format_checker.py`.
     - Chiến lược thực nghiệm gọn (Greedy Search):
-        1. Chạy Baseline **BM25** (Raw Query vs. Concat History vs. Query Rewriting) – đối chiếu với baseline chính thức.
-        2. Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting).
-        3. Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$).
-        4. Bật **Cross-Encoder Reranker** trên Top-50/100 của cấu hình Hybrid tốt nhất.
+        1. Chạy Baseline **BM25** (Raw Query vs. Concat History vs. Query Rewriting) – đối chiếu với baseline chính thức. *(Đã xong `raw`/`concat`/`qr` trên `train` 3 domain và `raw`/`concat` trên `dev` 11 domain; còn `dev_bm25_qr`)*
+        2. Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting). *(Code xong; chờ mở Tier 1 Voyage AI)*
+        3. Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$). *(Code xong; chờ Dense)*
+        4. Bật **Cross-Encoder Reranker** trên Top-50/100 của cấu hình Hybrid tốt nhất. *(Code xong; chờ Hybrid + GPU)*
 - [ ]  **Đánh giá bắt buộc trên bộ ngữ liệu Cranfield (`MAP, P, R, F1` trên toàn bộ tập dữ liệu, không cắt `@k`):**
-    - Viết pipeline/script đánh giá riêng trên bộ **Cranfield** (1,400 tài liệu / 225 truy vấn), tách biệt hoàn toàn với `reteco_data/` và không chỉnh sửa `src/reteco/utilities/`.
-    - Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc trên toàn bộ tập dữ liệu (không dùng `@k`): **`MAP`** (toàn bộ 1,400 tài liệu), **`P` (Precision)**, **`R` (Recall)**, **`F1`** (`set_P`, `set_recall`, `set_F` — nêu rõ ngưỡng điểm `score_threshold` / `positive_only` dùng để lọc tập trả về).
+    - [x]  Viết pipeline/script đánh giá riêng trên bộ **Cranfield** (1,400 tài liệu / 225 truy vấn), tách biệt hoàn toàn với `reteco_data/` và không chỉnh sửa `src/reteco/utilities/`. *(Đã xong `evaluation/cranfield.py` + chạy xong `cranfield_bm25`)*
+    - [ ]  Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc trên toàn bộ tập dữ liệu (không dùng `@k`): **`MAP`** (toàn bộ 1,400 tài liệu), **`P` (Precision)**, **`R` (Recall)**, **`F1`** (`set_P`, `set_recall`, `set_F` — nêu rõ ngưỡng điểm `score_threshold` / `positive_only` dùng để lọc tập trả về). *(Đã có số liệu BM25; còn chạy Dense, Fuse & Rerank để đối chứng đầy đủ)*
 - [ ]  **Bảng kết quả đánh giá trên ngữ liệu chính RETECO:**
     - Trình bày công thức các độ đo: **nDCG@10** (chỉ số chính thức – **Macro-average trên 11 lĩnh vực**), **MAP@10**, **Recall@10**, **MRR** (và **P@10**).
     - *Bảng 1:* So sánh tổng hợp các cấu hình trên tập Dev (BM25, Dense, Hybrid, Hybrid+Rerank; có/không có Query Rewriting).
