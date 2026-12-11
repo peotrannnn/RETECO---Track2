@@ -1,0 +1,1442 @@
+{
+  "split": "train",
+  "run_ids": [
+    "train_bm25_raw",
+    "train_bm25_qr",
+    "train_bm25_concat"
+  ],
+  "table1": [
+    {
+      "run_id": "train_bm25_raw",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.13401,
+      "MAP@10": 0.08841,
+      "Recall@10": 0.2137,
+      "MRR": 0.14575,
+      "P@10": 0.0461
+    },
+    {
+      "run_id": "train_bm25_qr",
+      "split": "train",
+      "stage": "retrieve",
+      "query_mode": "qr",
+      "models": {
+        "bm25": "lucene-pyserini",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 1,
+      "num_topics": 104,
+      "NDCG@10": 0.2329,
+      "MAP@10": 0.15161,
+      "Recall@10": 0.37228,
+      "MRR": 0.25537,
+      "P@10": 0.08077
+    },
+    {
+      "run_id": "train_bm25_concat",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.34919,
+      "MAP@10": 0.26099,
+      "Recall@10": 0.47929,
+      "MRR": 0.38716,
+      "P@10": 0.10214
+    }
+  ],
+  "table2": {
+    "run_ids": [
+      "train_bm25_raw",
+      "train_bm25_qr",
+      "train_bm25_concat"
+    ],
+    "domains": [
+      "drones"
+    ],
+    "per_domain": [
+      {
+        "domain": "drones",
+        "scores": {
+          "train_bm25_raw": 0.14001,
+          "train_bm25_qr": 0.2329,
+          "train_bm25_concat": 0.31623
+        }
+      }
+    ],
+    "macro_average": {
+      "domain": "Macro-Average",
+      "scores": {
+        "train_bm25_raw": 0.14001,
+        "train_bm25_qr": 0.2329,
+        "train_bm25_concat": 0.31623
+      }
+    },
+    "by_turn": [
+      {
+        "turn_bucket": "T1",
+        "scores": {
+          "train_bm25_raw": 0.2382,
+          "train_bm25_qr": 0.2487,
+          "train_bm25_concat": 0.2382
+        }
+      },
+      {
+        "turn_bucket": "T2",
+        "scores": {
+          "train_bm25_raw": 0.0702,
+          "train_bm25_qr": 0.1421,
+          "train_bm25_concat": 0.2669
+        }
+      },
+      {
+        "turn_bucket": "T3",
+        "scores": {
+          "train_bm25_raw": 0.1428,
+          "train_bm25_qr": 0.312,
+          "train_bm25_concat": 0.4309
+        }
+      },
+      {
+        "turn_bucket": "T4",
+        "scores": {
+          "train_bm25_raw": 0.0538,
+          "train_bm25_qr": 0.1998,
+          "train_bm25_concat": 0.2951
+        }
+      },
+      {
+        "turn_bucket": "T5+",
+        "scores": {
+          "train_bm25_raw": 0.1729,
+          "train_bm25_qr": 0.2627,
+          "train_bm25_concat": 0.3685
+        }
+      }
+    ]
+  },
+  "error_analysis": {
+    "baseline_run": "train_bm25_concat",
+    "target_run": "train_bm25_qr",
+    "run_ids": [
+      "train_bm25_concat",
+      "train_bm25_raw",
+      "train_bm25_qr"
+    ],
+    "split": "train",
+    "num_evaluated_queries": 104,
+    "best_cases": [
+      {
+        "qid": "ex_2707_turn_4",
+        "domain": "drones",
+        "turn_id": 4,
+        "turn_bucket": "T4",
+        "original_query": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?",
+        "conversation_history": "Q: In drone flying, how do modern controllers stop two Cetus X drones from interfering with each other when flown together?\nA: Modern controllers for drones like the Cetus X use a frequency hopping protocol, which means they rapidly switch between different frequencies in a pattern both the controller and drone know. This lets multiple drones fly together without interfering, since even if two controllers briefly overlap on the same frequency, the drones just ignore any conflicting signals and keep flying smoothly.\nQ: Is there a limit to how many video channels you can actually use at once on those goggles?\nA: Yeah, there’s definitely a limit on how many video channels you can use at once with those goggles. Even though there are several channels in the 4.8GHz band, only about 6 to 8 can actually be used at the same time without running into interference, and in practice, 6 is a safe number for group flying. That’s because the video signals are pretty wide and can overlap if you try to squeeze in more, so you have to be careful picking your channels if you’re flying with friends.\nQ: Is it easier to change the VTX channel right on the drone, or do you pretty much have to use Betaflight for that?\nA: You can actually change the VTX channel right from your goggles using the Betaflight OSD menu, so you don’t have to plug into a computer or use Betaflight Configurator for that. Just bring up the OSD menu with your transmitter sticks, navigate to the VTX settings under Features, and you can pick your channel and power options right there. It’s super handy if you’re out flying with friends and need to switch channels quickly.",
+        "queries": {
+          "raw": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?",
+          "concat": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?\n\nConversation History:\nQ: In drone flying, how do modern controllers stop two Cetus X drones from interfering with each other when flown together?\nA: Modern controllers for drones like the Cetus X use a frequency hopping protocol, which means they rapidly switch between different frequencies in a pattern both the controller and drone know. This lets multiple drones fly together without interfering, since even if two controllers briefly overlap on the same frequency, the drones just ignore any conflicting signals and keep flying smoothly.\nQ: Is there a limit to how many video channels you can actually use at once on those goggles?\nA: Yeah, there’s definitely a limit on how many video channels you can use at once with those goggles. Even though there are several channels in the 4.8GHz band, only about 6 to 8 can actually be used at the same time without running into interference, and in practice, 6 is a safe number for group flying. That’s because the video signals are pretty wide and can overlap if you try to squeeze in more, so you have to be careful picking your channels if you’re flying with friends.\nQ: Is it easier to change the VTX channel right on the drone, or do you pretty much have to use Betaflight for that?\nA: You can actually change the VTX channel right from your goggles using the Betaflight OSD menu, so you don’t have to plug into a computer or use Betaflight Configurator for that. Just bring up the OSD menu with your transmitter sticks, navigate to the VTX settings under Features, and you can pick your channel and power options right there. It’s super handy if you’re out flying with friends and need to switch channels quickly.",
+          "qr": "What is the transmitter stick command combination to access the Betaflight OSD menu on the Cetus X drone controller?"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2707_doc_1",
+          "drones_ex_2707_doc_3"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2707_doc_1",
+            "snippet": "Accessing the Betaflight OSD Menu To access the Betaflight menu, simply move your throttle to the centre and yaw left, while pitching forward. Once you have done this, you will see the menu open up on the screen. You can now navigate the..."
+          },
+          {
+            "doc_id": "drones_ex_2707_doc_3",
+            "snippet": "Betaflight OSD not only displays flight information but also allows you to access a configuration menu directly from your goggles. This menu lets you adjust various settings of the drone without connecting to a computer, including PID se..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 0.18458,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.81753
+        },
+        "delta": 0.63295,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2707_doc_4",
+              "score": 105.153976,
+              "is_gold": false,
+              "snippet": "The BetaFPV RC transmitter should already use a modern frequency hopping protocol (much like a phone) that allows multiple radios to be used without interfering with each other. One of the advantag..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2707_neg_29",
+              "score": 96.298775,
+              "is_gold": false,
+              "snippet": "How to Change Your VTX Settings in Betaflight OSD - KiwiQuads Skip to content How to Change Your VTX Settings in Betaflight OSD The Betaflight OSD menu is a powerful feature which has many settings..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2707_neg_32",
+              "score": 94.349854,
+              "is_gold": false,
+              "snippet": "It requires a current sensor. Battery Current mAh Drawn: Shows how much battery has been consumed. It requires a current sensor. Link Quality RSSI dBm Value: Preferable over RSSI which is a percent..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2707_neg_5",
+              "score": 92.755287,
+              "is_gold": false,
+              "snippet": "I will explain how I did it in the “how to setup” section later. Because the radio has no screen and voice feedback, it’s a bit confusing what is actually going on. Unlike OpenTX/EdgeTX radios that..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2728_neg_2",
+              "score": 92.636063,
+              "is_gold": false,
+              "snippet": "It gives pilots time to perform pre-flight checks, verify gear functionality, and wait for their turn to fly. Once a clear channel is assigned and it’s their turn, they can then exit pit mode and s..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "Drones_ex_2707_neg_9",
+              "score": 37.179482,
+              "is_gold": false,
+              "snippet": "Reply Oscar 8th July 2024 - 4:47 pm I don’t currently have a code. The decision depends on your need, if you plan to eventually fly a more serious Betaflight FPV drone, then get the Cetus X, it has..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2707_neg_5",
+              "score": 32.74622,
+              "is_gold": false,
+              "snippet": "I will explain how I did it in the “how to setup” section later. Because the radio has no screen and voice feedback, it’s a bit confusing what is actually going on. Unlike OpenTX/EdgeTX radios that..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2707_neg_0",
+              "score": 32.105194,
+              "is_gold": false,
+              "snippet": "Review: BetaFPV Cetus X FPV Kit - Is It The Best Beginner Kit? - Oscar Liang Review: BetaFPV Cetus X FPV Kit – Is It The Best Beginner Kit? by Oscar 21st November 2022 21st November 2022 6.5K The B..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2707_neg_8",
+              "score": 30.6982,
+              "is_gold": false,
+              "snippet": "When it comes to more advanced acrobatic flying, the Cetus is probably not the best. It’s quite heavy for a 2S whoop, has some yaw washouts when recovering from dives (yaw wiggles), and it’s not as..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2707_neg_2",
+              "score": 29.659351,
+              "is_gold": false,
+              "snippet": "It’s now powered by 2S (7.4V), previously with the Cetus Pro it was only 1S (3.7V). This enables the Cetus X to handle windy outdoor environment better and fly more steadily. Besides Betaflight FC,..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2707_doc_3",
+              "score": 38.816864,
+              "is_gold": true,
+              "snippet": "Betaflight OSD not only displays flight information but also allows you to access a configuration menu directly from your goggles. This menu lets you adjust various settings of the drone without co..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2707_neg_29",
+              "score": 38.46957,
+              "is_gold": false,
+              "snippet": "How to Change Your VTX Settings in Betaflight OSD - KiwiQuads Skip to content How to Change Your VTX Settings in Betaflight OSD The Betaflight OSD menu is a powerful feature which has many settings..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2616_google_neg_146",
+              "score": 37.896172,
+              "is_gold": false,
+              "snippet": "You need to have an ARM mode set up, which can be done in the Modes tab You can also arm using a stick command, but that is pretty dangerous and not recommended You need to have an ARM mode set up,..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2707_neg_32",
+              "score": 36.606178,
+              "is_gold": false,
+              "snippet": "It requires a current sensor. Battery Current mAh Drawn: Shows how much battery has been consumed. It requires a current sensor. Link Quality RSSI dBm Value: Preferable over RSSI which is a percent..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2707_neg_2",
+              "score": 36.278675,
+              "is_gold": false,
+              "snippet": "It’s now powered by 2S (7.4V), previously with the Cetus Pro it was only 1S (3.7V). This enables the Cetus X to handle windy outdoor environment better and fly more steadily. Besides Betaflight FC,..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_2811_turn_3",
+        "domain": "drones",
+        "turn_id": 3,
+        "turn_bucket": "T3",
+        "original_query": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?",
+        "conversation_history": "Q: In ExpressLRS receivers, what makes using SPI at high speeds better than using UART for communication?\nA: Using SPI for ExpressLRS receivers lets the RF chip connect directly to the flight controller’s main processor, instead of needing a separate microcontroller and UART connection. This setup makes everything more compact and lightweight, which is great for small drones where saving space and weight really matters.\nQ: Is adding that extra chip for UART control making things slower or less responsive at all?\nA: Adding that extra chip for UART control doesn’t really make things slower or less responsive in terms of usage—you just end up with a setup that’s more like having a separate receiver, but built right onto your flight controller. It’s more about convenience and how everything is put together, rather than changing how fast the system responds.",
+        "queries": {
+          "raw": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?",
+          "concat": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?\n\nConversation History:\nQ: In ExpressLRS receivers, what makes using SPI at high speeds better than using UART for communication?\nA: Using SPI for ExpressLRS receivers lets the RF chip connect directly to the flight controller’s main processor, instead of needing a separate microcontroller and UART connection. This setup makes everything more compact and lightweight, which is great for small drones where saving space and weight really matters.\nQ: Is adding that extra chip for UART control making things slower or less responsive at all?\nA: Adding that extra chip for UART control doesn’t really make things slower or less responsive in terms of usage—you just end up with a setup that’s more like having a separate receiver, but built right onto your flight controller. It’s more about convenience and how everything is put together, rather than changing how fast the system responds.",
+          "qr": "Does achieving higher packet update rates in ExpressLRS receivers provide a significant performance advantage, or can UART-based communication modules maintain comparable responsiveness and latency?"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2811_doc_3",
+          "drones_ex_2811_doc_4"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2811_doc_3",
+            "snippet": "ExpressLRS (ELRS) is a modern, open-source radio control link that has gained significant popularity in the FPV (First-Person View) community for its low latency and long-range capabilities. Its resilience to radio frequency (RF) interfe..."
+          },
+          {
+            "doc_id": "drones_ex_2811_doc_4",
+            "snippet": "The ExpressLRS protocol is designed for global operation and complies with diverse regional spectrum regulations through a system of configurable \"domains\". Each domain defines a specific set of RF parameters, including the start and sto..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 0.0,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.61315
+        },
+        "delta": 0.61315,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2811_doc_1",
+              "score": 100.753632,
+              "is_gold": false,
+              "snippet": "Some flight-controllers (FCs) - especially one designed for small quads (whoops etc) have their ELRS circuit built-onto the FC circuit board. They saves space, and is simpler compared to wiring and..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2811_neg_7",
+              "score": 99.344475,
+              "is_gold": false,
+              "snippet": "(But make sure to select your Rx module instead of Tx module in the Configurator) Flight controller firmware Your FC firmware (Betaflight, iNav, Ardupilot etc) needs to be set up to receive crossfi..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2811_neg_13",
+              "score": 84.603729,
+              "is_gold": false,
+              "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2707_neg_3",
+              "score": 72.35733,
+              "is_gold": false,
+              "snippet": "Anyway, if you truly care about range, I’d probably drill a hole on the canopy and poke the antenna through. The other thing is the lack of a buzzer which is quite important especially for beginner..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2811_neg_8",
+              "score": 69.752914,
+              "is_gold": false,
+              "snippet": "Th name SPI is used because that's the protocol the RF chip uses. This name is misleading, because ELRS always uses SPI. In this case, the RF chip uses SPI to connect to the FC's MCU instead of thr..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "Drones_ex_2811_neg_27",
+              "score": 33.056007,
+              "is_gold": false,
+              "snippet": "If you don’t set a binding phrase, you can bind it manually as described here . Flash RX Firmware via Betaflight Passthrough Before proceeding, make sure to configure Betaflight first as described..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2811_neg_13",
+              "score": 31.752785,
+              "is_gold": false,
+              "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2707_neg_3",
+              "score": 28.562027,
+              "is_gold": false,
+              "snippet": "Anyway, if you truly care about range, I’d probably drill a hole on the canopy and poke the antenna through. The other thing is the lack of a buzzer which is quite important especially for beginner..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2616_google_neg_357",
+              "score": 26.796173,
+              "is_gold": false,
+              "snippet": "Stick Response slider up. Feedforward makes your quad react faster and seem more responsive, but too much of it can make it jerky. With the exception of a little overshoot on flips and rolls, this..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2811_neg_26",
+              "score": 26.655636,
+              "is_gold": false,
+              "snippet": "You might need to install CP210x Driver (Download: https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). I tried standard windows driver as it comes with an installer, version 6.7.6 se..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2811_doc_3",
+              "score": 47.570976,
+              "is_gold": true,
+              "snippet": "ExpressLRS (ELRS) is a modern, open-source radio control link that has gained significant popularity in the FPV (First-Person View) community for its low latency and long-range capabilities. Its re..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2811_neg_13",
+              "score": 44.24527,
+              "is_gold": false,
+              "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2811_neg_2",
+              "score": 42.094498,
+              "is_gold": false,
+              "snippet": "Communications modes ELRS supports 2 RF communications standards: LoRa , and Fast Long Range Communication (FLRC). FLRC has lower latency, while LoRa has longer range and better resistance to RF in..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2811_neg_33",
+              "score": 41.788483,
+              "is_gold": false,
+              "snippet": "D mode keeps your LQ high and prevent chance of jitter at the cost of slightly higher latency. Great for racing. It works at the FLRC mode (F1000) therefore range will be less than normal mode 333H..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2811_neg_31",
+              "score": 41.526207,
+              "is_gold": false,
+              "snippet": "ELRS LUA Script Settings There are 3 main settings you should know in ExpressLRS Lua script: Packet Rate, Telem Ratio (telemetry ratio) and TX Power. Note: when the arm switch is engaged, some of t..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_2492_turn_1",
+        "domain": "drones",
+        "turn_id": 1,
+        "turn_bucket": "T1",
+        "original_query": "In building a 450mm drone, what are the pros and cons of using an all-in-one flight controller versus separate components?",
+        "conversation_history": "",
+        "queries": {
+          "raw": "In building a 450mm drone, what are the pros and cons of using an all-in-one flight controller versus separate components?",
+          "concat": "In building a 450mm drone, what are the pros and cons of using an all-in-one flight controller versus separate components?",
+          "qr": "pros and cons of all-in-one (AIO) flight controllers versus separate flight controller and ESC components for a 450mm drone build"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2492_doc_0"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2492_doc_0",
+            "snippet": "Frame Space and Mounting Options: Choose between 30×30, 25×25, or 20×20, depending on your frame. GPS and Compass Needs: If GPS is required, ensure there are enough UARTs. Typically, you'll need three for a digital build—one for VTX, one..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 0.0,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.5
+        },
+        "delta": 0.5,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2492_google_neg_204",
+              "score": 27.447653,
+              "is_gold": false,
+              "snippet": "The Core P3 TG Pro has excellent expandability, allowing you to build the most high-end system you can dream of. It can support up to an E-ATX (12”x10.5”) motherboard, a CPU cooler with a maximum h..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2492_google_neg_0",
+              "score": 26.419504,
+              "is_gold": false,
+              "snippet": "I am assembling a drone. So far, I have learned that it is 450mm. I'm using 8 to 12 21700 Li-Ion batteries. When I search for AIO flight controllers, I believe I have to search for \"30A\" and \"450mm..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2648_neg_14",
+              "score": 25.63871,
+              "is_gold": false,
+              "snippet": "What are the pros and cons of direct soldering FPV components? Direct soldering is the traditional method of connecting FPV components by permanently bonding wires to pads or pins with solder. This..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2648_google_neg_66",
+              "score": 24.955952,
+              "is_gold": false,
+              "snippet": "Let’s compare these connectors in more detail. Best for: Very small electronics Pros: Lightweight, compact Cons: Not for high current, easily overheated Use JST only for low-power applications, lik..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2616_google_neg_261",
+              "score": 22.302956,
+              "is_gold": false,
+              "snippet": "ReadytoSky 40A 2-4S ESC comes with a multi integrated special program, fast throttle response, surpasses all kinds of open-source software. Firmware was optimized specify integrated circuitously fo..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2492_google_neg_204",
+              "score": 27.447653,
+              "is_gold": false,
+              "snippet": "The Core P3 TG Pro has excellent expandability, allowing you to build the most high-end system you can dream of. It can support up to an E-ATX (12”x10.5”) motherboard, a CPU cooler with a maximum h..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2492_google_neg_0",
+              "score": 26.419504,
+              "is_gold": false,
+              "snippet": "I am assembling a drone. So far, I have learned that it is 450mm. I'm using 8 to 12 21700 Li-Ion batteries. When I search for AIO flight controllers, I believe I have to search for \"30A\" and \"450mm..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2648_neg_14",
+              "score": 25.63871,
+              "is_gold": false,
+              "snippet": "What are the pros and cons of direct soldering FPV components? Direct soldering is the traditional method of connecting FPV components by permanently bonding wires to pads or pins with solder. This..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2648_google_neg_66",
+              "score": 24.955952,
+              "is_gold": false,
+              "snippet": "Let’s compare these connectors in more detail. Best for: Very small electronics Pros: Lightweight, compact Cons: Not for high current, easily overheated Use JST only for low-power applications, lik..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2616_google_neg_261",
+              "score": 22.302956,
+              "is_gold": false,
+              "snippet": "ReadytoSky 40A 2-4S ESC comes with a multi integrated special program, fast throttle response, surpasses all kinds of open-source software. Firmware was optimized specify integrated circuitously fo..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2492_google_neg_204",
+              "score": 36.567139,
+              "is_gold": false,
+              "snippet": "The Core P3 TG Pro has excellent expandability, allowing you to build the most high-end system you can dream of. It can support up to an E-ATX (12”x10.5”) motherboard, a CPU cooler with a maximum h..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2492_google_neg_0",
+              "score": 34.089798,
+              "is_gold": false,
+              "snippet": "I am assembling a drone. So far, I have learned that it is 450mm. I'm using 8 to 12 21700 Li-Ion batteries. When I search for AIO flight controllers, I believe I have to search for \"30A\" and \"450mm..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2492_doc_0",
+              "score": 33.80558,
+              "is_gold": true,
+              "snippet": "Frame Space and Mounting Options: Choose between 30×30, 25×25, or 20×20, depending on your frame. GPS and Compass Needs: If GPS is required, ensure there are enough UARTs. Typically, you'll need th..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2648_neg_21",
+              "score": 31.532261,
+              "is_gold": false,
+              "snippet": "It’s a circuit board equipped with sensors that detect the drone’s movements and user commands. With this information, the FC adjusts the speed of the motors to move the drone in the desired direct..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2728_google_neg_498",
+              "score": 27.671894,
+              "is_gold": false,
+              "snippet": "25A: https://www.banggood.com/HIFIONRC-AIO-F7-Flight-Controller-OSD-Built-in-25A-…-1716227.html 45A: https://www.banggood.com/HIFIONRC-AIO-F7-Flight-Controller-OSD-Built-in-45A-…-1716359.html Price..."
+            }
+          ]
+        }
+      }
+    ],
+    "worst_cases": [
+      {
+        "qid": "ex_2492_turn_3",
+        "domain": "drones",
+        "turn_id": 3,
+        "turn_bucket": "T3",
+        "original_query": "Is there a standard size for those mounting holes, or does it change depending on the frame?",
+        "conversation_history": "Q: In building a 450mm drone, what are the pros and cons of using an all-in-one flight controller versus separate components?\nA: For a 450mm drone, using an all-in-one flight controller can save space and make your build more compact, but it isn’t as robust or reliable as using separate components. AIO boards tend to struggle with heat and electrical noise, especially in larger drones with powerful motors, because everything is packed so close together. Separate flight controller and ESC stacks handle noise better and are generally more durable, which makes them the preferred choice for bigger builds like a 450mm drone.\nQ: Is there an easy way to figure out what amp rating I actually need for my ESCs with this setup?\nA: The easiest way to figure out the amp rating you need for your ESCs is to make sure they can handle the maximum current your motor and propeller combo will draw at full throttle. It’s also important to check that your ESCs support your battery’s voltage, because using a voltage that’s too high can damage them. Just remember, it’s totally fine if your ESC’s amp rating is higher than what you need—it just means you have more headroom and won’t hurt anything.",
+        "queries": {
+          "raw": "Is there a standard size for those mounting holes, or does it change depending on the frame?",
+          "concat": "Is there a standard size for those mounting holes, or does it change depending on the frame?\n\nConversation History:\nQ: In building a 450mm drone, what are the pros and cons of using an all-in-one flight controller versus separate components?\nA: For a 450mm drone, using an all-in-one flight controller can save space and make your build more compact, but it isn’t as robust or reliable as using separate components. AIO boards tend to struggle with heat and electrical noise, especially in larger drones with powerful motors, because everything is packed so close together. Separate flight controller and ESC stacks handle noise better and are generally more durable, which makes them the preferred choice for bigger builds like a 450mm drone.\nQ: Is there an easy way to figure out what amp rating I actually need for my ESCs with this setup?\nA: The easiest way to figure out the amp rating you need for your ESCs is to make sure they can handle the maximum current your motor and propeller combo will draw at full throttle. It’s also important to check that your ESCs support your battery’s voltage, because using a voltage that’s too high can damage them. Just remember, it’s totally fine if your ESC’s amp rating is higher than what you need—it just means you have more headroom and won’t hurt anything.",
+          "qr": "What are the standard mounting hole sizes for flight controllers and ESCs in a 450mm drone frame, and do these dimensions vary by frame?"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2492_doc_0"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2492_doc_0",
+            "snippet": "Frame Space and Mounting Options: Choose between 30×30, 25×25, or 20×20, depending on your frame. GPS and Compass Needs: If GPS is required, ensure there are enough UARTs. Typically, you'll need three for a digital build—one for VTX, one..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 1.0,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.0
+        },
+        "delta": -1.0,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2492_doc_0",
+              "score": 132.471573,
+              "is_gold": true,
+              "snippet": "Frame Space and Mounting Options: Choose between 30×30, 25×25, or 20×20, depending on your frame. GPS and Compass Needs: If GPS is required, ensure there are enough UARTs. Typically, you'll need th..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2648_neg_21",
+              "score": 102.57795,
+              "is_gold": false,
+              "snippet": "It’s a circuit board equipped with sensors that detect the drone’s movements and user commands. With this information, the FC adjusts the speed of the motors to move the drone in the desired direct..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2492_neg_5",
+              "score": 89.403358,
+              "is_gold": false,
+              "snippet": "There’s also a growing trend of integrated all-in-one (AIO) boards, where the 4-in-1 ESC and flight controller are combined into a single board with a 25.5×25.5mm mounting pattern. These are ideal..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2492_neg_6",
+              "score": 82.715721,
+              "is_gold": false,
+              "snippet": "The continuous current rating signifies the constant current the ESC can safely manage, while the burst current rating represents the maximum current the ESC can handle for short periods, typically..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2271_google_neg_103",
+              "score": 80.706055,
+              "is_gold": false,
+              "snippet": "TBS makes damn good hardware. When TBS says the ESC is rated for 70 amps, I believe they actually tested it at 70 amps instead of just pulling that number out of their butt like most manufacturers..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2693_google_neg_532",
+              "score": 24.0137,
+              "is_gold": false,
+              "snippet": "Now, let's move on to mounting the motors. This step is where your drone starts to take shape. Begin by identifying the correct placement for each motor. Remember, quadcopters typically have two mo..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2728_google_neg_455",
+              "score": 23.450592,
+              "is_gold": false,
+              "snippet": "Whoop flight controller has a shape of the rotated square board with a 25.5×25.5mm mounting holes pattern. USB socket and motor sockets are usually located on the bottom side of the FC and are face..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2492_google_neg_4",
+              "score": 23.336632,
+              "is_gold": false,
+              "snippet": "You're building a 450 size quadcopter. That's a great place to get started - however the flight controller doesn't care. The frame you have will tell you (or you can measure) the mounting holes for..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2271_google_neg_15",
+              "score": 23.107576,
+              "is_gold": false,
+              "snippet": "Now that all the wiring is in place, we need to build our actual quad. Before we get to configuring software and whatnot, you'll want to mount everything to your frame. Although your build and posi..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2616_google_neg_322",
+              "score": 22.93475,
+              "is_gold": false,
+              "snippet": "Specifications Item: Air65 II Brushless Whoop Frame Material: PP Weight: 2.65g Wheelbase: 65mm Motor Mounting: 3-M1.4-6.6mm Flight Controller Mounting Hole: 25.5×25.5mm Battery Slot Size: 11.4×6.2m..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2752_google_neg_410",
+              "score": 42.964516,
+              "is_gold": false,
+              "snippet": "Wheelbase: 450mm Material: Glass Fiber + Polyamide-Nylon Moter Mounting Hole Diameter: 3 mm Arm Size: 220 x 40 (LxW) mm Arm mounting holes (on frame): 3 mm Arm mounting holes (on arm): 2 mm"
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2492_google_neg_112",
+              "score": 42.83931,
+              "is_gold": false,
+              "snippet": "Horizontal Resolution: 600TVL Lens: 2.1mm (M8) FOV160° Signal System: PAL / NTSC Menu Control: Joystick Control / UART Control Switchable Drone Frame and PartsF450 / Q450 Quadcopter Frame – PCB Ver..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2492_google_neg_95",
+              "score": 36.484444,
+              "is_gold": false,
+              "snippet": "Arguably the genesis of multirotors, this iconic frame is still a great option for beginners getting into the hobby. These multicopters are relatively easy to build and are ideal for beginners who..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2492_google_neg_4",
+              "score": 30.200268,
+              "is_gold": false,
+              "snippet": "You're building a 450 size quadcopter. That's a great place to get started - however the flight controller doesn't care. The frame you have will tell you (or you can measure) the mounting holes for..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_3025_google_neg_117",
+              "score": 28.9175,
+              "is_gold": false,
+              "snippet": "DJI 2212 920KV Quadcopter Motor (CW Rotation) is a high-efficiency, low-RPM outrunner motor designed for medium-sized multirotor drones. Known for its smooth performance and torque-rich output, thi..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_2913_turn_4",
+        "domain": "drones",
+        "turn_id": 4,
+        "turn_bucket": "T4",
+        "original_query": "What actually makes it tough for the military to use those big jammers out in the field?",
+        "conversation_history": "Q: In modern warfare, how do commercial drones still work effectively even when signal jamming is being used against them?\nA: Commercial drones can still work effectively even when jamming is used because it's actually pretty tough to jam them in practice. The people trying to jam have to use powerful, heavy equipment and be close enough to the drone, which isn't always possible. Plus, many drones use anti-jamming tech like frequency-hopping, or they're programmed to follow set routes, so even if the signal is lost, they just keep going. Jamming can also mess with other important signals nearby, making it a tricky solution.\nQ: Are there actually any rules stopping armies from using jammers like that in a war zone?\nA: Yeah, there actually are rules about using jammers, especially because messing with radio signals can interfere with other important communications—like emergency services or critical infrastructure. Countries and agencies regulate how radio frequencies are used, so using jammers too freely can cause legal problems. That’s part of why jamming isn’t always a simple solution, even in a war zone.\nQ: If a drone just keeps flying its route after losing signal, does jamming even stop it from reaching its target?\nA: Not always—if a drone is set up to fly a pre-set route or is fully autonomous, then jamming the signal doesn’t actually stop it from reaching its target. Jamming mainly disrupts the connection between the drone and its operator, but if the drone doesn’t need that connection to keep going, it’ll just carry on as planned. That’s why jamming isn’t a guaranteed way to stop every drone.",
+        "queries": {
+          "raw": "What actually makes it tough for the military to use those big jammers out in the field?",
+          "concat": "What actually makes it tough for the military to use those big jammers out in the field?\n\nConversation History:\nQ: In modern warfare, how do commercial drones still work effectively even when signal jamming is being used against them?\nA: Commercial drones can still work effectively even when jamming is used because it's actually pretty tough to jam them in practice. The people trying to jam have to use powerful, heavy equipment and be close enough to the drone, which isn't always possible. Plus, many drones use anti-jamming tech like frequency-hopping, or they're programmed to follow set routes, so even if the signal is lost, they just keep going. Jamming can also mess with other important signals nearby, making it a tricky solution.\nQ: Are there actually any rules stopping armies from using jammers like that in a war zone?\nA: Yeah, there actually are rules about using jammers, especially because messing with radio signals can interfere with other important communications—like emergency services or critical infrastructure. Countries and agencies regulate how radio frequencies are used, so using jammers too freely can cause legal problems. That’s part of why jamming isn’t always a simple solution, even in a war zone.\nQ: If a drone just keeps flying its route after losing signal, does jamming even stop it from reaching its target?\nA: Not always—if a drone is set up to fly a pre-set route or is fully autonomous, then jamming the signal doesn’t actually stop it from reaching its target. Jamming mainly disrupts the connection between the drone and its operator, but if the drone doesn’t need that connection to keep going, it’ll just carry on as planned. That’s why jamming isn’t a guaranteed way to stop every drone.",
+          "qr": "What are the practical and technical challenges for the military in deploying large-scale signal jamming equipment in the field to counter drones?"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2913_doc_1"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2913_doc_1",
+            "snippet": "The short answer is that what you suggest is technically possible. Practically, however, it becomes a bit more difficult. First, the signal controlling the drone needs to be attacked AT the drone, not at the sending station. It is necess..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 1.0,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.0
+        },
+        "delta": -1.0,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2913_doc_1",
+              "score": 99.544441,
+              "is_gold": true,
+              "snippet": "The short answer is that what you suggest is technically possible. Practically, however, it becomes a bit more difficult. First, the signal controlling the drone needs to be attacked AT the drone,..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2913_neg_3",
+              "score": 97.046188,
+              "is_gold": false,
+              "snippet": "Myth #2: Jamming Is the Ultimate Solution Jamming is a popular method in counter-UAS technology that involves disrupting the radio signals between a drone and its operator. While it’s effective in..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2913_doc_0",
+              "score": 93.974312,
+              "is_gold": false,
+              "snippet": "Jamming is a popular method in counter-UAS technology that involves disrupting the radio signals between a drone and its operator. While it’s effective in specific scenarios, jamming has its limita..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2248_neg_12",
+              "score": 91.145653,
+              "is_gold": false,
+              "snippet": "Telemetry data such as altitude, speed, and battery life may become unavailable. Pilots flying via first-person view (FPV) may lose situational awareness, increasing crash risks. Spoofing Attacks U..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2913_google_neg_228",
+              "score": 88.696014,
+              "is_gold": false,
+              "snippet": "The global positioning system is the most important utility supporting critical infrastructure across several industries. It is primarily developed to provide precision timing and navigation to the..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2913_google_neg_1",
+              "score": 24.191442,
+              "is_gold": false,
+              "snippet": "Big Problems With Counter Drone Technology (Anti Drone Guns, Drone Jammers, etc.) As the drone industry is taking off, some individuals and groups have started using drones for malicious purposes a..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2913_google_neg_356",
+              "score": 23.146776,
+              "is_gold": false,
+              "snippet": "The most prominent impacts of the invention of GPS technology in modern warfare is its role in satellite-based systems of position, timing, and communication upon which military organizations rely..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2424_google_neg_5",
+              "score": 22.484549,
+              "is_gold": false,
+              "snippet": "Big drones are professional drones used for work that requires the ability to carry heavy loads. Some examples include: Delivering heavy loads on job sites in sectors like construction, logistics,..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2913_google_neg_274",
+              "score": 21.634378,
+              "is_gold": false,
+              "snippet": "Alongside alternative positioning methods, militaries are fielding advanced systems to protect existing GNSS capabilities. Controlled Reception Pattern Antennas (CRPA) represent a major advancement..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2913_neg_11",
+              "score": 20.996078,
+              "is_gold": false,
+              "snippet": "Amazon actually filed for patents that would protect their drone fleets from signal jamming technologies; thus we can expect that more drones will eventually be immune to jamming as a remediation m..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2913_google_neg_517",
+              "score": 39.284027,
+              "is_gold": false,
+              "snippet": "The deployment of anti drone weapons has already seen success in a variety of real-world situations, particularly in military operations, critical infrastructure protection, and public events. Seve..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "Drones_ex_2248_neg_7",
+              "score": 31.400764,
+              "is_gold": false,
+              "snippet": "Drone Signal Jamming & Interference - Fly Eye Connect with us Counter Drone Guide Counter-Drone Systems What Is Counter-Drone Technology? Signal Jamming Table Of Contents Drone Signal Jamming & Int..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2913_neg_4",
+              "score": 31.186108,
+              "is_gold": false,
+              "snippet": "That said, zero false alarms in drone detection can be achieved with cyber-over RF C-UAS systems, also known as Protocol Analytics-based technology. Myth #4: Counter-UAS Technology Is Only Useful i..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2913_google_neg_355",
+              "score": 29.795195,
+              "is_gold": false,
+              "snippet": "The market for military- & government-grade receivers is pushed by the critical requirement of reliable navigation and communication in defense operations. Military devices are vulnerable to jammin..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "Drones_ex_2248_neg_19",
+              "score": 29.219305,
+              "is_gold": false,
+              "snippet": "New policies and technologies are being developed to strike a balance between security and innovation. Stricter Laws on Jamming Devices: Many countries are increasing penalties for unauthorized use..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_2913_turn_5",
+        "domain": "drones",
+        "turn_id": 5,
+        "turn_bucket": "T5+",
+        "original_query": "I wonder if jamming from farther away actually works, or does distance make it a lot less effective?",
+        "conversation_history": "Q: In modern warfare, how do commercial drones still work effectively even when signal jamming is being used against them?\nA: Commercial drones can still work effectively even when jamming is used because it's actually pretty tough to jam them in practice. The people trying to jam have to use powerful, heavy equipment and be close enough to the drone, which isn't always possible. Plus, many drones use anti-jamming tech like frequency-hopping, or they're programmed to follow set routes, so even if the signal is lost, they just keep going. Jamming can also mess with other important signals nearby, making it a tricky solution.\nQ: Are there actually any rules stopping armies from using jammers like that in a war zone?\nA: Yeah, there actually are rules about using jammers, especially because messing with radio signals can interfere with other important communications—like emergency services or critical infrastructure. Countries and agencies regulate how radio frequencies are used, so using jammers too freely can cause legal problems. That’s part of why jamming isn’t always a simple solution, even in a war zone.\nQ: If a drone just keeps flying its route after losing signal, does jamming even stop it from reaching its target?\nA: Not always—if a drone is set up to fly a pre-set route or is fully autonomous, then jamming the signal doesn’t actually stop it from reaching its target. Jamming mainly disrupts the connection between the drone and its operator, but if the drone doesn’t need that connection to keep going, it’ll just carry on as planned. That’s why jamming isn’t a guaranteed way to stop every drone.\nQ: What actually makes it tough for the military to use those big jammers out in the field?\nA: It's tough for the military to use big jammers out in the field because the equipment is heavy and needs a lot of power, which makes it hard for small groups to carry around. Plus, they have to know exactly when and where a drone is nearby to even turn the jammer on, and they need to know the right frequency to target—otherwise, they waste a ton of energy. Leaving the jammer on all the time just uses up power and makes them easier to spot, so it's really not a simple fix.",
+        "queries": {
+          "raw": "I wonder if jamming from farther away actually works, or does distance make it a lot less effective?",
+          "concat": "I wonder if jamming from farther away actually works, or does distance make it a lot less effective?\n\nConversation History:\nQ: In modern warfare, how do commercial drones still work effectively even when signal jamming is being used against them?\nA: Commercial drones can still work effectively even when jamming is used because it's actually pretty tough to jam them in practice. The people trying to jam have to use powerful, heavy equipment and be close enough to the drone, which isn't always possible. Plus, many drones use anti-jamming tech like frequency-hopping, or they're programmed to follow set routes, so even if the signal is lost, they just keep going. Jamming can also mess with other important signals nearby, making it a tricky solution.\nQ: Are there actually any rules stopping armies from using jammers like that in a war zone?\nA: Yeah, there actually are rules about using jammers, especially because messing with radio signals can interfere with other important communications—like emergency services or critical infrastructure. Countries and agencies regulate how radio frequencies are used, so using jammers too freely can cause legal problems. That’s part of why jamming isn’t always a simple solution, even in a war zone.\nQ: If a drone just keeps flying its route after losing signal, does jamming even stop it from reaching its target?\nA: Not always—if a drone is set up to fly a pre-set route or is fully autonomous, then jamming the signal doesn’t actually stop it from reaching its target. Jamming mainly disrupts the connection between the drone and its operator, but if the drone doesn’t need that connection to keep going, it’ll just carry on as planned. That’s why jamming isn’t a guaranteed way to stop every drone.\nQ: What actually makes it tough for the military to use those big jammers out in the field?\nA: It's tough for the military to use big jammers out in the field because the equipment is heavy and needs a lot of power, which makes it hard for small groups to carry around. Plus, they have to know exactly when and where a drone is nearby to even turn the jammer on, and they need to know the right frequency to target—otherwise, they waste a ton of energy. Leaving the jammer on all the time just uses up power and makes them easier to spot, so it's really not a simple fix.",
+          "qr": "Does the distance between a signal jammer and a drone affect the effectiveness of electronic jamming in military field operations?"
+        },
+        "gold_doc_ids": [
+          "drones_ex_2913_doc_0",
+          "drones_ex_2913_doc_1"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "drones_ex_2913_doc_0",
+            "snippet": "Jamming is a popular method in counter-UAS technology that involves disrupting the radio signals between a drone and its operator. While it’s effective in specific scenarios, jamming has its limitations and can even backfire. Many drones..."
+          },
+          {
+            "doc_id": "drones_ex_2913_doc_1",
+            "snippet": "The short answer is that what you suggest is technically possible. Practically, however, it becomes a bit more difficult. First, the signal controlling the drone needs to be attacked AT the drone, not at the sending station. It is necess..."
+          }
+        ],
+        "scores": {
+          "train_bm25_concat": 0.81753,
+          "train_bm25_raw": 0.0,
+          "train_bm25_qr": 0.0
+        },
+        "delta": -0.81753,
+        "top_docs": {
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2913_doc_1",
+              "score": 110.954132,
+              "is_gold": true,
+              "snippet": "The short answer is that what you suggest is technically possible. Practically, however, it becomes a bit more difficult. First, the signal controlling the drone needs to be attacked AT the drone,..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2787_google_neg_244",
+              "score": 97.635605,
+              "is_gold": false,
+              "snippet": "From the discussion in the comments In reality radio communication is jammed, so indirectly commercial drones may lost communication. But there are two factors which make them differently: lost com..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "Drones_ex_2913_neg_3",
+              "score": 94.232056,
+              "is_gold": false,
+              "snippet": "Myth #2: Jamming Is the Ultimate Solution Jamming is a popular method in counter-UAS technology that involves disrupting the radio signals between a drone and its operator. While it’s effective in..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "drones_ex_2913_google_neg_11",
+              "score": 92.672501,
+              "is_gold": false,
+              "snippet": "There are three sections that are problematic to the implementation of anti-drone systems which use radio frequency jamming or spoofing: 47 U.S.C Section 301 – Requires persons operating or using r..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2913_google_neg_228",
+              "score": 92.02874,
+              "is_gold": false,
+              "snippet": "The global positioning system is the most important utility supporting critical infrastructure across several industries. It is primarily developed to provide precision timing and navigation to the..."
+            }
+          ],
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "drones_ex_2787_google_neg_244",
+              "score": 25.423563,
+              "is_gold": false,
+              "snippet": "From the discussion in the comments In reality radio communication is jammed, so indirectly commercial drones may lost communication. But there are two factors which make them differently: lost com..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2582_google_neg_154",
+              "score": 25.266071,
+              "is_gold": false,
+              "snippet": "Some pilots say they can see their drone in the sky no farther than 300 feet away. Some other pilots claim to be able to spot their drone at aerial distances of over one mile away. At these visual..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2324_google_neg_779",
+              "score": 24.550598,
+              "is_gold": false,
+              "snippet": "With a transmission distance of up to 15 km, fly farther and more stably with peace of mind. O3+ transmission can transmit a 1080p/60fps live feed. This means the camera view is displayed at specif..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2582_neg_4",
+              "score": 24.311954,
+              "is_gold": false,
+              "snippet": "Part 107's VLOS Rule - Little Known Facts - Drone U™ Enterprise Drone Programs Blogs About Us Support My Account This Guide Covers Little Known Facts About Part 107’s “Visual Line of Sight (VLOS)”..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2787_google_neg_238",
+              "score": 22.698425,
+              "is_gold": false,
+              "snippet": "Remote control of UAV: Allows drones to fly farther. UAV real-time video and image transmission distance is farther and more stable. Mine, railway Wi-Fi signal coverage. City Wi-Fi coverage and poi..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "Drones_ex_2248_neg_10",
+              "score": 41.050243,
+              "is_gold": false,
+              "snippet": "By identifying potential sources of interference, drone pilots can take preventive measures to improve signal reliability and maintain control in challenging environments. What is Signal Jamming? W..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "drones_ex_2913_google_neg_356",
+              "score": 37.714752,
+              "is_gold": false,
+              "snippet": "The most prominent impacts of the invention of GPS technology in modern warfare is its role in satellite-based systems of position, timing, and communication upon which military organizations rely..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "drones_ex_2913_google_neg_75",
+              "score": 37.672897,
+              "is_gold": false,
+              "snippet": "Frequency spectrum: Radio-controlled drones typically operate within specific frequency bands for communication between the drone and its remote controller. RF jamming exploits this by transmitting..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "Drones_ex_2913_neg_9",
+              "score": 36.655422,
+              "is_gold": false,
+              "snippet": "According to Dave Preece, CDO at airspace safety and security company, Fortem Technologies, “The person jamming the RF signal must point the jammer at the moving target and account for multiple var..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "drones_ex_2424_google_neg_217",
+              "score": 33.830872,
+              "is_gold": false,
+              "snippet": "Drone jamming involves paralysing radio communication between the target drone and its controller to make it uncontrollable by using powerful interfering RF signals. The options include jamming the..."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "running_examples": [
+    {
+      "qid": "ex_2707_turn_4",
+      "domain": "drones",
+      "turn_id": 4,
+      "turn_bucket": "T4",
+      "original_query": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?",
+      "conversation_history": "Q: In drone flying, how do modern controllers stop two Cetus X drones from interfering with each other when flown together?\nA: Modern controllers for drones like the Cetus X use a frequency hopping protocol, which means they rapidly switch between different frequencies in a pattern both the controller and drone know. This lets multiple drones fly together without interfering, since even if two controllers briefly overlap on the same frequency, the drones just ignore any conflicting signals and keep flying smoothly.\nQ: Is there a limit to how many video channels you can actually use at once on those goggles?\nA: Yeah, there’s definitely a limit on how many video channels you can use at once with those goggles. Even though there are several channels in the 4.8GHz band, only about 6 to 8 can actually be used at the same time without running into interference, and in practice, 6 is a safe number for group flying. That’s because the video signals are pretty wide and can overlap if you try to squeeze in more, so you have to be careful picking your channels if you’re flying with friends.\nQ: Is it easier to change the VTX channel right on the drone, or do you pretty much have to use Betaflight for that?\nA: You can actually change the VTX channel right from your goggles using the Betaflight OSD menu, so you don’t have to plug into a computer or use Betaflight Configurator for that. Just bring up the OSD menu with your transmitter sticks, navigate to the VTX settings under Features, and you can pick your channel and power options right there. It’s super handy if you’re out flying with friends and need to switch channels quickly.",
+      "queries": {
+        "raw": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?",
+        "concat": "Do you happen to know which stick combo actually gets you into that menu on the Cetus X controller?\n\nConversation History:\nQ: In drone flying, how do modern controllers stop two Cetus X drones from interfering with each other when flown together?\nA: Modern controllers for drones like the Cetus X use a frequency hopping protocol, which means they rapidly switch between different frequencies in a pattern both the controller and drone know. This lets multiple drones fly together without interfering, since even if two controllers briefly overlap on the same frequency, the drones just ignore any conflicting signals and keep flying smoothly.\nQ: Is there a limit to how many video channels you can actually use at once on those goggles?\nA: Yeah, there’s definitely a limit on how many video channels you can use at once with those goggles. Even though there are several channels in the 4.8GHz band, only about 6 to 8 can actually be used at the same time without running into interference, and in practice, 6 is a safe number for group flying. That’s because the video signals are pretty wide and can overlap if you try to squeeze in more, so you have to be careful picking your channels if you’re flying with friends.\nQ: Is it easier to change the VTX channel right on the drone, or do you pretty much have to use Betaflight for that?\nA: You can actually change the VTX channel right from your goggles using the Betaflight OSD menu, so you don’t have to plug into a computer or use Betaflight Configurator for that. Just bring up the OSD menu with your transmitter sticks, navigate to the VTX settings under Features, and you can pick your channel and power options right there. It’s super handy if you’re out flying with friends and need to switch channels quickly.",
+        "qr": "What is the transmitter stick command combination to access the Betaflight OSD menu on the Cetus X drone controller?"
+      },
+      "gold_doc_ids": [
+        "drones_ex_2707_doc_1",
+        "drones_ex_2707_doc_3"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "drones_ex_2707_doc_1",
+          "snippet": "Accessing the Betaflight OSD Menu To access the Betaflight menu, simply move your throttle to the centre and yaw left, while pitching forward. Once you have done this, you will see the menu open up on the screen. You can now navigate the..."
+        },
+        {
+          "doc_id": "drones_ex_2707_doc_3",
+          "snippet": "Betaflight OSD not only displays flight information but also allows you to access a configuration menu directly from your goggles. This menu lets you adjust various settings of the drone without connecting to a computer, including PID se..."
+        }
+      ],
+      "scores": {
+        "train_bm25_concat": 0.18458,
+        "train_bm25_raw": 0.0,
+        "train_bm25_qr": 0.81753
+      },
+      "delta": 0.63295,
+      "top_docs": {
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2707_doc_4",
+            "score": 105.153976,
+            "is_gold": false,
+            "snippet": "The BetaFPV RC transmitter should already use a modern frequency hopping protocol (much like a phone) that allows multiple radios to be used without interfering with each other. One of the advantag..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2707_neg_29",
+            "score": 96.298775,
+            "is_gold": false,
+            "snippet": "How to Change Your VTX Settings in Betaflight OSD - KiwiQuads Skip to content How to Change Your VTX Settings in Betaflight OSD The Betaflight OSD menu is a powerful feature which has many settings..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2707_neg_32",
+            "score": 94.349854,
+            "is_gold": false,
+            "snippet": "It requires a current sensor. Battery Current mAh Drawn: Shows how much battery has been consumed. It requires a current sensor. Link Quality RSSI dBm Value: Preferable over RSSI which is a percent..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2707_neg_5",
+            "score": 92.755287,
+            "is_gold": false,
+            "snippet": "I will explain how I did it in the “how to setup” section later. Because the radio has no screen and voice feedback, it’s a bit confusing what is actually going on. Unlike OpenTX/EdgeTX radios that..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2728_neg_2",
+            "score": 92.636063,
+            "is_gold": false,
+            "snippet": "It gives pilots time to perform pre-flight checks, verify gear functionality, and wait for their turn to fly. Once a clear channel is assigned and it’s their turn, they can then exit pit mode and s..."
+          }
+        ],
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "Drones_ex_2707_neg_9",
+            "score": 37.179482,
+            "is_gold": false,
+            "snippet": "Reply Oscar 8th July 2024 - 4:47 pm I don’t currently have a code. The decision depends on your need, if you plan to eventually fly a more serious Betaflight FPV drone, then get the Cetus X, it has..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2707_neg_5",
+            "score": 32.74622,
+            "is_gold": false,
+            "snippet": "I will explain how I did it in the “how to setup” section later. Because the radio has no screen and voice feedback, it’s a bit confusing what is actually going on. Unlike OpenTX/EdgeTX radios that..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2707_neg_0",
+            "score": 32.105194,
+            "is_gold": false,
+            "snippet": "Review: BetaFPV Cetus X FPV Kit - Is It The Best Beginner Kit? - Oscar Liang Review: BetaFPV Cetus X FPV Kit – Is It The Best Beginner Kit? by Oscar 21st November 2022 21st November 2022 6.5K The B..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2707_neg_8",
+            "score": 30.6982,
+            "is_gold": false,
+            "snippet": "When it comes to more advanced acrobatic flying, the Cetus is probably not the best. It’s quite heavy for a 2S whoop, has some yaw washouts when recovering from dives (yaw wiggles), and it’s not as..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2707_neg_2",
+            "score": 29.659351,
+            "is_gold": false,
+            "snippet": "It’s now powered by 2S (7.4V), previously with the Cetus Pro it was only 1S (3.7V). This enables the Cetus X to handle windy outdoor environment better and fly more steadily. Besides Betaflight FC,..."
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2707_doc_3",
+            "score": 38.816864,
+            "is_gold": true,
+            "snippet": "Betaflight OSD not only displays flight information but also allows you to access a configuration menu directly from your goggles. This menu lets you adjust various settings of the drone without co..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2707_neg_29",
+            "score": 38.46957,
+            "is_gold": false,
+            "snippet": "How to Change Your VTX Settings in Betaflight OSD - KiwiQuads Skip to content How to Change Your VTX Settings in Betaflight OSD The Betaflight OSD menu is a powerful feature which has many settings..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "drones_ex_2616_google_neg_146",
+            "score": 37.896172,
+            "is_gold": false,
+            "snippet": "You need to have an ARM mode set up, which can be done in the Modes tab You can also arm using a stick command, but that is pretty dangerous and not recommended You need to have an ARM mode set up,..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2707_neg_32",
+            "score": 36.606178,
+            "is_gold": false,
+            "snippet": "It requires a current sensor. Battery Current mAh Drawn: Shows how much battery has been consumed. It requires a current sensor. Link Quality RSSI dBm Value: Preferable over RSSI which is a percent..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2707_neg_2",
+            "score": 36.278675,
+            "is_gold": false,
+            "snippet": "It’s now powered by 2S (7.4V), previously with the Cetus Pro it was only 1S (3.7V). This enables the Cetus X to handle windy outdoor environment better and fly more steadily. Besides Betaflight FC,..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "ex_2811_turn_3",
+      "domain": "drones",
+      "turn_id": 3,
+      "turn_bucket": "T3",
+      "original_query": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?",
+      "conversation_history": "Q: In ExpressLRS receivers, what makes using SPI at high speeds better than using UART for communication?\nA: Using SPI for ExpressLRS receivers lets the RF chip connect directly to the flight controller’s main processor, instead of needing a separate microcontroller and UART connection. This setup makes everything more compact and lightweight, which is great for small drones where saving space and weight really matters.\nQ: Is adding that extra chip for UART control making things slower or less responsive at all?\nA: Adding that extra chip for UART control doesn’t really make things slower or less responsive in terms of usage—you just end up with a setup that’s more like having a separate receiver, but built right onto your flight controller. It’s more about convenience and how everything is put together, rather than changing how fast the system responds.",
+      "queries": {
+        "raw": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?",
+        "concat": "Is hitting those faster update rates really that important for ExpressLRS, or could UART-only modules keep up?\n\nConversation History:\nQ: In ExpressLRS receivers, what makes using SPI at high speeds better than using UART for communication?\nA: Using SPI for ExpressLRS receivers lets the RF chip connect directly to the flight controller’s main processor, instead of needing a separate microcontroller and UART connection. This setup makes everything more compact and lightweight, which is great for small drones where saving space and weight really matters.\nQ: Is adding that extra chip for UART control making things slower or less responsive at all?\nA: Adding that extra chip for UART control doesn’t really make things slower or less responsive in terms of usage—you just end up with a setup that’s more like having a separate receiver, but built right onto your flight controller. It’s more about convenience and how everything is put together, rather than changing how fast the system responds.",
+        "qr": "Does achieving higher packet update rates in ExpressLRS receivers provide a significant performance advantage, or can UART-based communication modules maintain comparable responsiveness and latency?"
+      },
+      "gold_doc_ids": [
+        "drones_ex_2811_doc_3",
+        "drones_ex_2811_doc_4"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "drones_ex_2811_doc_3",
+          "snippet": "ExpressLRS (ELRS) is a modern, open-source radio control link that has gained significant popularity in the FPV (First-Person View) community for its low latency and long-range capabilities. Its resilience to radio frequency (RF) interfe..."
+        },
+        {
+          "doc_id": "drones_ex_2811_doc_4",
+          "snippet": "The ExpressLRS protocol is designed for global operation and complies with diverse regional spectrum regulations through a system of configurable \"domains\". Each domain defines a specific set of RF parameters, including the start and sto..."
+        }
+      ],
+      "scores": {
+        "train_bm25_concat": 0.0,
+        "train_bm25_raw": 0.0,
+        "train_bm25_qr": 0.61315
+      },
+      "delta": 0.61315,
+      "top_docs": {
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2811_doc_1",
+            "score": 100.753632,
+            "is_gold": false,
+            "snippet": "Some flight-controllers (FCs) - especially one designed for small quads (whoops etc) have their ELRS circuit built-onto the FC circuit board. They saves space, and is simpler compared to wiring and..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2811_neg_7",
+            "score": 99.344475,
+            "is_gold": false,
+            "snippet": "(But make sure to select your Rx module instead of Tx module in the Configurator) Flight controller firmware Your FC firmware (Betaflight, iNav, Ardupilot etc) needs to be set up to receive crossfi..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2811_neg_13",
+            "score": 84.603729,
+            "is_gold": false,
+            "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2707_neg_3",
+            "score": 72.35733,
+            "is_gold": false,
+            "snippet": "Anyway, if you truly care about range, I’d probably drill a hole on the canopy and poke the antenna through. The other thing is the lack of a buzzer which is quite important especially for beginner..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2811_neg_8",
+            "score": 69.752914,
+            "is_gold": false,
+            "snippet": "Th name SPI is used because that's the protocol the RF chip uses. This name is misleading, because ELRS always uses SPI. In this case, the RF chip uses SPI to connect to the FC's MCU instead of thr..."
+          }
+        ],
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "Drones_ex_2811_neg_27",
+            "score": 33.056007,
+            "is_gold": false,
+            "snippet": "If you don’t set a binding phrase, you can bind it manually as described here . Flash RX Firmware via Betaflight Passthrough Before proceeding, make sure to configure Betaflight first as described..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2811_neg_13",
+            "score": 31.752785,
+            "is_gold": false,
+            "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2707_neg_3",
+            "score": 28.562027,
+            "is_gold": false,
+            "snippet": "Anyway, if you truly care about range, I’d probably drill a hole on the canopy and poke the antenna through. The other thing is the lack of a buzzer which is quite important especially for beginner..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "drones_ex_2616_google_neg_357",
+            "score": 26.796173,
+            "is_gold": false,
+            "snippet": "Stick Response slider up. Feedforward makes your quad react faster and seem more responsive, but too much of it can make it jerky. With the exception of a little overshoot on flips and rolls, this..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2811_neg_26",
+            "score": 26.655636,
+            "is_gold": false,
+            "snippet": "You might need to install CP210x Driver (Download: https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). I tried standard windows driver as it comes with an installer, version 6.7.6 se..."
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2811_doc_3",
+            "score": 47.570976,
+            "is_gold": true,
+            "snippet": "ExpressLRS (ELRS) is a modern, open-source radio control link that has gained significant popularity in the FPV (First-Person View) community for its low latency and long-range capabilities. Its re..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2811_neg_13",
+            "score": 44.24527,
+            "is_gold": false,
+            "snippet": "SPI Receivers - ExpressLRS Skip to content SPI Receivers Supported RF Modes SPI receivers DO NOT support D(D250, D500), F(F500, F1000) and Full Res(100Hz Full Res, 333Hz Full Res) Modes (Packet Rat..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2811_neg_2",
+            "score": 42.094498,
+            "is_gold": false,
+            "snippet": "Communications modes ELRS supports 2 RF communications standards: LoRa , and Fast Long Range Communication (FLRC). FLRC has lower latency, while LoRa has longer range and better resistance to RF in..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2811_neg_33",
+            "score": 41.788483,
+            "is_gold": false,
+            "snippet": "D mode keeps your LQ high and prevent chance of jitter at the cost of slightly higher latency. Great for racing. It works at the FLRC mode (F1000) therefore range will be less than normal mode 333H..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2811_neg_31",
+            "score": 41.526207,
+            "is_gold": false,
+            "snippet": "ELRS LUA Script Settings There are 3 main settings you should know in ExpressLRS Lua script: Packet Rate, Telem Ratio (telemetry ratio) and TX Power. Note: when the arm switch is engaged, some of t..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "ex_2728_turn_2",
+      "domain": "drones",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "Oh, is SBUS just for controlling the drone, not for video signals on this board?",
+      "conversation_history": "Q: In MINI F7 flight controllers, how does using pit mode with the VTX switch help stop the VTX from overheating when the drone isn’t flying?\nA: Using pit mode with the VTX switch on a MINI F7 flight controller drops the video transmitter’s output power to almost zero. This is really helpful when your drone isn’t flying because it keeps the VTX from heating up as much, since it’s not working hard to send out a strong signal. It also prevents interference with other pilots, so you can power up your drone safely.",
+      "queries": {
+        "raw": "Oh, is SBUS just for controlling the drone, not for video signals on this board?",
+        "concat": "Oh, is SBUS just for controlling the drone, not for video signals on this board?\n\nConversation History:\nQ: In MINI F7 flight controllers, how does using pit mode with the VTX switch help stop the VTX from overheating when the drone isn’t flying?\nA: Using pit mode with the VTX switch on a MINI F7 flight controller drops the video transmitter’s output power to almost zero. This is really helpful when your drone isn’t flying because it keeps the VTX from heating up as much, since it’s not working hard to send out a strong signal. It also prevents interference with other pilots, so you can power up your drone safely.",
+        "qr": "Does the SBUS protocol on the MINI F7 flight controller only handle control signals (RC input) and not video signals (VTX)?"
+      },
+      "gold_doc_ids": [
+        "drones_ex_2728_doc_5"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "drones_ex_2728_doc_5",
+          "snippet": "The T-motor MINI F7 flight controller features a GRB R VTX pit mode solder joint, allowing you to control the on/off function via remote control. Additionally, this device can be connected to DJI Air units and matched with DJI remotes, w..."
+        }
+      ],
+      "scores": {
+        "train_bm25_concat": 0.0,
+        "train_bm25_raw": 0.0,
+        "train_bm25_qr": 0.38685
+      },
+      "delta": 0.38685,
+      "top_docs": {
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2728_doc_0",
+            "score": 82.044151,
+            "is_gold": false,
+            "snippet": "Pit mode in VTX significantly reduces video output power to near zero, allowing pilots to power on their drones without interfering with others' FPV feeds. Let's dig deeper into how pit mode works,..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2728_neg_1",
+            "score": 74.669815,
+            "is_gold": false,
+            "snippet": "If another pilot is already using the same channel nearby, the new signal can override or interfere with their video feed. This is especially dangerous during races or organized group flights. Pit..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "drones_ex_2728_google_neg_1",
+            "score": 72.596298,
+            "is_gold": false,
+            "snippet": "The Holybro Kakute H7 Mini is a Flight Controller full of features, including onboard VTX ON/OFF Pit Switch with battery voltage, HD System/VTX & 4in1 ESC plugs, barometer, OSD, 6x UARTs, easy sold..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "Drones_ex_2728_neg_2",
+            "score": 70.533081,
+            "is_gold": false,
+            "snippet": "It gives pilots time to perform pre-flight checks, verify gear functionality, and wait for their turn to fly. Once a clear channel is assigned and it’s their turn, they can then exit pit mode and s..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "Drones_ex_2728_neg_16",
+            "score": 64.845795,
+            "is_gold": false,
+            "snippet": "Easily adjust various On-Screen Display (OSD) parameters through the Flight Controller's software settings, for convenient setup and customization. This flight controller supports various mainstrea..."
+          }
+        ],
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2728_google_neg_424",
+            "score": 23.504105,
+            "is_gold": false,
+            "snippet": "Default for a first 5 inch build: a 2.4 GHz transmitter with a matching AFHDS 2A receiver using a serial protocol such as iBUS or SBUS. Aim for 6 to 10 channels. This combo just works and will not..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "drones_ex_2782_google_neg_7",
+            "score": 20.638096,
+            "is_gold": false,
+            "snippet": "For a fair comparison of the two technologies, we run end-to-end measurements. That is, for control latency we measured stick-to-output-signal latency (STOL) and for video streaming glass-to-glass..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "drones_ex_2728_google_neg_194",
+            "score": 20.562473,
+            "is_gold": false,
+            "snippet": "SpeedyBee F7 V3 Flight Controller features a 32-bit processor and supports 3-axis acceleration, 3-axis gyroscope, and barometer sensors. SpeedyBee F7 V3 Flight Controller: Compact design with dimen..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "drones_ex_2782_google_neg_5",
+            "score": 19.594038,
+            "is_gold": false,
+            "snippet": "Figure 8: The 5G-powered drone For the drone platform, we selected a racing drone kit with 7-inch arm length. This size is large enough to fit our onboard computer and 5G communication module and a..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "drones_ex_2492_google_neg_108",
+            "score": 19.593035,
+            "is_gold": false,
+            "snippet": "SBUS/PPM input (Pinheaders) Receiver configuration: SBUS/PPM Processor: STM32 F405 MCU for quick processing power Baro (BMP280) （default is closed, need to open in configuration） On-Board Video Fil..."
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "drones_ex_2728_google_neg_194",
+            "score": 40.28759,
+            "is_gold": false,
+            "snippet": "SpeedyBee F7 V3 Flight Controller features a 32-bit processor and supports 3-axis acceleration, 3-axis gyroscope, and barometer sensors. SpeedyBee F7 V3 Flight Controller: Compact design with dimen..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "Drones_ex_2728_neg_16",
+            "score": 38.714771,
+            "is_gold": false,
+            "snippet": "Easily adjust various On-Screen Display (OSD) parameters through the Flight Controller's software settings, for convenient setup and customization. This flight controller supports various mainstrea..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "Drones_ex_2728_neg_15",
+            "score": 35.074436,
+            "is_gold": false,
+            "snippet": "T-motor MINI F7 (HD +OSD +VTX SWITCH) Flight Controller - For FPV RC D – RCDrone Skip to content Item added to your cart View cart Continue shopping Skip to product information Open media 1 in moda..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "drones_ex_2707_google_neg_11",
+            "score": 34.340508,
+            "is_gold": false,
+            "snippet": "Aka S.BUS or Serial BUS, is commonly used by Futaba and FrSky. It supports up to 16 channels using only one signal wire. SBUS signal should be connected to the RX pin of an UART. Note that the SBUS..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "drones_ex_2728_doc_5",
+            "score": 32.778183,
+            "is_gold": true,
+            "snippet": "The T-motor MINI F7 flight controller features a GRB R VTX pit mode solder joint, allowing you to control the on/off function via remote control. Additionally, this device can be connected to DJI A..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    }
+  ]
+}

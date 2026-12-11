@@ -1,0 +1,919 @@
+{
+  "split": "dev",
+  "run_ids": [
+    "dev_bm25_raw",
+    "dev_bm25_concat"
+  ],
+  "table1": [
+    {
+      "run_id": "dev_bm25_raw",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "raw",
+      "models": {
+        "bm25": "lucene-pyserini"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.18267,
+      "MAP@10": 0.13583,
+      "Recall@10": 0.27943,
+      "MRR": 0.18617,
+      "P@10": 0.04747
+    },
+    {
+      "run_id": "dev_bm25_concat",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "concat",
+      "models": {
+        "bm25": "lucene-pyserini"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.43787,
+      "MAP@10": 0.36131,
+      "Recall@10": 0.56307,
+      "MRR": 0.46231,
+      "P@10": 0.10153
+    }
+  ],
+  "table2": {
+    "run_ids": [
+      "dev_bm25_raw",
+      "dev_bm25_concat"
+    ],
+    "domains": [
+      "biology",
+      "drones",
+      "earth_science",
+      "economics",
+      "hardware",
+      "law",
+      "medicalsciences",
+      "politics",
+      "psychology",
+      "robotics",
+      "sustainable_living"
+    ],
+    "per_domain": [
+      {
+        "domain": "biology",
+        "scores": {
+          "dev_bm25_raw": 0.20337,
+          "dev_bm25_concat": 0.60649
+        }
+      },
+      {
+        "domain": "drones",
+        "scores": {
+          "dev_bm25_raw": 0.1695,
+          "dev_bm25_concat": 0.29543
+        }
+      },
+      {
+        "domain": "earth_science",
+        "scores": {
+          "dev_bm25_raw": 0.21955,
+          "dev_bm25_concat": 0.62644
+        }
+      },
+      {
+        "domain": "economics",
+        "scores": {
+          "dev_bm25_raw": 0.16287,
+          "dev_bm25_concat": 0.47395
+        }
+      },
+      {
+        "domain": "hardware",
+        "scores": {
+          "dev_bm25_raw": 0.16053,
+          "dev_bm25_concat": 0.33778
+        }
+      },
+      {
+        "domain": "law",
+        "scores": {
+          "dev_bm25_raw": 0.11465,
+          "dev_bm25_concat": 0.3437
+        }
+      },
+      {
+        "domain": "medicalsciences",
+        "scores": {
+          "dev_bm25_raw": 0.11677,
+          "dev_bm25_concat": 0.173
+        }
+      },
+      {
+        "domain": "politics",
+        "scores": {
+          "dev_bm25_raw": 0.15141,
+          "dev_bm25_concat": 0.32187
+        }
+      },
+      {
+        "domain": "psychology",
+        "scores": {
+          "dev_bm25_raw": 0.25957,
+          "dev_bm25_concat": 0.57258
+        }
+      },
+      {
+        "domain": "robotics",
+        "scores": {
+          "dev_bm25_raw": 0.15736,
+          "dev_bm25_concat": 0.5123
+        }
+      },
+      {
+        "domain": "sustainable_living",
+        "scores": {
+          "dev_bm25_raw": 0.29377,
+          "dev_bm25_concat": 0.55307
+        }
+      }
+    ],
+    "macro_average": {
+      "domain": "Macro-Average",
+      "scores": {
+        "dev_bm25_raw": 0.18267,
+        "dev_bm25_concat": 0.43787
+      }
+    },
+    "by_turn": [
+      {
+        "turn_bucket": "T1",
+        "scores": {
+          "dev_bm25_raw": 0.26133,
+          "dev_bm25_concat": 0.26133
+        }
+      },
+      {
+        "turn_bucket": "T2",
+        "scores": {
+          "dev_bm25_raw": 0.17985,
+          "dev_bm25_concat": 0.49852
+        }
+      },
+      {
+        "turn_bucket": "T3",
+        "scores": {
+          "dev_bm25_raw": 0.15717,
+          "dev_bm25_concat": 0.50841
+        }
+      },
+      {
+        "turn_bucket": "T4",
+        "scores": {
+          "dev_bm25_raw": 0.13046,
+          "dev_bm25_concat": 0.50385
+        }
+      },
+      {
+        "turn_bucket": "T5+",
+        "scores": {
+          "dev_bm25_raw": 0.11441,
+          "dev_bm25_concat": 0.43638
+        }
+      }
+    ]
+  },
+  "error_analysis": {
+    "baseline_run": "dev_bm25_raw",
+    "target_run": "dev_bm25_concat",
+    "run_ids": [
+      "dev_bm25_raw",
+      "dev_bm25_concat"
+    ],
+    "split": "dev",
+    "num_evaluated_queries": 858,
+    "best_cases": [
+      {
+        "qid": "100_turn_2",
+        "domain": "robotics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "Is there an easy way to double-check if my package name matches everywhere it needs to?",
+        "conversation_history": "Q: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.",
+        "queries": {
+          "raw": "Is there an easy way to double-check if my package name matches everywhere it needs to?",
+          "concat": "Is there an easy way to double-check if my package name matches everywhere it needs to?\n\nConversation History:\nQ: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file."
+        },
+        "gold_doc_ids": [
+          "relative_path/PackagesClientLibrar_6.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+            "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg 2 3 # get an instance of RosPack with t..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_raw": 0.0,
+          "dev_bm25_concat": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "hardware_control/1240_15.txt",
+              "score": 28.756033,
+              "is_gold": false,
+              "snippet": "[ @destogl ](https://github.com/destogl) 1. Please check if the deprecation is now how you mentioned it. 2. Please look at the custom export again int the test if this is how you imagined it. on_ex..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "dist_packages/viewtopicphpt282012_107.txt",
+              "score": 27.116903,
+              "is_gold": false,
+              "snippet": "I tried removing every single python3.7 package and re-installed. I ended up in the exact same situation. If my installation is somehow broken in a way that's not easy to get out of, I'm not above..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "rclcpp_service_action/clienthpp1_3.txt",
+              "score": 25.864971,
+              "is_gold": false,
+              "snippet": "* The type erased pointer allows for this method to be used in a type * agnostic way along with ClientBase::create_response(), * ClientBase::create_request_header(), and ClientBase::handle_response..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "ros2humble/showthreadphpt247517_39.txt",
+              "score": 25.350681,
+              "is_gold": false,
+              "snippet": "> > COMMANDS > -l, --list > Print the environment variables, one each line, in the format > VARIABLE=value. This is the default action. > > -e, --equal architecture > Check for equality of architec..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "octomap_publish/todo_523.txt",
+              "score": 24.72909,
+              "is_gold": false,
+              "snippet": "* libtext-ngram-perl * libtie-dbi-perl * libxml-dtdparser-perl * libxml-filter-sort-perl * libxml-handler-composer-perl * lightbox2.js * litmus * lomiri-notifications * lookatme * lsprotocol * ltpa..."
+            }
+          ],
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+              "score": 103.883583,
+              "is_gold": true,
+              "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "ros2humble/880_72.txt",
+              "score": 53.640274,
+              "is_gold": false,
+              "snippet": "> rclnodejs@0.21.3 install > node-gyp rebuild gyp info it worked if it ends with ok gyp verb cli [ gyp verb cli '/usr/bin/node', gyp verb cli '/usr/lib/node_modules/npm/node_modules/node-gyp/bin/no..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "spawn_gui/tutorialstutrosrosla_131.txt",
+              "score": 53.613823,
+              "is_gold": false,
+              "snippet": "Also would be useful to have some info on how to debug these paths from the ROS side, e.g. that you can use ` rospack plugins --attrib=\"gazebo_media_path\" gazebo_ros ` To check the media path that..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "relative_path/PackagesClientLibrar_4.txt",
+              "score": 53.496704,
+              "is_gold": false,
+              "snippet": "Command-line Tools Packages are a very central concept to how files in ROS are organized, so there are quite a few tools in ROS that help you manage them. This includes: * [ rospack ](/rospack) : f..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "relative_path/PackagesClientLibrar_2.txt",
+              "score": 48.823071,
+              "is_gold": false,
+              "snippet": "For rosbuild, see: [ rosbuild/Packages ](/rosbuild/Packages) Software in ROS is organized in _packages_ . A package might contain ROS [ nodes ](/Nodes) , a ROS-independent library, a dataset, confi..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "100_turn_3",
+        "domain": "robotics",
+        "turn_id": 3,
+        "turn_bucket": "T3",
+        "original_query": "Would adding that path logic right in my node script make it work no matter where I launch from?",
+        "conversation_history": "Q: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.\nQ: Is there an easy way to double-check if my package name matches everywhere it needs to?\nA: One way you can double-check your package name is by using the rospkg library’s RosPack class. You can list all the available packages with rospack.list(), which helps you confirm exactly how your package is named. That way, you can make sure you’re using the right name everywhere you need it.",
+        "queries": {
+          "raw": "Would adding that path logic right in my node script make it work no matter where I launch from?",
+          "concat": "Would adding that path logic right in my node script make it work no matter where I launch from?\n\nConversation History:\nQ: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.\nQ: Is there an easy way to double-check if my package name matches everywhere it needs to?\nA: One way you can double-check your package name is by using the rospkg library’s RosPack class. You can list all the available packages with rospack.list(), which helps you confirm exactly how your package is named. That way, you can make sure you’re using the right name everywhere you need it."
+        },
+        "gold_doc_ids": [
+          "relative_path/PackagesClientLibrar_6.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+            "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg 2 3 # get an instance of RosPack with t..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_raw": 0.0,
+          "dev_bm25_concat": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "vscode_gazebo/29760_31.txt",
+              "score": 31.668272,
+              "is_gold": false,
+              "snippet": "Node that my screenshots differ slightly than the documentation in that I dont have a px4_sitl (debug) option nor a SITL (Gazebo iris) option exactly. I am unsure if that matters. Additionally, it..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "coordinate_frame/allp27html_128.txt",
+              "score": 31.442955,
+              "is_gold": false,
+              "snippet": "Hi, I'm unable to lookup tf transforms in my C++ node for some reason, unless the parent and child are the same. I have done this many times before and checked with the tutorials and wikis but am n..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "arduino/6498_39.txt",
+              "score": 31.374195,
+              "is_gold": false,
+              "snippet": "The core idea of it was that it would contain its own rcl and rmw layers. The rcl layer would handle some of the ROS specific logic like adding the prefixes to topic names before handing it off to..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "costmap_subscript/3017_276.txt",
+              "score": 31.052057,
+              "is_gold": false,
+              "snippet": "Going a little further, I might suggest that ` OccupancyGrid ` -s \"vectorizing\" might be useful in other areas, like intercepting maps going form Map Server and dynamically adding static of moving..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "setupbash/environmenthtmlworks_9.txt",
+              "score": 30.563393,
+              "is_gold": false,
+              "snippet": "# .dsv files Â¶ Since shell scripts can contain arbitrary logic it is opaque from the outside how they affect the environment. That makes it impossible to optimize their execution. Most scripts per..."
+            }
+          ],
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+              "score": 126.94693,
+              "is_gold": true,
+              "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "spawn_gui/tutorialstutrosrosla_131.txt",
+              "score": 59.191849,
+              "is_gold": false,
+              "snippet": "Also would be useful to have some info on how to debug these paths from the ROS side, e.g. that you can use ` rospack plugins --attrib=\"gazebo_media_path\" gazebo_ros ` To check the media path that..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "relative_path/PackagesClientLibrar_4.txt",
+              "score": 58.297798,
+              "is_gold": false,
+              "snippet": "Command-line Tools Packages are a very central concept to how files in ROS are organized, so there are quite a few tools in ROS that help you manage them. This includes: * [ rospack ](/rospack) : f..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "ros2humble/UbuntuDevelopmentSet_10.txt",
+              "score": 56.982174,
+              "is_gold": false,
+              "snippet": "## Install additional DDS implementations (optional) ï If you would like to use another DDS or RTPS vendor besides the default, you can find instructions [ here ](../DDS-Implementations.html) . #..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "setupbash/environmenthtmlworks_9.txt",
+              "score": 55.460255,
+              "is_gold": false,
+              "snippet": "# .dsv files Â¶ Since shell scripts can contain arbitrary logic it is opaque from the outside how they affect the environment. That makes it impossible to optimize their execution. Most scripts per..."
+            }
+          ]
+        }
+      }
+    ],
+    "worst_cases": [
+      {
+        "qid": "91_turn_4",
+        "domain": "psychology",
+        "turn_id": 4,
+        "turn_bucket": "T4",
+        "original_query": "I’m curious—do those Sapap3 gene differences actually set nose-picking apart from regular OCD, biologically speaking?",
+        "conversation_history": "Q: In compulsive nose-picking, why isn't it officially listed as its own disorder in manuals like the DSM-5?\nA: Compulsive nose-picking isn't listed as its own disorder in manuals like the DSM-5, but there's a related condition called excoriation disorder, or dermatillomania. This disorder includes repeated urges to pick at one's own skin, which can cause psychological or physical harm. So, behaviors like compulsive nose-picking might fall under this broader category rather than being recognized as a separate disorder.\nQ: Is that why they group nose-picking with skin-picking in the DSM-5, because of similar brain stuff?\nA: Yeah, they tend to group nose-picking with skin-picking because these behaviors can look pretty similar—they both involve repetitive picking that can be hard to control. There’s some evidence that things like dopamine and problems with controlling impulses in the brain play a role in skin-picking disorder. So, even though nose-picking isn’t officially listed, it makes sense to consider it alongside skin-picking when it becomes compulsive, since the underlying brain mechanisms might be similar.\nQ: Do people who pick their nose like that usually have other habits, like skin picking or hair pulling?\nA: What we know is that skin-picking, or excoriation disorder, is part of the obsessive–compulsive spectrum. This means people with these kinds of habits often experience repeated urges or impulses that are tough to control. So, if someone is compulsively picking their nose, it’s pretty similar to skin-picking, and both can be connected to the same kind of urge or impulse.",
+        "queries": {
+          "raw": "I’m curious—do those Sapap3 gene differences actually set nose-picking apart from regular OCD, biologically speaking?",
+          "concat": "I’m curious—do those Sapap3 gene differences actually set nose-picking apart from regular OCD, biologically speaking?\n\nConversation History:\nQ: In compulsive nose-picking, why isn't it officially listed as its own disorder in manuals like the DSM-5?\nA: Compulsive nose-picking isn't listed as its own disorder in manuals like the DSM-5, but there's a related condition called excoriation disorder, or dermatillomania. This disorder includes repeated urges to pick at one's own skin, which can cause psychological or physical harm. So, behaviors like compulsive nose-picking might fall under this broader category rather than being recognized as a separate disorder.\nQ: Is that why they group nose-picking with skin-picking in the DSM-5, because of similar brain stuff?\nA: Yeah, they tend to group nose-picking with skin-picking because these behaviors can look pretty similar—they both involve repetitive picking that can be hard to control. There’s some evidence that things like dopamine and problems with controlling impulses in the brain play a role in skin-picking disorder. So, even though nose-picking isn’t officially listed, it makes sense to consider it alongside skin-picking when it becomes compulsive, since the underlying brain mechanisms might be similar.\nQ: Do people who pick their nose like that usually have other habits, like skin picking or hair pulling?\nA: What we know is that skin-picking, or excoriation disorder, is part of the obsessive–compulsive spectrum. This means people with these kinds of habits often experience repeated urges or impulses that are tough to control. So, if someone is compulsively picking their nose, it’s pretty similar to skin-picking, and both can be connected to the same kind of urge or impulse."
+        },
+        "gold_doc_ids": [
+          "picknose/Excoriationdisorder_8.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "picknose/Excoriationdisorder_8.txt",
+            "snippet": "Genetic components [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=4 \"Edit section: Genetic components\") ] There is significant evidence to suggest that skin picking disorders are due to inherited traits or genes...."
+          }
+        ],
+        "scores": {
+          "dev_bm25_raw": 1.0,
+          "dev_bm25_concat": 0.0
+        },
+        "delta": -1.0,
+        "top_docs": {
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "picknose/Excoriationdisorder_8.txt",
+              "score": 71.542282,
+              "is_gold": true,
+              "snippet": "Genetic components [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=4 \"Edit section: Genetic components\") ] There is significant evidence to suggest that skin picking disorder..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "picknose/Excoriationdisorder_12.txt",
+              "score": 44.208656,
+              "is_gold": false,
+              "snippet": "Similarities with other conditions [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=7 \"Edit section: Similarities with other conditions\") ] The inability to control the urge t..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "picknose/howharmfulisittopickyournose_42.txt",
+              "score": 36.206459,
+              "is_gold": false,
+              "snippet": "Let’s be honest: Most of us pick our noses sometimes. But, depending on how you pick your nose and how often you do it, you could be hurting yourself – in some cases, doing significant damage."
+            },
+            {
+              "rank": 4,
+              "doc_id": "mentalblock/confusedaboutlifejustlikeeveryoneelse_154.txt",
+              "score": 35.950325,
+              "is_gold": false,
+              "snippet": "I want to travel the world just as you do. And I’m not far from taking the first step. I’m 24 years old and not a lot is tying me down. However, I have one big question for you- What do you do all..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "procedual_memory/Proceduralmemory_39.txt",
+              "score": 35.699574,
+              "is_gold": false,
+              "snippet": "Obsessive compulsive disorder [ [ edit ](/w/index.php?title=Procedural_memory&action=edit&section=34 \"Edit section: Obsessive compulsive disorder\") ] Further information on obsessive–compulsive dis..."
+            }
+          ],
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "picknose/Excoriationdisorder_11.txt",
+              "score": 170.998108,
+              "is_gold": false,
+              "snippet": "](/w/index.php?title=Excoriation_disorder&action=edit&section=6 \"Edit section: Classification\") ] Since the DSM-5 (2013), excoriation disorder is classified as \"L98.1 Excoriation (skin-picking) dis..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "picknose/Excoriationdisorder_12.txt",
+              "score": 170.720108,
+              "is_gold": false,
+              "snippet": "Similarities with other conditions [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=7 \"Edit section: Similarities with other conditions\") ] The inability to control the urge t..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "picknose/Excoriationdisorder_9.txt",
+              "score": 160.92514,
+              "is_gold": false,
+              "snippet": "Diagnosis [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=5 \"Edit section: Diagnosis\") ] There has been controversy over the creation of a separate category in the [ DSM-5 ](..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "picknose/Excoriationdisorder_4.txt",
+              "score": 155.377853,
+              "is_gold": false,
+              "snippet": "**Excoriation disorder** , more commonly known as **dermatillomania** , is a [ mental disorder ](/wiki/Mental_disorder \"Mental disorder\") on the [ obsessive–compulsive spectrum ](/wiki/Obsessive%E2..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "picknose/Excoriationdisorder_5.txt",
+              "score": 131.083298,
+              "is_gold": false,
+              "snippet": "Signs and symptoms [ [ edit ](/w/index.php?title=Excoriation_disorder&action=edit&section=1 \"Edit section: Signs and symptoms\") ] [ ![](//upload.wikimedia.org/wikipedia/commons/thumb/1/19/Dermatill..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "103_turn_3",
+        "domain": "sustainable_living",
+        "turn_id": 3,
+        "turn_bucket": "T3",
+        "original_query": "What about those vinegar or alcohol-based deodorants—do they actually use less packaging than the usual sticks?",
+        "conversation_history": "Q: In deodorant use, can making your own with baking soda and cornstarch help cut down on packaging waste?\nA: Yes, making your own deodorant with baking soda and cornstarch can definitely help cut down on packaging waste. You can store it in a reusable container like a metal tin and apply it with something reusable, so you avoid all the plastic that usually comes with store-bought deodorants.\nQ: Do you think using metal or glass containers for deodorant really cuts down on waste compared to plastic ones?\nA: Yeah, using metal or glass containers for deodorant does help cut down on plastic waste. There are several deodorant brands that use glass jars or metal tins instead of plastic, so you end up with packaging that’s either reusable or easier to recycle. It’s a simple switch that can make your routine a bit more eco-friendly.",
+        "queries": {
+          "raw": "What about those vinegar or alcohol-based deodorants—do they actually use less packaging than the usual sticks?",
+          "concat": "What about those vinegar or alcohol-based deodorants—do they actually use less packaging than the usual sticks?\n\nConversation History:\nQ: In deodorant use, can making your own with baking soda and cornstarch help cut down on packaging waste?\nA: Yes, making your own deodorant with baking soda and cornstarch can definitely help cut down on packaging waste. You can store it in a reusable container like a metal tin and apply it with something reusable, so you avoid all the plastic that usually comes with store-bought deodorants.\nQ: Do you think using metal or glass containers for deodorant really cuts down on waste compared to plastic ones?\nA: Yeah, using metal or glass containers for deodorant does help cut down on plastic waste. There are several deodorant brands that use glass jars or metal tins instead of plastic, so you end up with packaging that’s either reusable or easier to recycle. It’s a simple switch that can make your routine a bit more eco-friendly."
+        },
+        "gold_doc_ids": [
+          "deodorant/greatbigplasticfreenontoxicdeodorantreview_9.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "deodorant/greatbigplasticfreenontoxicdeodorantreview_9.txt",
+            "snippet": "Other Options **Vinegar:** Some people swear by plain vinegar sprayed or dabbed under the armpits or vinegar mixed with essential oils. I tried it. First, I smelled like a salad, and within an hour, I had bad B.O. again. Your mileage may..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_raw": 1.0,
+          "dev_bm25_concat": 0.31546
+        },
+        "delta": -0.68454,
+        "top_docs": {
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "deodorant/greatbigplasticfreenontoxicdeodorantreview_9.txt",
+              "score": 54.305519,
+              "is_gold": true,
+              "snippet": "Other Options **Vinegar:** Some people swear by plain vinegar sprayed or dabbed under the armpits or vinegar mixed with essential oils. I tried it. First, I smelled like a salad, and within an hour..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "deodorant/underarmstickvsrollonwhowins_200.txt",
+              "score": 50.419895,
+              "is_gold": false,
+              "snippet": "Stick deodorants may cause a burning sensation because of their high concentration of alcohol. When applied to the skin, the alcohol quickly evaporates and leaves behind a burning sensation. This i..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "deodorant/underarmstickvsrollonwhowins_156.txt",
+              "score": 43.360245,
+              "is_gold": false,
+              "snippet": "A stick deodorant is a type of [ deodorant ](https://en.wikipedia.org/wiki/Deodorant \"Deodorant\") that comes in the form of a solid stick. It is applied directly to the skin, typically under the ar..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "deodorant/underarmstickvsrollonwhowins_167.txt",
+              "score": 40.776756,
+              "is_gold": false,
+              "snippet": "Stick deodorant sticks usually come in oval containers"
+            },
+            {
+              "rank": 5,
+              "doc_id": "deodorant/underarmstickvsrollonwhowins_161.txt",
+              "score": 38.407368,
+              "is_gold": false,
+              "snippet": "There are two main ways to apply deodorant, roll-on or stick. It is all a matter of preference. But what is the difference between the two? The stick deodorant has a more solid consistency than the..."
+            }
+          ],
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "deodorant/greatbigplasticfreenontoxicdeodorantreview_5.txt",
+              "score": 132.111221,
+              "is_gold": false,
+              "snippet": "Plain baking soda (sodium bicarbonate) with a few drops of tea tree oil [ ![](https://i0.wp.com/myplasticfreelife.com/wp- content/uploads/2012/08/baking_soda_004.jpg?resize=400%2C300) ](https://i0...."
+            },
+            {
+              "rank": 2,
+              "doc_id": "deodorant/greatbigplasticfreenontoxicdeodorantreview_6.txt",
+              "score": 124.39286,
+              "is_gold": false,
+              "snippet": "Natural Deodorant Creams in Glass or Metal Containers [ ![](https://i0.wp.com/myplasticfreelife.com/wp- content/uploads/2012/08/Natural-plastic-free-deodorants.jpg?resize=440%2C330) ](https://i0.wp..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "water_spray/live_more_sustainably_8.txt",
+              "score": 95.14267,
+              "is_gold": false,
+              "snippet": "![Ditch plastic and switch to reuse.](images\\\\thumbs\\\\squares\\\\reuse_square_150.jpg) Plastic never goes away. At least 14 million tons of it ends up in the ocean annually, making up 80% of all mari..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "deodorant/greatbigplasticfreenontoxicdeodorantreview_7.txt",
+              "score": 88.807053,
+              "is_gold": false,
+              "snippet": "Homemade Deodorant Recipes If you don’t want to spend money on someone else’s concoction, try making your own natural deodorant. Recipes abound on the Internet. Google is your friend. Most include..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "deodorant/reducepackagingwaste_14.txt",
+              "score": 86.181747,
+              "is_gold": false,
+              "snippet": "1. Carry your own [ reusable bag ](/at-home/reduce-and-reuse/reusable-shopping-bags) , water bottle, coffee cup, straw and utensils. 2. Buy in bulk. This will save you money on top of reducing pack..."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "running_examples": [
+    {
+      "qid": "100_turn_2",
+      "domain": "robotics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "Is there an easy way to double-check if my package name matches everywhere it needs to?",
+      "conversation_history": "Q: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.",
+      "queries": {
+        "raw": "Is there an easy way to double-check if my package name matches everywhere it needs to?",
+        "concat": "Is there an easy way to double-check if my package name matches everywhere it needs to?\n\nConversation History:\nQ: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file."
+      },
+      "gold_doc_ids": [
+        "relative_path/PackagesClientLibrar_6.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+          "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg 2 3 # get an instance of RosPack with t..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_raw": 0.0,
+        "dev_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "hardware_control/1240_15.txt",
+            "score": 28.756033,
+            "is_gold": false,
+            "snippet": "[ @destogl ](https://github.com/destogl) 1. Please check if the deprecation is now how you mentioned it. 2. Please look at the custom export again int the test if this is how you imagined it. on_ex..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dist_packages/viewtopicphpt282012_107.txt",
+            "score": 27.116903,
+            "is_gold": false,
+            "snippet": "I tried removing every single python3.7 package and re-installed. I ended up in the exact same situation. If my installation is somehow broken in a way that's not easy to get out of, I'm not above..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "rclcpp_service_action/clienthpp1_3.txt",
+            "score": 25.864971,
+            "is_gold": false,
+            "snippet": "* The type erased pointer allows for this method to be used in a type * agnostic way along with ClientBase::create_response(), * ClientBase::create_request_header(), and ClientBase::handle_response..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ros2humble/showthreadphpt247517_39.txt",
+            "score": 25.350681,
+            "is_gold": false,
+            "snippet": "> > COMMANDS > -l, --list > Print the environment variables, one each line, in the format > VARIABLE=value. This is the default action. > > -e, --equal architecture > Check for equality of architec..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "octomap_publish/todo_523.txt",
+            "score": 24.72909,
+            "is_gold": false,
+            "snippet": "* libtext-ngram-perl * libtie-dbi-perl * libxml-dtdparser-perl * libxml-filter-sort-perl * libxml-handler-composer-perl * lightbox2.js * litmus * lomiri-notifications * lookatme * lsprotocol * ltpa..."
+          }
+        ],
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+            "score": 103.883583,
+            "is_gold": true,
+            "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "ros2humble/880_72.txt",
+            "score": 53.640274,
+            "is_gold": false,
+            "snippet": "> rclnodejs@0.21.3 install > node-gyp rebuild gyp info it worked if it ends with ok gyp verb cli [ gyp verb cli '/usr/bin/node', gyp verb cli '/usr/lib/node_modules/npm/node_modules/node-gyp/bin/no..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "spawn_gui/tutorialstutrosrosla_131.txt",
+            "score": 53.613823,
+            "is_gold": false,
+            "snippet": "Also would be useful to have some info on how to debug these paths from the ROS side, e.g. that you can use ` rospack plugins --attrib=\"gazebo_media_path\" gazebo_ros ` To check the media path that..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "relative_path/PackagesClientLibrar_4.txt",
+            "score": 53.496704,
+            "is_gold": false,
+            "snippet": "Command-line Tools Packages are a very central concept to how files in ROS are organized, so there are quite a few tools in ROS that help you manage them. This includes: * [ rospack ](/rospack) : f..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "relative_path/PackagesClientLibrar_2.txt",
+            "score": 48.823071,
+            "is_gold": false,
+            "snippet": "For rosbuild, see: [ rosbuild/Packages ](/rosbuild/Packages) Software in ROS is organized in _packages_ . A package might contain ROS [ nodes ](/Nodes) , a ROS-independent library, a dataset, confi..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "100_turn_3",
+      "domain": "robotics",
+      "turn_id": 3,
+      "turn_bucket": "T3",
+      "original_query": "Would adding that path logic right in my node script make it work no matter where I launch from?",
+      "conversation_history": "Q: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.\nQ: Is there an easy way to double-check if my package name matches everywhere it needs to?\nA: One way you can double-check your package name is by using the rospkg library’s RosPack class. You can list all the available packages with rospack.list(), which helps you confirm exactly how your package is named. That way, you can make sure you’re using the right name everywhere you need it.",
+      "queries": {
+        "raw": "Would adding that path logic right in my node script make it work no matter where I launch from?",
+        "concat": "Would adding that path logic right in my node script make it work no matter where I launch from?\n\nConversation History:\nQ: In ROS Python nodes, how can I find the absolute path to a config file inside my package?\nA: You can use the RosPack class from the rospkg library in Python to find the absolute path to a package. For example, after creating a RosPack instance, you can call get_path with your package name to get its file path. From there, you can build the full path to your config file.\nQ: Is there an easy way to double-check if my package name matches everywhere it needs to?\nA: One way you can double-check your package name is by using the rospkg library’s RosPack class. You can list all the available packages with rospack.list(), which helps you confirm exactly how your package is named. That way, you can make sure you’re using the right name everywhere you need it."
+      },
+      "gold_doc_ids": [
+        "relative_path/PackagesClientLibrar_6.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+          "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg 2 3 # get an instance of RosPack with t..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_raw": 0.0,
+        "dev_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "vscode_gazebo/29760_31.txt",
+            "score": 31.668272,
+            "is_gold": false,
+            "snippet": "Node that my screenshots differ slightly than the documentation in that I dont have a px4_sitl (debug) option nor a SITL (Gazebo iris) option exactly. I am unsure if that matters. Additionally, it..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "coordinate_frame/allp27html_128.txt",
+            "score": 31.442955,
+            "is_gold": false,
+            "snippet": "Hi, I'm unable to lookup tf transforms in my C++ node for some reason, unless the parent and child are the same. I have done this many times before and checked with the tutorials and wikis but am n..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "arduino/6498_39.txt",
+            "score": 31.374195,
+            "is_gold": false,
+            "snippet": "The core idea of it was that it would contain its own rcl and rmw layers. The rcl layer would handle some of the ROS specific logic like adding the prefixes to topic names before handing it off to..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "costmap_subscript/3017_276.txt",
+            "score": 31.052057,
+            "is_gold": false,
+            "snippet": "Going a little further, I might suggest that ` OccupancyGrid ` -s \"vectorizing\" might be useful in other areas, like intercepting maps going form Map Server and dynamically adding static of moving..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "setupbash/environmenthtmlworks_9.txt",
+            "score": 30.563393,
+            "is_gold": false,
+            "snippet": "# .dsv files Â¶ Since shell scripts can contain arbitrary logic it is opaque from the outside how they affect the environment. That makes it impossible to optimize their execution. Most scripts per..."
+          }
+        ],
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "relative_path/PackagesClientLibrar_6.txt",
+            "score": 126.94693,
+            "is_gold": true,
+            "snippet": "# Python In Python, you can use the ` RosPack ` class in the [ rospkg ](http://docs.ros.org/independent/api/rospkg/html/) library to get information about ROS packages. For example: 1 import rospkg..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "spawn_gui/tutorialstutrosrosla_131.txt",
+            "score": 59.191849,
+            "is_gold": false,
+            "snippet": "Also would be useful to have some info on how to debug these paths from the ROS side, e.g. that you can use ` rospack plugins --attrib=\"gazebo_media_path\" gazebo_ros ` To check the media path that..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "relative_path/PackagesClientLibrar_4.txt",
+            "score": 58.297798,
+            "is_gold": false,
+            "snippet": "Command-line Tools Packages are a very central concept to how files in ROS are organized, so there are quite a few tools in ROS that help you manage them. This includes: * [ rospack ](/rospack) : f..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ros2humble/UbuntuDevelopmentSet_10.txt",
+            "score": 56.982174,
+            "is_gold": false,
+            "snippet": "## Install additional DDS implementations (optional) ï If you would like to use another DDS or RTPS vendor besides the default, you can find instructions [ here ](../DDS-Implementations.html) . #..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "setupbash/environmenthtmlworks_9.txt",
+            "score": 55.460255,
+            "is_gold": false,
+            "snippet": "# .dsv files Â¶ Since shell scripts can contain arbitrary logic it is opaque from the outside how they affect the environment. That makes it impossible to optimize their execution. Most scripts per..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "106_turn_5",
+      "domain": "earth_science",
+      "turn_id": 5,
+      "turn_bucket": "T5+",
+      "original_query": "Are there spots in the Sahara or Thar that have actually stayed dry the longest?",
+      "conversation_history": "Q: In ancient deserts, how did Pangaea's interior help create the first really dry, non-icy deserts?\nA: Pangaea's interior became really dry because it was so far from any oceans or seas. Without nearby bodies of water to help balance temperatures and provide moisture, these huge land areas had big swings in temperature and not much rainfall, which set the stage for the first major dry, non-icy deserts.\nQ: What happens to those early deserts once the continents start drifting apart?\nA: Once the continents started drifting apart, those really dry deserts in the middle of Pangaea would have changed a lot. As the land masses broke up, more areas would have ended up closer to oceans or seas, which meant more moisture and rainfall could reach them. This would have helped break up those huge, dry desert regions that existed when everything was clumped together.\nQ: Is that why deserts really started spreading during the Cenozoic, when things cooled down?\nA: Yeah, that's basically it. Deserts as we know them now really started to spread during the Cenozoic, when the global climate cooled and things got drier overall. This cooling and drying out led to the big, modern desert areas we see today, and also helped shape the plants and animals that are specially adapted to live in those harsh conditions.\nQ: What about those desert plants—did their spread along the old Tethys area show when those first dry deserts popped up?\nA: Yeah, the spread of desert plants along the old Tethys area actually does tell us something about when the first really dry deserts developed. Many of the main modern desert plant families, like chenopods and tamarisks, are thought to have first appeared during the Miocene, when the Tethys Sea was drying up—so that region became a kind of cradle for these plants as true deserts formed. Their presence along what’s now the Mediterranean–Central Asian belt marks the time when these dry environments started to take shape.",
+      "queries": {
+        "raw": "Are there spots in the Sahara or Thar that have actually stayed dry the longest?",
+        "concat": "Are there spots in the Sahara or Thar that have actually stayed dry the longest?\n\nConversation History:\nQ: In ancient deserts, how did Pangaea's interior help create the first really dry, non-icy deserts?\nA: Pangaea's interior became really dry because it was so far from any oceans or seas. Without nearby bodies of water to help balance temperatures and provide moisture, these huge land areas had big swings in temperature and not much rainfall, which set the stage for the first major dry, non-icy deserts.\nQ: What happens to those early deserts once the continents start drifting apart?\nA: Once the continents started drifting apart, those really dry deserts in the middle of Pangaea would have changed a lot. As the land masses broke up, more areas would have ended up closer to oceans or seas, which meant more moisture and rainfall could reach them. This would have helped break up those huge, dry desert regions that existed when everything was clumped together.\nQ: Is that why deserts really started spreading during the Cenozoic, when things cooled down?\nA: Yeah, that's basically it. Deserts as we know them now really started to spread during the Cenozoic, when the global climate cooled and things got drier overall. This cooling and drying out led to the big, modern desert areas we see today, and also helped shape the plants and animals that are specially adapted to live in those harsh conditions.\nQ: What about those desert plants—did their spread along the old Tethys area show when those first dry deserts popped up?\nA: Yeah, the spread of desert plants along the old Tethys area actually does tell us something about when the first really dry deserts developed. Many of the main modern desert plant families, like chenopods and tamarisks, are thought to have first appeared during the Miocene, when the Tethys Sea was drying up—so that region became a kind of cradle for these plants as true deserts formed. Their presence along what’s now the Mediterranean–Central Asian belt marks the time when these dry environments started to take shape."
+      },
+      "gold_doc_ids": [
+        "not_icy_desert/desert5.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "not_icy_desert/desert5.txt",
+          "snippet": "desert - Children's Encyclopedia (Ages 8-11) desert - Student Encyclopedia (Ages 11 and up) Written by Jeremy M.B. Smith Associate Professor of Geography and Planning, University of New England, Armidale, New South Wales. Station Leader,..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_raw": 0.0,
+        "dev_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "coal_under_sahara/Sahara4_45.txt",
+            "score": 38.503483,
+            "is_gold": false,
+            "snippet": "um Taukum Ustyurt East Asia Badain Jaran Gobi Gurbantünggüt Hami Lop Kumtag Ordos Kubuqi Mu Us Qaidam Taklamakan Tengger South Asia Cholistan Indus Valley Katpana Kharan Thal Thar Iranian Plateau K..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "not_icy_desert/Polar_desert4_8.txt",
+            "score": 38.143223,
+            "is_gold": false,
+            "snippet": "Lop Kumtag Ordos Kubuqi Mu Us Qaidam Taklamakan Tengger South Asia Cholistan Indus Valley Katpana Kharan Thal Thar Iranian Plateau Kavir Khash Leili Lut Margo Naomid Polond Registan Southeast Asia..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "atmosphere_venus/Venus2_61.txt",
+            "score": 35.362415,
+            "is_gold": false,
+            "snippet": "Ganis Chasma,[114][note 1] near the shield volcano Maat Mons. Three of the spots were observed in more than one successive orbit. These spots are thought to represent lava freshly released by volca..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "coal_under_sahara/sahara_mining_the_wounded_breath_of_tuareg_lands2_4.txt",
+            "score": 34.952255,
+            "is_gold": false,
+            "snippet": "way by the Sirocco winds, were said to be radioactive. Such news came with scientific reassurance. The toxicity was supposed to be minor and these infinitesimal particles would not entail any healt..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "moon_collided_with_earth/emm4_15.txt",
+            "score": 34.826012,
+            "is_gold": false,
+            "snippet": "how do we know this? Hadley Rille and the other lunar rills have no tributaries: they were probably made by lava flows. On Mars, the tributary systems of valleys are the most obvious proof that the..."
+          }
+        ],
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "not_icy_desert/desert5.txt",
+            "score": 176.221252,
+            "is_gold": true,
+            "snippet": "desert - Children's Encyclopedia (Ages 8-11) desert - Student Encyclopedia (Ages 11 and up) Written by Jeremy M.B. Smith Associate Professor of Geography and Planning, University of New England, Ar..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "not_icy_desert/permian_php3.txt",
+            "score": 120.95826,
+            "is_gold": false,
+            "snippet": "The global geography of the Permian included massive areas of land and water. By the beginning of the Permian, the motion of the Earth's crustal plates had brought much of the total land together,..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "ocean_continent_divergent_boundary/Plate_tectonics5.txt",
+            "score": 115.206451,
+            "is_gold": false,
+            "snippet": "part5 ------------------- History of the theory Summary Detailed map showing the tectonic plates with their movement vectors. The development of the theory of plate tectonics was the scientific and..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "propagation_of_sound_after_lightning/what_causes_thunder_htm4.txt",
+            "score": 106.413872,
+            "is_gold": false,
+            "snippet": "I live in the Old Capital of Fiji which is Levuka. There was a thunderstorm that struck levuka that I have come across in my life and was really scary. As we celebrate easter on Friday the weather..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "ocean_continent_divergent_boundary/Plate_tectonics1.txt",
+            "score": 106.380951,
+            "is_gold": false,
+            "snippet": "part1 ------------------- Plate tectonics (from Latin tectonicus, from Ancient Greek τεκτονικός (tektonikós) 'pertaining to building') is the scientific theory that Earth's lithosphere comprises a..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    }
+  ]
+}

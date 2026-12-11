@@ -1,0 +1,1158 @@
+{
+  "split": "train",
+  "run_ids": [
+    "train_bm25_raw",
+    "train_bm25_qr",
+    "train_bm25_concat"
+  ],
+  "table1": [
+    {
+      "run_id": "train_bm25_raw",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.13401,
+      "MAP@10": 0.08841,
+      "Recall@10": 0.2137,
+      "MRR": 0.14575,
+      "P@10": 0.0461
+    },
+    {
+      "run_id": "train_bm25_qr",
+      "split": "train",
+      "stage": "retrieve",
+      "query_mode": "qr",
+      "models": {
+        "bm25": "lucene-pyserini",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.30334,
+      "MAP@10": 0.22428,
+      "Recall@10": 0.42492,
+      "MRR": 0.33894,
+      "P@10": 0.09085
+    },
+    {
+      "run_id": "train_bm25_concat",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.34919,
+      "MAP@10": 0.26099,
+      "Recall@10": 0.47929,
+      "MRR": 0.38716,
+      "P@10": 0.10214
+    }
+  ],
+  "table2": {
+    "run_ids": [
+      "train_bm25_raw",
+      "train_bm25_qr",
+      "train_bm25_concat"
+    ],
+    "domains": [
+      "drones",
+      "law",
+      "economics"
+    ],
+    "per_domain": [
+      {
+        "domain": "drones",
+        "scores": {
+          "train_bm25_raw": 0.14001,
+          "train_bm25_qr": 0.2329,
+          "train_bm25_concat": 0.31623
+        }
+      },
+      {
+        "domain": "law",
+        "scores": {
+          "train_bm25_raw": 0.10475,
+          "train_bm25_qr": 0.23973,
+          "train_bm25_concat": 0.27209
+        }
+      },
+      {
+        "domain": "economics",
+        "scores": {
+          "train_bm25_raw": 0.15728,
+          "train_bm25_qr": 0.43739,
+          "train_bm25_concat": 0.45926
+        }
+      }
+    ],
+    "macro_average": {
+      "domain": "Macro-Average",
+      "scores": {
+        "train_bm25_raw": 0.13401,
+        "train_bm25_qr": 0.30334,
+        "train_bm25_concat": 0.34919
+      }
+    },
+    "by_turn": [
+      {
+        "turn_bucket": "T1",
+        "scores": {
+          "train_bm25_raw": 0.19797,
+          "train_bm25_qr": 0.24093,
+          "train_bm25_concat": 0.19797
+        }
+      },
+      {
+        "turn_bucket": "T2",
+        "scores": {
+          "train_bm25_raw": 0.12333,
+          "train_bm25_qr": 0.30883,
+          "train_bm25_concat": 0.3685
+        }
+      },
+      {
+        "turn_bucket": "T3",
+        "scores": {
+          "train_bm25_raw": 0.1173,
+          "train_bm25_qr": 0.3487,
+          "train_bm25_concat": 0.41987
+        }
+      },
+      {
+        "turn_bucket": "T4",
+        "scores": {
+          "train_bm25_raw": 0.08447,
+          "train_bm25_qr": 0.3343,
+          "train_bm25_concat": 0.41177
+        }
+      },
+      {
+        "turn_bucket": "T5+",
+        "scores": {
+          "train_bm25_raw": 0.1171,
+          "train_bm25_qr": 0.28173,
+          "train_bm25_concat": 0.41237
+        }
+      }
+    ]
+  },
+  "error_analysis": {
+    "baseline_run": "train_bm25_raw",
+    "target_run": "train_bm25_qr",
+    "run_ids": [
+      "train_bm25_raw",
+      "train_bm25_concat",
+      "train_bm25_qr"
+    ],
+    "split": "train",
+    "num_evaluated_queries": 464,
+    "best_cases": [
+      {
+        "qid": "101_turn_2",
+        "domain": "economics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+        "conversation_history": "Q: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+        "queries": {
+          "raw": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+          "concat": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?\n\nConversation History:\nQ: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+          "qr": "Has globalization facilitated the transition to renewable energy sources for developed countries, particularly in the context of reducing carbon emissions from international tourism?"
+        },
+        "gold_doc_ids": [
+          "globalization_developing/s11356019073724_20.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "globalization_developing/s11356019073724_20.txt",
+            "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2014. The empirical analysis reveals that..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.0,
+          "train_bm25_concat": 1.0,
+          "train_bm25_qr": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "water_economic_nature/1627_1.txt",
+              "score": 34.707581,
+              "is_gold": false,
+              "snippet": "(B) Natural resources can also be categorized based on their stage of development: 1. Potential resources: Potential resources are those natural resources which are already easily available but hum..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "globalization_developing/impactglobalizationd_38.txt",
+              "score": 33.830547,
+              "is_gold": false,
+              "snippet": "Globalization helps developing countries to deal with rest of the world increase their economic growth, solving the poverty problems in their country. In the past, developing countries were not abl..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "globalization_developing/globalizationproduct_19.txt",
+              "score": 32.178883,
+              "is_gold": false,
+              "snippet": "Economic globalization involves trade, capital flows and the movement of labour, and an important element in that process is the globalization of production. With the gradual dismantling of trade b..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "domestic_foreign/foreigndebtasp_8.txt",
+              "score": 31.394062,
+              "is_gold": false,
+              "snippet": "Waiting for the Next Crisis According to one estimate, the amount of money developing country governments are paying toward foreign debt nearly doubled from 2010 to 2018, as a percentage of governm..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "stole/articleA007enxml_5.txt",
+              "score": 28.771881,
+              "is_gold": false,
+              "snippet": "Ultimately, of course, the national government of the country receiving external assistance has the responsibility for adapting that assistance to the country’s development purposes and needs. In s..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "globalization_developing/s11356019073724_20.txt",
+              "score": 116.114586,
+              "is_gold": true,
+              "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+              "score": 87.711945,
+              "is_gold": false,
+              "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "globalization_developing/s11356019073724_323.txt",
+              "score": 72.087036,
+              "is_gold": false,
+              "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+            },
+            {
+              "rank": 4,
+              "doc_id": "globalization_developing/s11356019073724_177.txt",
+              "score": 69.592209,
+              "is_gold": false,
+              "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+            },
+            {
+              "rank": 5,
+              "doc_id": "globalization_developing/s11356019073724_202.txt",
+              "score": 66.28447,
+              "is_gold": false,
+              "snippet": "* Park J, Hong T (2013) Analysis of South Korea’s economic growth, carbon dioxide emission, and energy consumption using the Markov switching model. Renew Sustain Energy Rev 18:543–551"
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "globalization_developing/s11356019073724_20.txt",
+              "score": 111.539459,
+              "is_gold": true,
+              "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "globalization_developing/s11356019073724_177.txt",
+              "score": 62.999161,
+              "is_gold": false,
+              "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+            },
+            {
+              "rank": 3,
+              "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+              "score": 58.105484,
+              "is_gold": false,
+              "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "impression_management/drivingcompanyvaluew_52.txt",
+              "score": 58.046303,
+              "is_gold": false,
+              "snippet": "* [ Energy Transition ](https://www.bcg.com/industries/energy/energy-transition) * [ Oil and Gas ](https://www.bcg.com/industries/energy/oil-gas) * [ Power and Utilities ](https://www.bcg.com/indus..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "globalization_developing/s11356019073724_323.txt",
+              "score": 57.806015,
+              "is_gold": false,
+              "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "29_turn_2",
+        "domain": "economics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+        "conversation_history": "Q: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble.",
+        "queries": {
+          "raw": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+          "concat": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?\n\nConversation History:\nQ: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble.",
+          "qr": "Why is negative equity in a central bank not considered a systemic risk to the overall financial system?"
+        },
+        "gold_doc_ids": [
+          "negative_commercial/bispap71pdf_2.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "negative_commercial/bispap71pdf_2.txt",
+            "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks could lose enough money to drive their equi..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.0,
+          "train_bm25_concat": 1.0,
+          "train_bm25_qr": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "efficiency_equity/equityefficiencytrad1_13.txt",
+              "score": 30.067135,
+              "is_gold": false,
+              "snippet": "Can Equity and Efficiency Be Achieved Simultaneously? It is a common assumption that greater equity comes at a cost of less economic efficiency. That isn’t necessarily the case, though. For example..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "deregulation/48614398pdf_19.txt",
+              "score": 28.839975,
+              "is_gold": false,
+              "snippet": "strategies of investment banks” (FCIC, 56, 2011). The commercial banks resembled investment banks because they were taking on more risk and affiliating themselves with securitization, which was a m..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "merger_paradox/eppasp_8.txt",
+              "score": 26.998894,
+              "is_gold": false,
+              "snippet": "The aggregation of stocks may also play a part in the equity risk premium puzzle. Individual stocks are far riskier than the stock market as a whole. In many cases, investors were compensated for t..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "basel3/leverageratios_114.txt",
+              "score": 26.878971,
+              "is_gold": false,
+              "snippet": "* Leverage ratios, also known as solvency ratios, are tools that assess a company's financial health by comparing equity to borrowed funds. They provide insights into the company's ability to fulfi..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "globalization_developing/impactglobalizationd_33.txt",
+              "score": 25.792149,
+              "is_gold": false,
+              "snippet": "Globalization is a process of global economic, political and cultural integration. It has made the world become a small village; the borders have been broken down between countries. ''The history o..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "negative_commercial/bispap71pdf_2.txt",
+              "score": 96.164474,
+              "is_gold": true,
+              "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "negative_commercial/ko230930apdf_11.txt",
+              "score": 82.034683,
+              "is_gold": false,
+              "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "negative_commercial/ko230930apdf_12.txt",
+              "score": 76.494522,
+              "is_gold": false,
+              "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "negative_commercial/ko230930apdf_9.txt",
+              "score": 71.011673,
+              "is_gold": false,
+              "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "negative_commercial/ko230930apdf_10.txt",
+              "score": 70.910408,
+              "is_gold": false,
+              "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "negative_commercial/bispap71pdf_2.txt",
+              "score": 34.491005,
+              "is_gold": true,
+              "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "negative_commercial/ko230930apdf_9.txt",
+              "score": 32.454834,
+              "is_gold": false,
+              "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "negative_commercial/ko230930apdf_12.txt",
+              "score": 32.188358,
+              "is_gold": false,
+              "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "negative_commercial/ko230930apdf_10.txt",
+              "score": 30.53281,
+              "is_gold": false,
+              "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "invest_risk_return/riskandreturn_46.txt",
+              "score": 30.32428,
+              "is_gold": false,
+              "snippet": "Second, the effects of firm-specific actions on the prices of [ individual assets ](https://corporatefinanceinstitute.com/resources/equities/what-is-a- stock/) in a portfolio can be either positive..."
+            }
+          ]
+        }
+      }
+    ],
+    "worst_cases": [
+      {
+        "qid": "ex_110704_turn_4",
+        "domain": "law",
+        "turn_id": 4,
+        "turn_bucket": "T4",
+        "original_query": "Is it possible for Mr Frisby to actually get those shares back, since his money was used to buy them?",
+        "conversation_history": "Q: In legal mistakes, what happens if a lawyer pays the wrong person because they misidentify someone, even after being told otherwise?\nA: If a lawyer pays the wrong person because they misidentify someone, even after being told otherwise, it could be seen as a unilateral mistake. For a contract to be void because of this kind of mistake, the person who received the payment would need to know, or should reasonably have known, that a mistake was being made. Also, the lawyer shouldn't be at fault for the mistake. If these conditions are met, the contract or payment could be considered void due to the mistake.\nQ: I wonder if Mr Frisby could actually get that £2,000 back from Lord Biskerton, since there wasn't a real contract?\nA: Yes, Mr Frisby could likely get the £2,000 back from Lord Biskerton, since the payment was made by mistake and there wasn’t a real contract between them. The law allows you to recover money paid in error if the other person has been unjustly enriched at your expense. As long as Lord Biskerton wasn’t actually owed the money and there’s no defence like an existing debt, Mr Frisby could claim the money back through a process called restitution.\nQ: But what happens if Lord Biskerton already spent the money and can't pay it back—who ends up stuck with the loss?\nA: If Lord Biskerton has already spent the money and can’t pay it back, the person who made the payment by mistake still has a legal right to try to recover it. The usual process is to ask for the money back directly, and if that doesn’t work, you can take legal action to get a court order for repayment. The key is that the person who got the money was unjustly enriched, so the law is generally on your side, even if they’ve already spent it.",
+        "queries": {
+          "raw": "Is it possible for Mr Frisby to actually get those shares back, since his money was used to buy them?",
+          "concat": "Is it possible for Mr Frisby to actually get those shares back, since his money was used to buy them?\n\nConversation History:\nQ: In legal mistakes, what happens if a lawyer pays the wrong person because they misidentify someone, even after being told otherwise?\nA: If a lawyer pays the wrong person because they misidentify someone, even after being told otherwise, it could be seen as a unilateral mistake. For a contract to be void because of this kind of mistake, the person who received the payment would need to know, or should reasonably have known, that a mistake was being made. Also, the lawyer shouldn't be at fault for the mistake. If these conditions are met, the contract or payment could be considered void due to the mistake.\nQ: I wonder if Mr Frisby could actually get that £2,000 back from Lord Biskerton, since there wasn't a real contract?\nA: Yes, Mr Frisby could likely get the £2,000 back from Lord Biskerton, since the payment was made by mistake and there wasn’t a real contract between them. The law allows you to recover money paid in error if the other person has been unjustly enriched at your expense. As long as Lord Biskerton wasn’t actually owed the money and there’s no defence like an existing debt, Mr Frisby could claim the money back through a process called restitution.\nQ: But what happens if Lord Biskerton already spent the money and can't pay it back—who ends up stuck with the loss?\nA: If Lord Biskerton has already spent the money and can’t pay it back, the person who made the payment by mistake still has a legal right to try to recover it. The usual process is to ask for the money back directly, and if that doesn’t work, you can take legal action to get a court order for repayment. The key is that the person who got the money was unjustly enriched, so the law is generally on your side, even if they’ve already spent it.",
+          "qr": "Can Mr Frisby recover shares purchased with the £2,000 paid by mistake to Lord Biskerton under the principles of restitution and unjust enrichment?"
+        },
+        "gold_doc_ids": [
+          "law_ex_110704_doc_3"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "law_ex_110704_doc_3",
+            "snippet": "If it changed forms, then its tracing. Donot treat innocent third parties unfairly. Beneficiaries' rights to the property can be asserted against the volunteer (not for value) recipient. o If a ben is tracing a property by using his trus..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.63093,
+          "train_bm25_concat": 0.0,
+          "train_bm25_qr": 0.0
+        },
+        "delta": -0.63093,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_110704_neg_21",
+              "score": 29.847042,
+              "is_gold": false,
+              "snippet": "Re Halletts deals with the bank account where the trustee had the trust money and his own marriage settlement money. It was decided that he withdrew his own money In Re Oatway, same was held. But s..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_110704_doc_3",
+              "score": 29.531319,
+              "is_gold": true,
+              "snippet": "If it changed forms, then its tracing. Donot treat innocent third parties unfairly. Beneficiaries' rights to the property can be asserted against the volunteer (not for value) recipient. o If a ben..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_54",
+              "score": 25.213768,
+              "is_gold": false,
+              "snippet": "So this is just about saving students money? Is this part of some kind of trend? Why have a paper version at all? What's the catch? What kinds of DRM or licensing restrictions are there? What forma..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_110704_neg_23",
+              "score": 23.314253,
+              "is_gold": false,
+              "snippet": " Scott v Scott (1963) 109 CLR 649 • Trust Money £1,014 + Trustee's own money to purchase a property (£1,700) • Trustee repaid trust money £1,014 • Property increased in value to £5,450 • Beneficia..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_106352_google_neg_127",
+              "score": 22.931286,
+              "is_gold": false,
+              "snippet": "From the perspective of the expat’s host country, one can buy mutual funds that are domiciled there, but as a US taxpayer, you don’t want to do that. Since the Tax Reform Act of 1986, US taxpayers,..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_110704_doc_2",
+              "score": 158.229401,
+              "is_gold": false,
+              "snippet": "This note focuses on the legal principles of 'unjust enrichment' and 'restitution' to explain the answer. It is very important to act quickly when realising that a payment has been made in error. A..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_110704_neg_18",
+              "score": 153.771271,
+              "is_gold": false,
+              "snippet": "Whilst every case needs to be considered on its own facts, in most instances you are entitled to recover money back if you have mistakenly paid it out to a third party. To do so you rely on the leg..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_110704_neg_17",
+              "score": 127.050293,
+              "is_gold": false,
+              "snippet": "Unjust Enrichment - the legal principles of 'unjust enrichment' and 'restitution' mfg Blog Top results Services People News and Events Other Blogs Services People News and Events Other Blogs Unjust..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111040_google_neg_230",
+              "score": 91.536957,
+              "is_gold": false,
+              "snippet": "quantum meruit (kwahn-təm-mer-ə-wit). [Latin ‘‘as much as he or she has deserved’’] 1. The reasonable value of services; damages awarded in an amount considered reasonable to compensate a person wh..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_110334_google_neg_204",
+              "score": 87.796646,
+              "is_gold": false,
+              "snippet": "Simply put, a mechanics lien is a legal claim against someone’s property intended to secure payment to a contractor or materials supplier who wasn’t paid for work performed or supplies delivered. B..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_110704_doc_2",
+              "score": 83.377968,
+              "is_gold": false,
+              "snippet": "This note focuses on the legal principles of 'unjust enrichment' and 'restitution' to explain the answer. It is very important to act quickly when realising that a payment has been made in error. A..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_110704_neg_17",
+              "score": 79.353394,
+              "is_gold": false,
+              "snippet": "Unjust Enrichment - the legal principles of 'unjust enrichment' and 'restitution' mfg Blog Top results Services People News and Events Other Blogs Services People News and Events Other Blogs Unjust..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_110704_neg_18",
+              "score": 70.973114,
+              "is_gold": false,
+              "snippet": "Whilst every case needs to be considered on its own facts, in most instances you are entitled to recover money back if you have mistakenly paid it out to a third party. To do so you rely on the leg..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_110323_google_neg_415",
+              "score": 44.724541,
+              "is_gold": false,
+              "snippet": "A guilty plea entails severe collateral consequences for innocent third parties and delays prompt the restitution of victims.Footnote 30 Harm extends beyond an entity in question to its shareholder..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111040_google_neg_434",
+              "score": 41.612343,
+              "is_gold": false,
+              "snippet": "In addition to damages, it is common that the successful party can recover, at least partially, the attorneysâ fees and legal costs incurred in litigation. The court may typically quantify the re..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "29_turn_1",
+        "domain": "economics",
+        "turn_id": 1,
+        "turn_bucket": "T1",
+        "original_query": "In central banking, how can a central bank still function well even if its equity goes negative?",
+        "conversation_history": "",
+        "queries": {
+          "raw": "In central banking, how can a central bank still function well even if its equity goes negative?",
+          "concat": "In central banking, how can a central bank still function well even if its equity goes negative?",
+          "qr": "How can a central bank maintain operational effectiveness and conduct monetary policy when it has negative equity or negative capital?"
+        },
+        "gold_doc_ids": [
+          "negative_commercial/bispap71pdf_2.txt",
+          "negative_commercial/bispap71pdf_3.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "negative_commercial/bispap71pdf_2.txt",
+            "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks could lose enough money to drive their equi..."
+          },
+          {
+            "doc_id": "negative_commercial/bispap71pdf_3.txt",
+            "snippet": "liabilities where changes in value are just not relevant, even under International Financial Reporting Standards (IFRS). But where distribution arrangements cannot be structured to match the key characteristics mentioned in the preceding..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.61315,
+          "train_bm25_concat": 0.61315,
+          "train_bm25_qr": 0.0
+        },
+        "delta": -0.61315,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "negative_commercial/bispap71pdf_2.txt",
+              "score": 41.481743,
+              "is_gold": true,
+              "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "negative_commercial/ko230930apdf_12.txt",
+              "score": 37.386887,
+              "is_gold": false,
+              "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "negative_commercial/ko230930apdf_11.txt",
+              "score": 34.112144,
+              "is_gold": false,
+              "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "negative_commercial/ko230930apdf_10.txt",
+              "score": 34.03207,
+              "is_gold": false,
+              "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "russia_rich/Resourcecurse_70.txt",
+              "score": 32.343658,
+              "is_gold": false,
+              "snippet": "Resource extraction driven economies can be argued to potentially have negative effects on human capital through several different means. \"Addictive economies\" is a term that was coined by William..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "negative_commercial/bispap71pdf_2.txt",
+              "score": 41.481743,
+              "is_gold": true,
+              "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "negative_commercial/ko230930apdf_12.txt",
+              "score": 37.386887,
+              "is_gold": false,
+              "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "negative_commercial/ko230930apdf_11.txt",
+              "score": 34.112144,
+              "is_gold": false,
+              "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "negative_commercial/ko230930apdf_10.txt",
+              "score": 34.03207,
+              "is_gold": false,
+              "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "russia_rich/Resourcecurse_70.txt",
+              "score": 32.343658,
+              "is_gold": false,
+              "snippet": "Resource extraction driven economies can be argued to potentially have negative effects on human capital through several different means. \"Addictive economies\" is a term that was coined by William..."
+            }
+          ],
+          "train_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "negative_commercial/ko230930apdf_11.txt",
+              "score": 61.911568,
+              "is_gold": false,
+              "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "negative_commercial/ko230930apdf_12.txt",
+              "score": 54.508377,
+              "is_gold": false,
+              "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "negative_commercial/ko230930apdf_10.txt",
+              "score": 54.428051,
+              "is_gold": false,
+              "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "negative_commercial/ko230930apdf_9.txt",
+              "score": 50.267933,
+              "is_gold": false,
+              "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "negative_commercial/ko230930apdf_6.txt",
+              "score": 49.771229,
+              "is_gold": false,
+              "snippet": "amplitude of such changes. As major foreign central banks have experienced, a central bank's profits increase during a balance sheet expansion. They decrease temporarily when monetary policy tighte..."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "running_examples": [
+    {
+      "qid": "101_turn_2",
+      "domain": "economics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+      "conversation_history": "Q: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+      "queries": {
+        "raw": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+        "concat": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?\n\nConversation History:\nQ: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+        "qr": "Has globalization facilitated the transition to renewable energy sources for developed countries, particularly in the context of reducing carbon emissions from international tourism?"
+      },
+      "gold_doc_ids": [
+        "globalization_developing/s11356019073724_20.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "globalization_developing/s11356019073724_20.txt",
+          "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2014. The empirical analysis reveals that..."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0,
+        "train_bm25_qr": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "water_economic_nature/1627_1.txt",
+            "score": 34.707581,
+            "is_gold": false,
+            "snippet": "(B) Natural resources can also be categorized based on their stage of development: 1. Potential resources: Potential resources are those natural resources which are already easily available but hum..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "globalization_developing/impactglobalizationd_38.txt",
+            "score": 33.830547,
+            "is_gold": false,
+            "snippet": "Globalization helps developing countries to deal with rest of the world increase their economic growth, solving the poverty problems in their country. In the past, developing countries were not abl..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "globalization_developing/globalizationproduct_19.txt",
+            "score": 32.178883,
+            "is_gold": false,
+            "snippet": "Economic globalization involves trade, capital flows and the movement of labour, and an important element in that process is the globalization of production. With the gradual dismantling of trade b..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "domestic_foreign/foreigndebtasp_8.txt",
+            "score": 31.394062,
+            "is_gold": false,
+            "snippet": "Waiting for the Next Crisis According to one estimate, the amount of money developing country governments are paying toward foreign debt nearly doubled from 2010 to 2018, as a percentage of governm..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "stole/articleA007enxml_5.txt",
+            "score": 28.771881,
+            "is_gold": false,
+            "snippet": "Ultimately, of course, the national government of the country receiving external assistance has the responsibility for adapting that assistance to the country’s development purposes and needs. In s..."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "globalization_developing/s11356019073724_20.txt",
+            "score": 116.114586,
+            "is_gold": true,
+            "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+            "score": 87.711945,
+            "is_gold": false,
+            "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "globalization_developing/s11356019073724_323.txt",
+            "score": 72.087036,
+            "is_gold": false,
+            "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+          },
+          {
+            "rank": 4,
+            "doc_id": "globalization_developing/s11356019073724_177.txt",
+            "score": 69.592209,
+            "is_gold": false,
+            "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+          },
+          {
+            "rank": 5,
+            "doc_id": "globalization_developing/s11356019073724_202.txt",
+            "score": 66.28447,
+            "is_gold": false,
+            "snippet": "* Park J, Hong T (2013) Analysis of South Korea’s economic growth, carbon dioxide emission, and energy consumption using the Markov switching model. Renew Sustain Energy Rev 18:543–551"
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "globalization_developing/s11356019073724_20.txt",
+            "score": 111.539459,
+            "is_gold": true,
+            "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "globalization_developing/s11356019073724_177.txt",
+            "score": 62.999161,
+            "is_gold": false,
+            "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+          },
+          {
+            "rank": 3,
+            "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+            "score": 58.105484,
+            "is_gold": false,
+            "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "impression_management/drivingcompanyvaluew_52.txt",
+            "score": 58.046303,
+            "is_gold": false,
+            "snippet": "* [ Energy Transition ](https://www.bcg.com/industries/energy/energy-transition) * [ Oil and Gas ](https://www.bcg.com/industries/energy/oil-gas) * [ Power and Utilities ](https://www.bcg.com/indus..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "globalization_developing/s11356019073724_323.txt",
+            "score": 57.806015,
+            "is_gold": false,
+            "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "29_turn_2",
+      "domain": "economics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+      "conversation_history": "Q: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble.",
+      "queries": {
+        "raw": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+        "concat": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?\n\nConversation History:\nQ: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble.",
+        "qr": "Why is negative equity in a central bank not considered a systemic risk to the overall financial system?"
+      },
+      "gold_doc_ids": [
+        "negative_commercial/bispap71pdf_2.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "negative_commercial/bispap71pdf_2.txt",
+          "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks could lose enough money to drive their equi..."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0,
+        "train_bm25_qr": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "efficiency_equity/equityefficiencytrad1_13.txt",
+            "score": 30.067135,
+            "is_gold": false,
+            "snippet": "Can Equity and Efficiency Be Achieved Simultaneously? It is a common assumption that greater equity comes at a cost of less economic efficiency. That isn’t necessarily the case, though. For example..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "deregulation/48614398pdf_19.txt",
+            "score": 28.839975,
+            "is_gold": false,
+            "snippet": "strategies of investment banks” (FCIC, 56, 2011). The commercial banks resembled investment banks because they were taking on more risk and affiliating themselves with securitization, which was a m..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "merger_paradox/eppasp_8.txt",
+            "score": 26.998894,
+            "is_gold": false,
+            "snippet": "The aggregation of stocks may also play a part in the equity risk premium puzzle. Individual stocks are far riskier than the stock market as a whole. In many cases, investors were compensated for t..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "basel3/leverageratios_114.txt",
+            "score": 26.878971,
+            "is_gold": false,
+            "snippet": "* Leverage ratios, also known as solvency ratios, are tools that assess a company's financial health by comparing equity to borrowed funds. They provide insights into the company's ability to fulfi..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "globalization_developing/impactglobalizationd_33.txt",
+            "score": 25.792149,
+            "is_gold": false,
+            "snippet": "Globalization is a process of global economic, political and cultural integration. It has made the world become a small village; the borders have been broken down between countries. ''The history o..."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "negative_commercial/bispap71pdf_2.txt",
+            "score": 96.164474,
+            "is_gold": true,
+            "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "negative_commercial/ko230930apdf_11.txt",
+            "score": 82.034683,
+            "is_gold": false,
+            "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "negative_commercial/ko230930apdf_12.txt",
+            "score": 76.494522,
+            "is_gold": false,
+            "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "negative_commercial/ko230930apdf_9.txt",
+            "score": 71.011673,
+            "is_gold": false,
+            "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "negative_commercial/ko230930apdf_10.txt",
+            "score": 70.910408,
+            "is_gold": false,
+            "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "negative_commercial/bispap71pdf_2.txt",
+            "score": 34.491005,
+            "is_gold": true,
+            "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "negative_commercial/ko230930apdf_9.txt",
+            "score": 32.454834,
+            "is_gold": false,
+            "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "negative_commercial/ko230930apdf_12.txt",
+            "score": 32.188358,
+            "is_gold": false,
+            "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "negative_commercial/ko230930apdf_10.txt",
+            "score": 30.53281,
+            "is_gold": false,
+            "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "invest_risk_return/riskandreturn_46.txt",
+            "score": 30.32428,
+            "is_gold": false,
+            "snippet": "Second, the effects of firm-specific actions on the prices of [ individual assets ](https://corporatefinanceinstitute.com/resources/equities/what-is-a- stock/) in a portfolio can be either positive..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "34_turn_2",
+      "domain": "economics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "Does the fact that banks can’t sell or use their Fed stock really challenge the idea that the Fed’s private?",
+      "conversation_history": "Q: Regarding the Federal Reserve, how is its ownership structure different from a regular private company?\nA: The Federal Reserve is set up a bit differently from a regular private company. While its Board of Governors acts as an independent government agency, the Federal Reserve Banks themselves are structured like private corporations. Member banks actually hold stock in these Reserve Banks and get dividends, but this stock doesn't give them the same kind of control or financial interest that regular company shareholders would have. Plus, they can't sell this stock or use it as collateral for loans.",
+      "queries": {
+        "raw": "Does the fact that banks can’t sell or use their Fed stock really challenge the idea that the Fed’s private?",
+        "concat": "Does the fact that banks can’t sell or use their Fed stock really challenge the idea that the Fed’s private?\n\nConversation History:\nQ: Regarding the Federal Reserve, how is its ownership structure different from a regular private company?\nA: The Federal Reserve is set up a bit differently from a regular private company. While its Board of Governors acts as an independent government agency, the Federal Reserve Banks themselves are structured like private corporations. Member banks actually hold stock in these Reserve Banks and get dividends, but this stock doesn't give them the same kind of control or financial interest that regular company shareholders would have. Plus, they can't sell this stock or use it as collateral for loans.",
+        "qr": "Does the restriction preventing member banks from selling or using their Federal Reserve stock as collateral challenge the characterization of the Federal Reserve's private ownership structure?"
+      },
+      "gold_doc_ids": [
+        "fed/whoownsthefederalreservebanks_181.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "fed/whoownsthefederalreservebanks_181.txt",
+          "snippet": "The answer is _both._ While the Board of Governors is an independent government agency, the Federal Reserve Banks are set up like private corporations. Member banks hold stock in the Federal Reserve Banks and earn dividends. Holding this..."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0,
+        "train_bm25_qr": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "Irreversibility/valuecreation_33.txt",
+            "score": 43.112175,
+            "is_gold": false,
+            "snippet": "This set of ideas is really to lead-in to studying [ Competitive Advantage ](https://www.ejorgenson.com/blog/a-primer-on-competitive-advantage-how-to- build-a-winning-business) , the ‘how’ of devel..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "matching_price/Howmuchdoesitcosttobuy100sharesofstock_38.txt",
+            "score": 33.508286,
+            "is_gold": false,
+            "snippet": "Related questions What happens when you own 100 shares of stock? Is it stupid to buy less than 100 shares of a stock? I mean can 1 or 2 shares really do anything for you? Do you have to buy 100 sha..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "purchasing_power_us_frence/whycoketastesbetterinfrance_44.txt",
+            "score": 31.379608,
+            "is_gold": false,
+            "snippet": "PS – that zero stuff – you know- is probably worse than just drinking the REAL thing. All in moderation, ofcourse. My metabolism really can’t take that many calories either!"
+          },
+          {
+            "rank": 4,
+            "doc_id": "inflation_interest/inflationfederalreserveinterestrates_31.txt",
+            "score": 31.283672,
+            "is_gold": false,
+            "snippet": "The economy is facing a number of constraints beyond companies overcharging for the products they sell, including shortages of semiconductors and available workers, also impacting consumer behavior..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "fed/suddenlyexpectationsforfedratecutsareallovertheplacebb093851_18.txt",
+            "score": 31.276815,
+            "is_gold": false,
+            "snippet": "If the Fed can’t cut in June, the central bank might stay on hold all the way until March 2025, said Aditya Bhave, economist at Bank of America Securities."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "fed/whoownsthefederalreservebanks_181.txt",
+            "score": 128.087708,
+            "is_gold": true,
+            "snippet": "The answer is _both._ While the Board of Governors is an independent government agency, the Federal Reserve Banks are set up like private corporations. Member banks hold stock in the Federal Reserv..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "nominal_interest_rate/0111reuss1html_25.txt",
+            "score": 66.77298,
+            "is_gold": false,
+            "snippet": "Suppose the Fed starts buying government bonds, and that makes the bond price go up to almost $101 (pushing the interest rate on government bonds down to 1%). Let’s think about what the bank will d..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "ceopay/ExecutiveExcess1999pdf_29.txt",
+            "score": 65.919991,
+            "is_gold": false,
+            "snippet": "each payout is based on performance over the entire long-term period. Hence a company can have a poor year, following two great years and a CEO might still get a generous LTIP payment. Other Compen..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ceopay/ExecutiveExcess1999pdf_24.txt",
+            "score": 62.334778,
+            "is_gold": false,
+            "snippet": "in the dark about the governance policies used to vote their pension assets. Corporations in America are overseen by a Board of Directors charged with protecting the interests of the shareholders...."
+          },
+          {
+            "rank": 5,
+            "doc_id": "impression_management/01492063221126707_9.txt",
+            "score": 60.736973,
+            "is_gold": false,
+            "snippet": "Broad Topic Area Example Research Questions Influence of different shareholders • What tactics can dispersed retail shareholders use to influence stakeholder-related corporate activities? • How mig..."
+          }
+        ],
+        "train_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "fed/whoownsthefederalreservebanks_181.txt",
+            "score": 56.936436,
+            "is_gold": true,
+            "snippet": "The answer is _both._ While the Board of Governors is an independent government agency, the Federal Reserve Banks are set up like private corporations. Member banks hold stock in the Federal Reserv..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "onrrp/2326853pdfrefreqidfastlydefault3A1e0b8cbcb0976b37cc46b0f2f97e70ababsegmentsorigininitiatoracceptTC1_6.txt",
+            "score": 36.173344,
+            "is_gold": false,
+            "snippet": "tiveness may partially explain the lack of significant change in earnings of these banks, even though they decreased their ratio of earning assets to total assets. TABLE 2 DISTRIBUTION OF SAMPLE BA..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "omo_money_supply/bstopenmarketopshtm_86.txt",
+            "score": 34.719051,
+            "is_gold": false,
+            "snippet": "Temporary OMOs are typically used to address reserve needs that are deemed to be transitory in nature. These operations are either repurchase agreements (repos) or reverse repurchase agreements (re..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "onrrp/2326853pdfrefreqidfastlydefault3A1e0b8cbcb0976b37cc46b0f2f97e70ababsegmentsorigininitiatoracceptTC1_5.txt",
+            "score": 34.123138,
+            "is_gold": false,
+            "snippet": "ratios. However, the sample value of the- change in current operating expenses to total assets is negative, while the variables measuring changes in prices charged on loans and demand deposits are..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "fed_reserve_balance/bstfedsbalancesheethtm_101.txt",
+            "score": 33.904644,
+            "is_gold": false,
+            "snippet": "Table 7 provides information on the assets that serve as collateral for Federal Reserve notes. All Federal Reserve notes in circulation--that is not in Reserve Bank vaults--must be collateralized b..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    }
+  ]
+}

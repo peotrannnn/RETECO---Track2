@@ -12,8 +12,10 @@ from typing import Any
 
 from reteco.config import Settings, get_settings
 from reteco.data_loader import load_corpus, load_turns, resolve_domains
+from reteco.evaluation.analyzer import generate_analysis_report
 from reteco.evaluation.cranfield import (
     evaluate_cranfield_run,
+    run_cranfield_bm25,
     run_cranfield_dense,
     run_cranfield_fuse,
     run_cranfield_rerank,
@@ -89,7 +91,10 @@ def _infer_split_and_mode(
     return split, mode
 
 
-def _resolve_query_processor(query_mode: QueryMode) -> BaseQueryProcessor | None:
+def _resolve_query_processor(
+    query_mode: QueryMode,
+    settings: Settings | None = None,
+) -> BaseQueryProcessor | None:
     """Return built-in processor for `raw`/`concat`, or Member 1's rewriter for `qr`."""
     proc = get_simple_query_processor(query_mode)
     if proc is not None:
@@ -99,7 +104,7 @@ def _resolve_query_processor(query_mode: QueryMode) -> BaseQueryProcessor | None
             from reteco.query_processing import rewriter as qr_mod  # type: ignore[attr-defined]
 
             if hasattr(qr_mod, "LLMQueryRewriter"):
-                return qr_mod.LLMQueryRewriter()
+                return qr_mod.LLMQueryRewriter(settings=settings)
         except ImportError:
             pass
     return None
@@ -114,7 +119,7 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
     top_k: int = args.top_k
 
     index_stats_by_domain: dict[str, Any] = {}
-    processor = _resolve_query_processor(query_mode)
+    processor = _resolve_query_processor(query_mode, settings=settings)
 
     for domain in domains:
         run_path = settings.domain_run_dir(run_id, domain) / "run.trec"
@@ -182,12 +187,14 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
                     )
                 index_dir = settings.index_dir(domain, "bm25")
                 if hasattr(bm25_indexer, "build_bm25_index"):
-                    bm25_indexer.build_bm25_index(
+                    stats_bm25 = bm25_indexer.build_bm25_index(
                         domain=domain,
                         corpus_path=dom_dir / "documents.jsonl",
                         index_dir=index_dir,
                         force=args.force,
+                        settings=settings,
                     )
+                    index_stats_by_domain[domain] = stats_bm25.model_dump()
                 retriever_bm25 = bm25_ret.BM25Retriever(
                     index_dir=index_dir,
                     run_id=run_id,
@@ -220,7 +227,26 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
         else {"bm25": "lucene-pyserini"}
     )
     if query_mode == "qr":
-        model_versions["query_rewriter"] = settings.qr_model_name
+        qr_model = (
+            getattr(processor, "model_name", None) or settings.qr_model_name
+        )
+        model_versions["query_rewriter"] = qr_model
+
+    qr_prompt_info: str | None = None
+    if query_mode == "qr" and processor is not None:
+        pv = getattr(processor, "prompt_version", None)
+        pt = getattr(processor, "prompt_template", None)
+        if pv and pt:
+            qr_prompt_info = f"[{pv}]\n{pt}"
+        elif pv or pt:
+            qr_prompt_info = str(pv or pt)
+
+    preprocessing_cfg: dict[str, Any] = {}
+    if model == "bm25":
+        preprocessing_cfg = {
+            "analyzer": "lucene_english_porter_stopwords",
+            "index_stats": index_stats_by_domain,
+        }
 
     run_config = RunConfig(
         run_id=run_id,
@@ -229,6 +255,8 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
         domains=domains,
         model_versions=model_versions,
         query_mode=query_mode,
+        query_rewriting_prompt=qr_prompt_info,
+        preprocessing=preprocessing_cfg,
         index_config=(
             {"dim": settings.dense_dim, "index_type": "faiss.IndexFlatIP"}
             if model == "dense"
@@ -237,7 +265,7 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
         ranking_config={"top_k": top_k},
         random_seed=settings.random_seed,
         api_date=datetime.now(timezone.utc).date().isoformat()
-        if model == "dense"
+        if (model == "dense" or query_mode == "qr")
         else None,
     )
     save_run_metadata(run_config, settings=settings)
@@ -363,7 +391,7 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
         settings=settings,
         model_name=reranker_model,
     )
-    processor = _resolve_query_processor(query_mode)
+    processor = _resolve_query_processor(query_mode, settings=settings)
 
     try:
         for domain in domains:
@@ -465,22 +493,52 @@ def _cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def _cmd_analyze(args: argparse.Namespace, settings: Settings) -> int:
+    run_ids = [r.strip() for r in args.runs.split(",") if r.strip()]
+    if not run_ids:
+        raise ValueError("`--runs` must list at least one run_id.")
+    domains = resolve_domains(args.domain)
+    out_dir = Path(args.out) if args.out else (settings.project_root / "reports" / "analysis")
+    report = generate_analysis_report(
+        run_ids=run_ids,
+        out_dir=out_dir,
+        baseline_run_id=args.baseline,
+        target_run_id=args.target,
+        domains=domains,
+        split=args.split,
+        top_n_cases=args.top_cases,
+        top_k_docs=args.top_docs,
+        settings=settings,
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
 def _cmd_cranfield(args: argparse.Namespace, settings: Settings) -> int:
     action = args.action
     if action == "retrieve":
-        if args.model != "dense":
-            raise NotImplementedError(
-                "Cranfield `retrieve` currently supports `--model dense` for Member 2."
+        if args.model == "dense":
+            run_id = args.run_id or f"cranfield_dense_{settings.dense_model_name}"
+            metrics = run_cranfield_dense(
+                run_id=run_id,
+                top_k=args.top_k,
+                score_threshold=args.score_threshold,
+                positive_only=args.positive_only,
+                force=args.force,
+                settings=settings,
             )
-        run_id = args.run_id or f"cranfield_dense_{settings.dense_model_name}"
-        metrics = run_cranfield_dense(
-            run_id=run_id,
-            top_k=args.top_k,
-            score_threshold=args.score_threshold,
-            positive_only=args.positive_only,
-            force=args.force,
-            settings=settings,
-        )
+        elif args.model == "bm25":
+            run_id = args.run_id or "cranfield_bm25"
+            metrics = run_cranfield_bm25(
+                run_id=run_id,
+                top_k=args.top_k,
+                score_threshold=args.score_threshold,
+                positive_only=args.positive_only,
+                force=args.force,
+                settings=settings,
+            )
+        else:
+            raise ValueError(f"Unsupported cranfield retrieval model: {args.model}")
     elif action == "fuse":
         if not args.run_a or not args.run_b:
             raise ValueError("`cranfield fuse` requires --run-a and --run-b")
@@ -573,6 +631,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--domain", default="all")
     p_eval.add_argument("--force", action="store_true")
 
+    # analyze
+    p_ana = sub.add_parser(
+        "analyze",
+        help="Generate Table 1, Table 2 (domain x turn depth), and Error Analysis",
+    )
+    p_ana.add_argument(
+        "--runs",
+        required=True,
+        help="Comma-separated run_ids in comparison order (e.g. dev_bm25_raw,dev_bm25_qr,dev_dense_qr)",
+    )
+    p_ana.add_argument("--baseline", default=None, help="Baseline run_id for Best/Worst delta")
+    p_ana.add_argument("--target", default=None, help="Target run_id for Best/Worst delta")
+    p_ana.add_argument("--split", choices=["train", "dev"], default=None)
+    p_ana.add_argument("--domain", default="all")
+    p_ana.add_argument("--top-cases", type=int, default=2)
+    p_ana.add_argument("--top-docs", type=int, default=5)
+    p_ana.add_argument("--out", default=None)
+
     # cranfield (isolated benchmark)
     p_cran = sub.add_parser(
         "cranfield", help="Run isolated evaluation on Cranfield (MAP, P, R, F1)"
@@ -580,7 +656,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cran.add_argument(
         "action", choices=["retrieve", "fuse", "rerank", "eval"]
     )
-    p_cran.add_argument("--model", choices=["dense"], default="dense")
+    p_cran.add_argument("--model", choices=["dense", "bm25"], default="dense")
     p_cran.add_argument("--run", default=None)
     p_cran.add_argument("--run-a", default=None)
     p_cran.add_argument("--run-b", default=None)
@@ -611,6 +687,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_rerank(args, settings)
     if args.command == "eval":
         return _cmd_eval(args, settings)
+    if args.command == "analyze":
+        return _cmd_analyze(args, settings)
     if args.command == "cranfield":
         return _cmd_cranfield(args, settings)
     parser.error(f"Unknown command: {args.command}")

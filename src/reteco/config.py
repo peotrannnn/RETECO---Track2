@@ -6,7 +6,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from dotenv import dotenv_values
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DOMAINS: tuple[str, ...] = (
@@ -59,7 +60,13 @@ class Settings(BaseSettings):
 
     # Query rewriting (Member 1 / Gemma 4)
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
-    qr_model_name: str = "gemma-4"
+    qr_model_name: str = "gemma-4-31b-it"
+    qr_temperature: float = 0.0
+    qr_max_output_tokens: int = 1024
+    qr_thinking_level: str | None = "MINIMAL"
+    qr_max_retries: int = 10
+    qr_max_workers: int = 8
+    qr_min_interval_sec: float = 0.0
 
     # Weighted RRF Fusion parameters
     rrf_alpha: float = 0.5
@@ -84,6 +91,24 @@ class Settings(BaseSettings):
         populate_by_name=True,
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def _fallback_placeholder_keys_from_dotenv(self) -> Settings:
+        """If OS env holds `.env.example` placeholders, prefer real keys in `.env`."""
+        env_path = self.project_root / ".env"
+        if not env_path.is_file():
+            return self
+        dotenv_map = dotenv_values(env_path)
+        placeholders = {
+            "voyage_api_key": ("VOYAGE_API_KEY", "your_voyage_api_key_here"),
+            "google_api_key": ("GOOGLE_API_KEY", "your_google_ai_studio_api_key_here"),
+        }
+        for attr, (env_name, placeholder) in placeholders.items():
+            current = (getattr(self, attr) or "").strip()
+            file_val = (dotenv_map.get(env_name) or "").strip()
+            if (not current or current == placeholder) and file_val and file_val != placeholder:
+                setattr(self, attr, file_val)
+        return self
 
     @property
     def is_production(self) -> bool:

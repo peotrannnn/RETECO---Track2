@@ -1,0 +1,851 @@
+{
+  "split": "train",
+  "run_ids": [
+    "train_bm25_raw",
+    "train_bm25_concat"
+  ],
+  "table1": [
+    {
+      "run_id": "train_bm25_raw",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.13401,
+      "MAP@10": 0.08841,
+      "Recall@10": 0.2137,
+      "MRR": 0.14575,
+      "P@10": 0.0461
+    },
+    {
+      "run_id": "train_bm25_concat",
+      "split": "train",
+      "stage": "",
+      "query_mode": "",
+      "models": {},
+      "num_domains": 3,
+      "num_topics": 464,
+      "NDCG@10": 0.34919,
+      "MAP@10": 0.26099,
+      "Recall@10": 0.47929,
+      "MRR": 0.38716,
+      "P@10": 0.10214
+    }
+  ],
+  "table2": {
+    "run_ids": [
+      "train_bm25_raw",
+      "train_bm25_concat"
+    ],
+    "domains": [
+      "drones",
+      "law",
+      "economics"
+    ],
+    "per_domain": [
+      {
+        "domain": "drones",
+        "scores": {
+          "train_bm25_raw": 0.14001,
+          "train_bm25_concat": 0.31623
+        }
+      },
+      {
+        "domain": "law",
+        "scores": {
+          "train_bm25_raw": 0.10475,
+          "train_bm25_concat": 0.27209
+        }
+      },
+      {
+        "domain": "economics",
+        "scores": {
+          "train_bm25_raw": 0.15728,
+          "train_bm25_concat": 0.45926
+        }
+      }
+    ],
+    "macro_average": {
+      "domain": "Macro-Average",
+      "scores": {
+        "train_bm25_raw": 0.13401,
+        "train_bm25_concat": 0.34919
+      }
+    },
+    "by_turn": [
+      {
+        "turn_bucket": "T1",
+        "scores": {
+          "train_bm25_raw": 0.19797,
+          "train_bm25_concat": 0.19797
+        }
+      },
+      {
+        "turn_bucket": "T2",
+        "scores": {
+          "train_bm25_raw": 0.12333,
+          "train_bm25_concat": 0.3685
+        }
+      },
+      {
+        "turn_bucket": "T3",
+        "scores": {
+          "train_bm25_raw": 0.1173,
+          "train_bm25_concat": 0.41987
+        }
+      },
+      {
+        "turn_bucket": "T4",
+        "scores": {
+          "train_bm25_raw": 0.08447,
+          "train_bm25_concat": 0.41177
+        }
+      },
+      {
+        "turn_bucket": "T5+",
+        "scores": {
+          "train_bm25_raw": 0.1171,
+          "train_bm25_concat": 0.41237
+        }
+      }
+    ]
+  },
+  "error_analysis": {
+    "baseline_run": "train_bm25_raw",
+    "target_run": "train_bm25_concat",
+    "run_ids": [
+      "train_bm25_raw",
+      "train_bm25_concat"
+    ],
+    "split": "train",
+    "num_evaluated_queries": 464,
+    "best_cases": [
+      {
+        "qid": "101_turn_2",
+        "domain": "economics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+        "conversation_history": "Q: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+        "queries": {
+          "raw": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+          "concat": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?\n\nConversation History:\nQ: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint."
+        },
+        "gold_doc_ids": [
+          "globalization_developing/s11356019073724_20.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "globalization_developing/s11356019073724_20.txt",
+            "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2014. The empirical analysis reveals that..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.0,
+          "train_bm25_concat": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "water_economic_nature/1627_1.txt",
+              "score": 34.707581,
+              "is_gold": false,
+              "snippet": "(B) Natural resources can also be categorized based on their stage of development: 1. Potential resources: Potential resources are those natural resources which are already easily available but hum..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "globalization_developing/impactglobalizationd_38.txt",
+              "score": 33.830547,
+              "is_gold": false,
+              "snippet": "Globalization helps developing countries to deal with rest of the world increase their economic growth, solving the poverty problems in their country. In the past, developing countries were not abl..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "globalization_developing/globalizationproduct_19.txt",
+              "score": 32.178883,
+              "is_gold": false,
+              "snippet": "Economic globalization involves trade, capital flows and the movement of labour, and an important element in that process is the globalization of production. With the gradual dismantling of trade b..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "domestic_foreign/foreigndebtasp_8.txt",
+              "score": 31.394062,
+              "is_gold": false,
+              "snippet": "Waiting for the Next Crisis According to one estimate, the amount of money developing country governments are paying toward foreign debt nearly doubled from 2010 to 2018, as a percentage of governm..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "stole/articleA007enxml_5.txt",
+              "score": 28.771881,
+              "is_gold": false,
+              "snippet": "Ultimately, of course, the national government of the country receiving external assistance has the responsibility for adapting that assistance to the country’s development purposes and needs. In s..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "globalization_developing/s11356019073724_20.txt",
+              "score": 116.114586,
+              "is_gold": true,
+              "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+              "score": 87.711945,
+              "is_gold": false,
+              "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "globalization_developing/s11356019073724_323.txt",
+              "score": 72.087036,
+              "is_gold": false,
+              "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+            },
+            {
+              "rank": 4,
+              "doc_id": "globalization_developing/s11356019073724_177.txt",
+              "score": 69.592209,
+              "is_gold": false,
+              "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+            },
+            {
+              "rank": 5,
+              "doc_id": "globalization_developing/s11356019073724_202.txt",
+              "score": 66.28447,
+              "is_gold": false,
+              "snippet": "* Park J, Hong T (2013) Analysis of South Korea’s economic growth, carbon dioxide emission, and energy consumption using the Markov switching model. Renew Sustain Energy Rev 18:543–551"
+            }
+          ]
+        }
+      },
+      {
+        "qid": "27_turn_6",
+        "domain": "economics",
+        "turn_id": 6,
+        "turn_bucket": "T5+",
+        "original_query": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?",
+        "conversation_history": "Q: In the Russian oil price cap, how much could this actually cut Russia's oil revenue compared to before?\nA: The oil price cap is expected to reduce Russia’s oil revenue, but experts aren’t sure exactly by how much. Most agree it will have some impact, especially since it gives countries like China and India more leverage to negotiate lower prices for Russian oil. The overall effect depends a lot on how well the cap is enforced and how other countries respond, but it should at least put some downward pressure on the money Russia makes from selling oil.\nQ: I’m curious, how do they try to limit Russia’s profits without making oil prices spike for everyone else?\nA: The idea behind the price cap is to limit how much money Russia can make from selling oil, but without causing global oil prices to spike. By setting the cap at a level that still gives Russia an incentive to sell, they can reduce Russia’s revenue while keeping the oil flowing, so there’s less risk of shortages that would push up prices for everyone else. It’s a tricky balance, but the goal is to target Russian profits rather than the overall supply.\nQ: Is there a big difference between the price cap and just banning Russian oil completely for the EU?\nA: Yeah, there’s a pretty big difference between a price cap and a total ban. With a price cap, Russian oil can still flow into the market, just at a lower price, which helps keep global oil prices more stable. A full ban would cut off Russian oil entirely for the EU, which could cause shortages and make prices spike for everyone. The price cap is meant to hit Russia’s profits without disrupting the overall oil supply.\nQ: How much does it actually depend on G7 countries controlling shipping and insurance to make the cap work?\nA: It actually depends a lot on the G7 countries controlling shipping and insurance. Most Russian oil moves around the world using Western ships and insurance, so by only allowing these services if the oil is sold at or below the cap, the G7 can make it much harder for Russia to sell above that price. If Russia tries to find new ways to ship or insure their oil, it’s possible, but experts think those alternatives are limited, at least in the short run.\nQ: What kind of proof do people usually point to that shows the cap is actually cutting into Russia’s earnings?\nA: People usually point to the fact that Russia has been selling oil to countries like India and China at much lower prices than before as proof that the cap is cutting into Russia’s earnings. Experts agree that these discounts and the increased bargaining power of buyers show the cap is putting real pressure on Russia’s oil revenues, even if the exact amount is hard to pin down.",
+        "queries": {
+          "raw": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?",
+          "concat": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?\n\nConversation History:\nQ: In the Russian oil price cap, how much could this actually cut Russia's oil revenue compared to before?\nA: The oil price cap is expected to reduce Russia’s oil revenue, but experts aren’t sure exactly by how much. Most agree it will have some impact, especially since it gives countries like China and India more leverage to negotiate lower prices for Russian oil. The overall effect depends a lot on how well the cap is enforced and how other countries respond, but it should at least put some downward pressure on the money Russia makes from selling oil.\nQ: I’m curious, how do they try to limit Russia’s profits without making oil prices spike for everyone else?\nA: The idea behind the price cap is to limit how much money Russia can make from selling oil, but without causing global oil prices to spike. By setting the cap at a level that still gives Russia an incentive to sell, they can reduce Russia’s revenue while keeping the oil flowing, so there’s less risk of shortages that would push up prices for everyone else. It’s a tricky balance, but the goal is to target Russian profits rather than the overall supply.\nQ: Is there a big difference between the price cap and just banning Russian oil completely for the EU?\nA: Yeah, there’s a pretty big difference between a price cap and a total ban. With a price cap, Russian oil can still flow into the market, just at a lower price, which helps keep global oil prices more stable. A full ban would cut off Russian oil entirely for the EU, which could cause shortages and make prices spike for everyone. The price cap is meant to hit Russia’s profits without disrupting the overall oil supply.\nQ: How much does it actually depend on G7 countries controlling shipping and insurance to make the cap work?\nA: It actually depends a lot on the G7 countries controlling shipping and insurance. Most Russian oil moves around the world using Western ships and insurance, so by only allowing these services if the oil is sold at or below the cap, the G7 can make it much harder for Russia to sell above that price. If Russia tries to find new ways to ship or insure their oil, it’s possible, but experts think those alternatives are limited, at least in the short run.\nQ: What kind of proof do people usually point to that shows the cap is actually cutting into Russia’s earnings?\nA: People usually point to the fact that Russia has been selling oil to countries like India and China at much lower prices than before as proof that the cap is cutting into Russia’s earnings. Experts agree that these discounts and the increased bargaining power of buyers show the cap is putting real pressure on Russia’s oil revenues, even if the exact amount is hard to pin down."
+        },
+        "gold_doc_ids": [
+          "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt",
+            "snippet": "Will an oil price cap manage to reduce the flow of revenue to Russia? In early September 2022, the finance ministers of the G7 countries confirmed their intention to implement a price cap on purchases of Russian oil and related products...."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 0.0,
+          "train_bm25_concat": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "sabotage_product/4727825_120.txt",
+              "score": 26.692589,
+              "is_gold": false,
+              "snippet": "What’s the best camera for around $2000? This price point gives you access to some of the most all-round capable cameras available. Excellent image quality, powerful autofocus and great looking vid..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "blotto/itemid31283026_883.txt",
+              "score": 26.580219,
+              "is_gold": false,
+              "snippet": "Now when it came to grant writing, I was definitely a little more prone to trying to make the numbers look specific out the gate. “I need $10,000” sounds like a gut number regardless of context, so..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "blotto/itemid31283026_327.txt",
+              "score": 24.304569,
+              "is_gold": false,
+              "snippet": "This also often worked on ebay for me, e.g. if you are willing to spend 60 $currency on an auction, make your highest bid 61.52 or something like that. The extra 1.5 dollars/euros/whatever doesn't..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "russia_sanction_oil/ussanctionsrussiacentralbankhtml_0.txt",
+              "score": 23.857784,
+              "is_gold": false,
+              "snippet": "SKIP TO CONTENTSKIP TO SITE INDEXSECTION NAVIGATION SEARCH Account Russia-Ukraine War Photos Maps A Family’s Tragedy in Odesa Life on the Front Line Fearing Russian Hit Squads You have been granted..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "diminish_return/Giventhelawofdiminishingreturnsandopportunitycostsdoesiteconomicallymakesensetoeradicateadisease_26.txt",
+              "score": 23.714355,
+              "is_gold": false,
+              "snippet": "The business world is dominated by the stock market. the problem with the stock market is that in modern times in has insisted on companies making larger and larger profits. That’s larger percentag..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt",
+              "score": 197.2258,
+              "is_gold": true,
+              "snippet": "Will an oil price cap manage to reduce the flow of revenue to Russia? In early September 2022, the finance ministers of the G7 countries confirmed their intention to implement a price cap on purcha..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_1.txt",
+              "score": 171.028976,
+              "is_gold": false,
+              "snippet": "evidence that Russia is currently deepening the discounts to India.’ She adds a link to recent Brookings Institution discussion of whether capping the price of Russian oil will happen and, if so, w..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_2.txt",
+              "score": 149.027557,
+              "is_gold": false,
+              "snippet": "uncertain, 8% disagree, and 2% strongly disagree (again, totals don’t always sum to 100 because of rounding). Among the comments of those who agree, there are several caveats. Agnes Benassy-Quere a..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "ruble_sanction/sanctionsandrussiaswarlimitingputinscapabilities_328.txt",
+              "score": 141.606003,
+              "is_gold": false,
+              "snippet": "* **Price Cap:** The price cap on Russian oil aims to curtail Russian profits while keeping oil supply stable by forcing Russia to sell its oil cheaper than it otherwise would. At the start of its..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "russia_sanction_oil/2023Russianoilproductssanctionsandpricecap_97.txt",
+              "score": 127.05468,
+              "is_gold": false,
+              "snippet": "1. ** ^ ** Toh, Alex Stambaugh,Julia Horowitz,Michelle (September 2, 2022). [ \"G7 countries agree to cap the price of Russian oil | CNN Business\" ](https://www.cnn.com/2022/09/02/business/russia-oi..."
+            }
+          ]
+        }
+      }
+    ],
+    "worst_cases": [
+      {
+        "qid": "55_turn_2",
+        "domain": "economics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "I wonder why they hesitated to use those controls against Japan back in 1937—was something holding them back?",
+        "conversation_history": "Q: In WWII finance, how did freezing Danish and Norwegian assets show what was possible with asset freezes?\nA: Freezing Danish and Norwegian assets during WWII really showed how powerful asset freezes could be. By quickly blocking all financial transactions and transfers connected to those countries, the U.S. was able to stop Germany from getting control of their money and property held in America. This move set a clear example that asset freezes could be used as a tool to respond to aggression and protect financial interests during wartime.",
+        "queries": {
+          "raw": "I wonder why they hesitated to use those controls against Japan back in 1937—was something holding them back?",
+          "concat": "I wonder why they hesitated to use those controls against Japan back in 1937—was something holding them back?\n\nConversation History:\nQ: In WWII finance, how did freezing Danish and Norwegian assets show what was possible with asset freezes?\nA: Freezing Danish and Norwegian assets during WWII really showed how powerful asset freezes could be. By quickly blocking all financial transactions and transfers connected to those countries, the U.S. was able to stop Germany from getting control of their money and property held in America. This move set a clear example that asset freezes could be used as a tool to respond to aggression and protect financial interests during wartime."
+        },
+        "gold_doc_ids": [
+          "freeze_gemany_japan/StaffChapter3html_12.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "freeze_gemany_japan/StaffChapter3html_12.txt",
+            "snippet": "The U.S. government had first considered the use of such economic weapons in 1937. In response to the Japanese bombing and sinking of the American gunboat Panay in Chinese waters, Herman Oliphant, General Counsel in the Treasury Departme..."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 1.0,
+          "train_bm25_concat": 0.35621
+        },
+        "delta": -0.64379,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_12.txt",
+              "score": 36.523975,
+              "is_gold": true,
+              "snippet": "The U.S. government had first considered the use of such economic weapons in 1937. In response to the Japanese bombing and sinking of the American gunboat Panay in Chinese waters, Herman Oliphant,..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "freeze_gemany_japan/axispowersinworldwarii_62.txt",
+              "score": 32.364506,
+              "is_gold": false,
+              "snippet": "Japan had already seized Manchuria (a part of China) on September 18, 1931. Then, on July 7, 1937, Japan invaded the rest of China, initiating the war in the Pacific."
+            },
+            {
+              "rank": 3,
+              "doc_id": "fed/1739867_15.txt",
+              "score": 29.510014,
+              "is_gold": false,
+              "snippet": "Be that as it may, the problem of insufficient requisitions persisted. 28 For example, during Colonial rule, the Royal Navy had protected American vessels against attacks from the “Barbary Coast” o..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "efficiency_equity/495_220.txt",
+              "score": 29.328615,
+              "is_gold": false,
+              "snippet": "This study represents an initial attempt to understand the burden of vaccination program on the Hong Kong economy. Our study, however, has some limitations. First, we did not include productivity l..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "cpi_shift/articleA001enxml_160.txt",
+              "score": 29.274984,
+              "is_gold": false,
+              "snippet": "The economy eventually recovered from the low point of the winter of 1932-33, with sustained improvement until 1937, when the Recession of 1937 brought back 1934 levels of unemployment. Government..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_9.txt",
+              "score": 117.76947,
+              "is_gold": false,
+              "snippet": "Germany invaded Denmark and Norway on April 8, 1940, and the United States quickly responded to the aggression. In an attempt to keep the Germans from taking control of Danish and Norwegian assets..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_59.txt",
+              "score": 78.597404,
+              "is_gold": false,
+              "snippet": "> **_ Securities. _ ** Treasury's General Ruling 2, \"Transfer of Stock > Certificates and Custody of Securities,\" issued nine days after the > proclamation of Executive Order 8389, prohibited trans..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "russia_sanction_oil/ussanctionsrussiacentralbankhtml_0.txt",
+              "score": 75.066025,
+              "is_gold": false,
+              "snippet": "SKIP TO CONTENTSKIP TO SITE INDEXSECTION NAVIGATION SEARCH Account Russia-Ukraine War Photos Maps A Family’s Tragedy in Odesa Life on the Front Line Fearing Russian Hit Squads You have been granted..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_60.txt",
+              "score": 69.724876,
+              "is_gold": false,
+              "snippet": "> the Federal Reserve Bank took possession of securities, \"they could be > released only upon proof, judged sufficient by the Treasury Department, that > no blocked country or national thereof had..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_16.txt",
+              "score": 58.938866,
+              "is_gold": false,
+              "snippet": "Eventually, the course of the war dictated a shift in U.S. policy. On June 14, 1941, through Executive Order 8785, the United States extended freezing controls to cover all of continental Europe, i..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "55_turn_4",
+        "domain": "economics",
+        "turn_id": 4,
+        "turn_bucket": "T4",
+        "original_query": "Was it the State Department’s worries about staying neutral that kept them from freezing those central bank assets?",
+        "conversation_history": "Q: In WWII finance, how did freezing Danish and Norwegian assets show what was possible with asset freezes?\nA: Freezing Danish and Norwegian assets during WWII really showed how powerful asset freezes could be. By quickly blocking all financial transactions and transfers connected to those countries, the U.S. was able to stop Germany from getting control of their money and property held in America. This move set a clear example that asset freezes could be used as a tool to respond to aggression and protect financial interests during wartime.\nQ: I wonder why they hesitated to use those controls against Japan back in 1937—was something holding them back?\nA: It looks like the U.S. did think about using those kinds of financial controls against Japan back in 1937, especially after the Panay incident. But once tensions with Japan calmed down, they decided to set those ideas aside for the time being. So it was really the easing of conflict that made them hesitate to move forward with those measures at that moment.\nQ: Did the way they rolled out those freezes in Europe show what mattered most to the Allies at the time?\nA: Yeah, the way those asset freezes were rolled out in Europe highlights what the Allies were really focused on—responding quickly as Germany invaded more countries. You can see how the U.S. froze assets country by country, following Germany’s advances, which shows they were prioritizing stopping Axis powers from accessing money and resources. But there was also some debate among U.S. officials about how far to go, since some wanted to move faster while others worried about America’s neutral status and diplomatic ties.",
+        "queries": {
+          "raw": "Was it the State Department’s worries about staying neutral that kept them from freezing those central bank assets?",
+          "concat": "Was it the State Department’s worries about staying neutral that kept them from freezing those central bank assets?\n\nConversation History:\nQ: In WWII finance, how did freezing Danish and Norwegian assets show what was possible with asset freezes?\nA: Freezing Danish and Norwegian assets during WWII really showed how powerful asset freezes could be. By quickly blocking all financial transactions and transfers connected to those countries, the U.S. was able to stop Germany from getting control of their money and property held in America. This move set a clear example that asset freezes could be used as a tool to respond to aggression and protect financial interests during wartime.\nQ: I wonder why they hesitated to use those controls against Japan back in 1937—was something holding them back?\nA: It looks like the U.S. did think about using those kinds of financial controls against Japan back in 1937, especially after the Panay incident. But once tensions with Japan calmed down, they decided to set those ideas aside for the time being. So it was really the easing of conflict that made them hesitate to move forward with those measures at that moment.\nQ: Did the way they rolled out those freezes in Europe show what mattered most to the Allies at the time?\nA: Yeah, the way those asset freezes were rolled out in Europe highlights what the Allies were really focused on—responding quickly as Germany invaded more countries. You can see how the U.S. froze assets country by country, following Germany’s advances, which shows they were prioritizing stopping Axis powers from accessing money and resources. But there was also some debate among U.S. officials about how far to go, since some wanted to move faster while others worried about America’s neutral status and diplomatic ties."
+        },
+        "gold_doc_ids": [
+          "freeze_gemany_japan/StaffChapter3html_15.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "freeze_gemany_japan/StaffChapter3html_15.txt",
+            "snippet": "The further extension of controls to belligerents and neutrals remained controversial. While Treasury favored a rapid extension of controls, the State Department, concerned about maintaining America's status as a neutral as well as U.S...."
+          }
+        ],
+        "scores": {
+          "train_bm25_raw": 1.0,
+          "train_bm25_concat": 0.35621
+        },
+        "delta": -0.64379,
+        "top_docs": {
+          "train_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_15.txt",
+              "score": 48.633877,
+              "is_gold": true,
+              "snippet": "The further extension of controls to belligerents and neutrals remained controversial. While Treasury favored a rapid extension of controls, the State Department, concerned about maintaining Americ..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "russia_sanction_oil/ussanctionsrussiacentralbankhtml_0.txt",
+              "score": 44.878483,
+              "is_gold": false,
+              "snippet": "SKIP TO CONTENTSKIP TO SITE INDEXSECTION NAVIGATION SEARCH Account Russia-Ukraine War Photos Maps A Family’s Tragedy in Odesa Life on the Front Line Fearing Russian Hit Squads You have been granted..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_16.txt",
+              "score": 44.21653,
+              "is_gold": false,
+              "snippet": "Eventually, the course of the war dictated a shift in U.S. policy. On June 14, 1941, through Executive Order 8785, the United States extended freezing controls to cover all of continental Europe, i..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_60.txt",
+              "score": 42.896698,
+              "is_gold": false,
+              "snippet": "> the Federal Reserve Bank took possession of securities, \"they could be > released only upon proof, judged sufficient by the Treasury Department, that > no blocked country or national thereof had..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_344.txt",
+              "score": 34.259941,
+              "is_gold": false,
+              "snippet": "In practice, both the Treasury and Justice Departments tried to distinguish a small, problematic group that was trying to exploit assets or their access to the United States from the large, unprobl..."
+            }
+          ],
+          "train_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "russia_sanction_oil/ussanctionsrussiacentralbankhtml_0.txt",
+              "score": 118.539703,
+              "is_gold": false,
+              "snippet": "SKIP TO CONTENTSKIP TO SITE INDEXSECTION NAVIGATION SEARCH Account Russia-Ukraine War Photos Maps A Family’s Tragedy in Odesa Life on the Front Line Fearing Russian Hit Squads You have been granted..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_9.txt",
+              "score": 118.428467,
+              "is_gold": false,
+              "snippet": "Germany invaded Denmark and Norway on April 8, 1940, and the United States quickly responded to the aggression. In an attempt to keep the Germans from taking control of Danish and Norwegian assets..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_16.txt",
+              "score": 97.95639,
+              "is_gold": false,
+              "snippet": "Eventually, the course of the war dictated a shift in U.S. policy. On June 14, 1941, through Executive Order 8785, the United States extended freezing controls to cover all of continental Europe, i..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_59.txt",
+              "score": 95.474846,
+              "is_gold": false,
+              "snippet": "> **_ Securities. _ ** Treasury's General Ruling 2, \"Transfer of Stock > Certificates and Custody of Securities,\" issued nine days after the > proclamation of Executive Order 8389, prohibited trans..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "freeze_gemany_japan/StaffChapter3html_12.txt",
+              "score": 91.680649,
+              "is_gold": false,
+              "snippet": "The U.S. government had first considered the use of such economic weapons in 1937. In response to the Japanese bombing and sinking of the American gunboat Panay in Chinese waters, Herman Oliphant,..."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "running_examples": [
+    {
+      "qid": "101_turn_2",
+      "domain": "economics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+      "conversation_history": "Q: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint.",
+      "queries": {
+        "raw": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?",
+        "concat": "I’m curious—has globalization actually made it easier for developed countries to switch to renewables?\n\nConversation History:\nQ: In international tourism, has globalization helped developed countries lower carbon emissions, and what does that mean for the environment?\nA: Globalization actually helps developed countries reduce carbon emissions from international tourism over time. At first, tourism tends to increase emissions, but as globalization progresses, it seems to help lower those emissions, likely by encouraging more efficient energy use and cleaner technologies. This is good news for the environment because it means that with the right policies, countries can still benefit from tourism while working to lower their carbon footprint."
+      },
+      "gold_doc_ids": [
+        "globalization_developing/s11356019073724_20.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "globalization_developing/s11356019073724_20.txt",
+          "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2014. The empirical analysis reveals that..."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "water_economic_nature/1627_1.txt",
+            "score": 34.707581,
+            "is_gold": false,
+            "snippet": "(B) Natural resources can also be categorized based on their stage of development: 1. Potential resources: Potential resources are those natural resources which are already easily available but hum..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "globalization_developing/impactglobalizationd_38.txt",
+            "score": 33.830547,
+            "is_gold": false,
+            "snippet": "Globalization helps developing countries to deal with rest of the world increase their economic growth, solving the poverty problems in their country. In the past, developing countries were not abl..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "globalization_developing/globalizationproduct_19.txt",
+            "score": 32.178883,
+            "is_gold": false,
+            "snippet": "Economic globalization involves trade, capital flows and the movement of labour, and an important element in that process is the globalization of production. With the gradual dismantling of trade b..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "domestic_foreign/foreigndebtasp_8.txt",
+            "score": 31.394062,
+            "is_gold": false,
+            "snippet": "Waiting for the Next Crisis According to one estimate, the amount of money developing country governments are paying toward foreign debt nearly doubled from 2010 to 2018, as a percentage of governm..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "stole/articleA007enxml_5.txt",
+            "score": 28.771881,
+            "is_gold": false,
+            "snippet": "Ultimately, of course, the national government of the country receiving external assistance has the responsibility for adapting that assistance to the country’s development purposes and needs. In s..."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "globalization_developing/s11356019073724_20.txt",
+            "score": 116.114586,
+            "is_gold": true,
+            "snippet": "This paper focuses on long-term evidence on economic growth, international tourism, globalization, energy consumption and carbon dioxide (CO 2 ) emissions in OECD countries for the period of 1994–2..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "volunteerdillema/Tragedyofthecommons_255.txt",
+            "score": 87.711945,
+            "is_gold": false,
+            "snippet": "* [ Carbon footprint ](/wiki/Carbon_footprint \"Carbon footprint\") * [ Climate change mitigation ](/wiki/Climate_change_mitigation \"Climate change mitigation\") * [ Conservation ](/wiki/Energy_conser..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "globalization_developing/s11356019073724_323.txt",
+            "score": 72.087036,
+            "is_gold": false,
+            "snippet": "• Globalization interacts positively with international tourism on carbon emissions."
+          },
+          {
+            "rank": 4,
+            "doc_id": "globalization_developing/s11356019073724_177.txt",
+            "score": 69.592209,
+            "is_gold": false,
+            "snippet": "* Liu J, Feng T, Yang X (2011) The energy requirements and carbon dioxide emissions of tourism industry of Western China: a case of Chengdu city. Renew Sust Energ Rev 15:2887–28944"
+          },
+          {
+            "rank": 5,
+            "doc_id": "globalization_developing/s11356019073724_202.txt",
+            "score": 66.28447,
+            "is_gold": false,
+            "snippet": "* Park J, Hong T (2013) Analysis of South Korea’s economic growth, carbon dioxide emission, and energy consumption using the Markov switching model. Renew Sustain Energy Rev 18:543–551"
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "27_turn_6",
+      "domain": "economics",
+      "turn_id": 6,
+      "turn_bucket": "T5+",
+      "original_query": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?",
+      "conversation_history": "Q: In the Russian oil price cap, how much could this actually cut Russia's oil revenue compared to before?\nA: The oil price cap is expected to reduce Russia’s oil revenue, but experts aren’t sure exactly by how much. Most agree it will have some impact, especially since it gives countries like China and India more leverage to negotiate lower prices for Russian oil. The overall effect depends a lot on how well the cap is enforced and how other countries respond, but it should at least put some downward pressure on the money Russia makes from selling oil.\nQ: I’m curious, how do they try to limit Russia’s profits without making oil prices spike for everyone else?\nA: The idea behind the price cap is to limit how much money Russia can make from selling oil, but without causing global oil prices to spike. By setting the cap at a level that still gives Russia an incentive to sell, they can reduce Russia’s revenue while keeping the oil flowing, so there’s less risk of shortages that would push up prices for everyone else. It’s a tricky balance, but the goal is to target Russian profits rather than the overall supply.\nQ: Is there a big difference between the price cap and just banning Russian oil completely for the EU?\nA: Yeah, there’s a pretty big difference between a price cap and a total ban. With a price cap, Russian oil can still flow into the market, just at a lower price, which helps keep global oil prices more stable. A full ban would cut off Russian oil entirely for the EU, which could cause shortages and make prices spike for everyone. The price cap is meant to hit Russia’s profits without disrupting the overall oil supply.\nQ: How much does it actually depend on G7 countries controlling shipping and insurance to make the cap work?\nA: It actually depends a lot on the G7 countries controlling shipping and insurance. Most Russian oil moves around the world using Western ships and insurance, so by only allowing these services if the oil is sold at or below the cap, the G7 can make it much harder for Russia to sell above that price. If Russia tries to find new ways to ship or insure their oil, it’s possible, but experts think those alternatives are limited, at least in the short run.\nQ: What kind of proof do people usually point to that shows the cap is actually cutting into Russia’s earnings?\nA: People usually point to the fact that Russia has been selling oil to countries like India and China at much lower prices than before as proof that the cap is cutting into Russia’s earnings. Experts agree that these discounts and the increased bargaining power of buyers show the cap is putting real pressure on Russia’s oil revenues, even if the exact amount is hard to pin down.",
+      "queries": {
+        "raw": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?",
+        "concat": "Why pick $60 specifically—does that number really make a difference for Russia or the rest of the market?\n\nConversation History:\nQ: In the Russian oil price cap, how much could this actually cut Russia's oil revenue compared to before?\nA: The oil price cap is expected to reduce Russia’s oil revenue, but experts aren’t sure exactly by how much. Most agree it will have some impact, especially since it gives countries like China and India more leverage to negotiate lower prices for Russian oil. The overall effect depends a lot on how well the cap is enforced and how other countries respond, but it should at least put some downward pressure on the money Russia makes from selling oil.\nQ: I’m curious, how do they try to limit Russia’s profits without making oil prices spike for everyone else?\nA: The idea behind the price cap is to limit how much money Russia can make from selling oil, but without causing global oil prices to spike. By setting the cap at a level that still gives Russia an incentive to sell, they can reduce Russia’s revenue while keeping the oil flowing, so there’s less risk of shortages that would push up prices for everyone else. It’s a tricky balance, but the goal is to target Russian profits rather than the overall supply.\nQ: Is there a big difference between the price cap and just banning Russian oil completely for the EU?\nA: Yeah, there’s a pretty big difference between a price cap and a total ban. With a price cap, Russian oil can still flow into the market, just at a lower price, which helps keep global oil prices more stable. A full ban would cut off Russian oil entirely for the EU, which could cause shortages and make prices spike for everyone. The price cap is meant to hit Russia’s profits without disrupting the overall oil supply.\nQ: How much does it actually depend on G7 countries controlling shipping and insurance to make the cap work?\nA: It actually depends a lot on the G7 countries controlling shipping and insurance. Most Russian oil moves around the world using Western ships and insurance, so by only allowing these services if the oil is sold at or below the cap, the G7 can make it much harder for Russia to sell above that price. If Russia tries to find new ways to ship or insure their oil, it’s possible, but experts think those alternatives are limited, at least in the short run.\nQ: What kind of proof do people usually point to that shows the cap is actually cutting into Russia’s earnings?\nA: People usually point to the fact that Russia has been selling oil to countries like India and China at much lower prices than before as proof that the cap is cutting into Russia’s earnings. Experts agree that these discounts and the increased bargaining power of buyers show the cap is putting real pressure on Russia’s oil revenues, even if the exact amount is hard to pin down."
+      },
+      "gold_doc_ids": [
+        "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt",
+          "snippet": "Will an oil price cap manage to reduce the flow of revenue to Russia? In early September 2022, the finance ministers of the G7 countries confirmed their intention to implement a price cap on purchases of Russian oil and related products...."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "sabotage_product/4727825_120.txt",
+            "score": 26.692589,
+            "is_gold": false,
+            "snippet": "What’s the best camera for around $2000? This price point gives you access to some of the most all-round capable cameras available. Excellent image quality, powerful autofocus and great looking vid..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "blotto/itemid31283026_883.txt",
+            "score": 26.580219,
+            "is_gold": false,
+            "snippet": "Now when it came to grant writing, I was definitely a little more prone to trying to make the numbers look specific out the gate. “I need $10,000” sounds like a gut number regardless of context, so..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "blotto/itemid31283026_327.txt",
+            "score": 24.304569,
+            "is_gold": false,
+            "snippet": "This also often worked on ebay for me, e.g. if you are willing to spend 60 $currency on an auction, make your highest bid 61.52 or something like that. The extra 1.5 dollars/euros/whatever doesn't..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "russia_sanction_oil/ussanctionsrussiacentralbankhtml_0.txt",
+            "score": 23.857784,
+            "is_gold": false,
+            "snippet": "SKIP TO CONTENTSKIP TO SITE INDEXSECTION NAVIGATION SEARCH Account Russia-Ukraine War Photos Maps A Family’s Tragedy in Odesa Life on the Front Line Fearing Russian Hit Squads You have been granted..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "diminish_return/Giventhelawofdiminishingreturnsandopportunitycostsdoesiteconomicallymakesensetoeradicateadisease_26.txt",
+            "score": 23.714355,
+            "is_gold": false,
+            "snippet": "The business world is dominated by the stock market. the problem with the stock market is that in modern times in has insisted on companies making larger and larger profits. That’s larger percentag..."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_0.txt",
+            "score": 197.2258,
+            "is_gold": true,
+            "snippet": "Will an oil price cap manage to reduce the flow of revenue to Russia? In early September 2022, the finance ministers of the G7 countries confirmed their intention to implement a price cap on purcha..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_1.txt",
+            "score": 171.028976,
+            "is_gold": false,
+            "snippet": "evidence that Russia is currently deepening the discounts to India.’ She adds a link to recent Brookings Institution discussion of whether capping the price of Russian oil will happen and, if so, w..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "oil_price_cap/businessreview20220928willanoilpricecapmanagetoreducethepdf_2.txt",
+            "score": 149.027557,
+            "is_gold": false,
+            "snippet": "uncertain, 8% disagree, and 2% strongly disagree (again, totals don’t always sum to 100 because of rounding). Among the comments of those who agree, there are several caveats. Agnes Benassy-Quere a..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ruble_sanction/sanctionsandrussiaswarlimitingputinscapabilities_328.txt",
+            "score": 141.606003,
+            "is_gold": false,
+            "snippet": "* **Price Cap:** The price cap on Russian oil aims to curtail Russian profits while keeping oil supply stable by forcing Russia to sell its oil cheaper than it otherwise would. At the start of its..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "russia_sanction_oil/2023Russianoilproductssanctionsandpricecap_97.txt",
+            "score": 127.05468,
+            "is_gold": false,
+            "snippet": "1. ** ^ ** Toh, Alex Stambaugh,Julia Horowitz,Michelle (September 2, 2022). [ \"G7 countries agree to cap the price of Russian oil | CNN Business\" ](https://www.cnn.com/2022/09/02/business/russia-oi..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "29_turn_2",
+      "domain": "economics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+      "conversation_history": "Q: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble.",
+      "queries": {
+        "raw": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?",
+        "concat": "But if their equity goes negative, why isn’t that seen as a big risk for the whole financial system?\n\nConversation History:\nQ: In central banking, how can a central bank still function well even if its equity goes negative?\nA: A central bank can still function well even if its equity goes negative because, unlike regular banks, it doesn’t operate to make profits or face the same financial constraints. Central banks have unique roles and tools, so having negative equity doesn’t stop them from carrying out their main tasks, like managing monetary policy. The real challenge is making sure people understand this, since negative equity might look alarming to markets or politicians, even though it doesn’t actually mean the central bank is in trouble."
+      },
+      "gold_doc_ids": [
+        "negative_commercial/bispap71pdf_2.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "negative_commercial/bispap71pdf_2.txt",
+          "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks could lose enough money to drive their equi..."
+        }
+      ],
+      "scores": {
+        "train_bm25_raw": 0.0,
+        "train_bm25_concat": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "train_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "efficiency_equity/equityefficiencytrad1_13.txt",
+            "score": 30.067135,
+            "is_gold": false,
+            "snippet": "Can Equity and Efficiency Be Achieved Simultaneously? It is a common assumption that greater equity comes at a cost of less economic efficiency. That isn’t necessarily the case, though. For example..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "deregulation/48614398pdf_19.txt",
+            "score": 28.839975,
+            "is_gold": false,
+            "snippet": "strategies of investment banks” (FCIC, 56, 2011). The commercial banks resembled investment banks because they were taking on more risk and affiliating themselves with securitization, which was a m..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "merger_paradox/eppasp_8.txt",
+            "score": 26.998894,
+            "is_gold": false,
+            "snippet": "The aggregation of stocks may also play a part in the equity risk premium puzzle. Individual stocks are far riskier than the stock market as a whole. In many cases, investors were compensated for t..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "basel3/leverageratios_114.txt",
+            "score": 26.878971,
+            "is_gold": false,
+            "snippet": "* Leverage ratios, also known as solvency ratios, are tools that assess a company's financial health by comparing equity to borrowed funds. They provide insights into the company's ability to fulfi..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "globalization_developing/impactglobalizationd_33.txt",
+            "score": 25.792149,
+            "is_gold": false,
+            "snippet": "Globalization is a process of global economic, political and cultural integration. It has made the world become a small village; the borders have been broken down between countries. ''The history o..."
+          }
+        ],
+        "train_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "negative_commercial/bispap71pdf_2.txt",
+            "score": 96.164474,
+            "is_gold": true,
+            "snippet": "Central banks are not commercial banks. They do not seek profits. Nor do they face the same financial constraints as private institutions. In practical terms, this means that most central banks cou..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "negative_commercial/ko230930apdf_11.txt",
+            "score": 82.034683,
+            "is_gold": false,
+            "snippet": "unconventional monetary policy measures, will the amount of its profits transferred to the government decline and the burden on the public increase?\" In this regard, the general setup around the wo..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "negative_commercial/ko230930apdf_12.txt",
+            "score": 76.494522,
+            "is_gold": false,
+            "snippet": "international organizations, various theories have been presented on the mechanism through which decreases in the central bank's profits and capital can lead to a decline in credibility. It is for..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "negative_commercial/ko230930apdf_9.txt",
+            "score": 71.011673,
+            "is_gold": false,
+            "snippet": "APF accrue to the government. Moreover, in Germany, the Bundesbank had been actively accumulating provisions to prepare for financial risks in advance during the past balance sheet expansion. It av..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "negative_commercial/ko230930apdf_10.txt",
+            "score": 70.910408,
+            "is_gold": false,
+            "snippet": "thinking in the form of answers to frequently asked questions. (1) If the Bank's profits and capital decrease, will there be a loss of confidence in the currency? Perhaps the most fundamental quest..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    }
+  ]
+}

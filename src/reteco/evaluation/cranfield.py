@@ -30,11 +30,13 @@ from reteco.data_loader import (
 )
 from reteco.evaluation.eval_runner import validate_trec_file
 from reteco.evaluation.trec_io import read_trec_run, trec_to_score_dict, write_trec_run
+from reteco.indexing.bm25_indexer import AnalyzeFn, BM25Indexer
 from reteco.indexing.dense_indexer import DenseIndexer, EmbedFn
 from reteco.models import ExperimentRecord, ProcessedQuery
 from reteco.mornitoring import log_experiment
 from reteco.ranking.fusion import fuse_trec_files
 from reteco.ranking.reranker import CrossEncoderReranker, PairScoreFn
+from reteco.retrieval.bm25 import BM25Retriever
 from reteco.retrieval.dense import DenseRetriever
 
 
@@ -193,6 +195,71 @@ def _cranfield_run_dir(run_id: str, settings: Settings) -> Path:
 
 def _cranfield_index_dir(settings: Settings) -> Path:
     return settings.artifacts_dir / "cranfield" / f"dense_{settings.dense_model_name}"
+
+
+def _cranfield_bm25_index_dir(settings: Settings) -> Path:
+    return settings.artifacts_dir / "cranfield" / "bm25_lucene"
+
+
+def run_cranfield_bm25(
+    run_id: str = "cranfield_bm25",
+    top_k: int | None = None,
+    score_threshold: float | None = None,
+    positive_only: bool = False,
+    force: bool = False,
+    settings: Settings | None = None,
+    analyzer_fn: AnalyzeFn | None = None,
+) -> dict[str, Any]:
+    """Index all Cranfield docs with Lucene BM25, retrieve full ranking, and score MAP/P/R/F1."""
+    cfg = settings or get_settings()
+    run_dir = _cranfield_run_dir(run_id, cfg)
+    run_path = run_dir / "run.trec"
+    index_dir = _cranfield_bm25_index_dir(cfg)
+
+    corpus = load_cranfield_corpus(cfg)
+    effective_top_k = top_k if top_k is not None else len(corpus)
+    indexer = BM25Indexer(settings=cfg, analyzer_fn=analyzer_fn)
+    index_stats = indexer.build_index(
+        documents=corpus,
+        index_dir=index_dir,
+        domain="cranfield",
+        force=force,
+        compute_term_stats=analyzer_fn is None,
+    )
+
+    if not run_path.is_file() or force:
+        raw_queries = load_cranfield_queries(cfg)
+        queries = [
+            ProcessedQuery(
+                qid=qid,
+                domain="cranfield",
+                split="test",
+                query_mode="raw",
+                text=qtext,
+                original_query=qtext,
+                turn_id=1,
+            )
+            for qid, qtext in raw_queries
+        ]
+        retriever = BM25Retriever(
+            index_dir=index_dir,
+            run_id=run_id,
+            settings=cfg,
+            analyzer_fn=analyzer_fn,
+        )
+        try:
+            results = retriever.retrieve(queries, top_k=effective_top_k)
+        finally:
+            retriever.close()
+        write_trec_run(run_path, results, run_id=run_id, top_k=effective_top_k)
+
+    return evaluate_cranfield_run(
+        run_id=run_id,
+        score_threshold=score_threshold,
+        positive_only=positive_only,
+        settings=cfg,
+        extra_meta={"index_stats": index_stats.model_dump()},
+    )
 
 
 def run_cranfield_dense(
@@ -396,7 +463,11 @@ def evaluate_cranfield_run(
     if extra_meta and "reranker_model" in extra_meta:
         model_versions["reranker"] = str(extra_meta["reranker_model"])
     elif extra_meta and "index_stats" in extra_meta:
-        model_versions["dense"] = cfg.dense_model_name
+        idx_type = str(extra_meta["index_stats"].get("index_type", ""))
+        if "bm25" in idx_type:
+            model_versions["bm25"] = "lucene-pyserini"
+        else:
+            model_versions["dense"] = cfg.dense_model_name
 
     log_experiment(
         ExperimentRecord(
