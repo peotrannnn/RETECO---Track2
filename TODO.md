@@ -8,16 +8,16 @@
 >
 > ---
 >
-> ## Trạng thái tiến độ & Thực nghiệm (Cập nhật 2026-12-11)
+> ## Trạng thái tiến độ & Thực nghiệm (Cập nhật 2026-12-12)
 >
 > - **Code pipeline Sub-track 2a:** Đã hoàn thiện 100% cả phần Thành viên 1 & Thành viên 2 (`11/11` unit tests pass tại `tests/test_member1_pipeline.py` và `tests/test_member2_pipeline.py`).
 > - **Đã chạy xong:**
 >   - Lập chỉ mục BM25 (11/11 domains, `507,141` docs, `147.92s`, `308.69 MB`) & xuất bảng thống kê term + 15 ví dụ/domain tại `reports/analysis/bm25_term_stats.md` (`84.80%` retention trung bình).
 >   - **Cranfield (`1,400` docs / `225` queries):** `cranfield_bm25` đạt `MAP = 0.25566`, `Rprec = 0.23915` (`positive_only=True`: `P = 0.00769`, `R = 0.96227`, `F1 = 0.01517`; sweep threshold `11.552375` đạt `F1 = 0.20059`).
 >   - **RETECO `train` (`drones, law, economics`, `464` turns):** `train_bm25_raw` (`0.13401`), `train_bm25_qr` (`0.30334`, `gemma-4-31b-it`, đã cache `train_qr.jsonl` 3 domain), `train_bm25_concat` (`0.34919`), `train_fuse_bm25_concat_bm25_qr_a0.6_k60` (`0.34993`) — xem `reports/analysis/train_bm25_3modes/analysis_report.md`.
->   - **RETECO `dev` (11 domains, `858` turns):** `dev_bm25_raw` (`0.18267`), `dev_bm25_concat` (`0.43787`) — xem `reports/analysis/dev_bm25_baseline/analysis_report.md`.
+>   - **RETECO `dev` (11 domains, `858` turns):** `dev_bm25_raw` (`0.18267`), `dev_bm25_concat` (`0.43787`), `dev_bm25_qr` (`0.37099`, `Recall@100 = 0.80916`, `MRR = 0.38050`, `gemma-4-31b-it`).
 > - **Chưa chạy / Điểm nghẽn hiện tại:**
->   1. `dev_bm25_qr` (`858` turns / 11 domains) chưa chạy (đã đủ `GOOGLE_API_KEY`, chạy được ngay).
+>   1. Chạy **RRF Fusion trên `dev`** (`dev_bm25_concat` + `dev_bm25_qr`) để kiểm tra mức cải thiện trên cả 11 domains.
 >   2. Nhánh **Dense (`voyage-4-large`) + Hybrid RRF** (`train`, `dev`, `cranfield`) đang chờ gắn payment method trên Voyage AI Dashboard (`Billing`) để mở Tier 1 (`3M TPM / 2,000 RPM`, vẫn giữ 200M free tokens; hiện đang bị giới hạn `3 RPM / 10K TPM`).
 >   3. **Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`)** cần chạy trên GPU (Colab L4/A100) vì máy hiện tại dùng PyTorch CPU.
 >   4. Làm nội dung **Slide / Báo cáo** (Mục 1–5 bên dưới) sau khi có đủ kết quả `dev` & `Cranfield`.
