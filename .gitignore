@@ -19,7 +19,8 @@ cranfield_data/
 artifacts/
 baselines_official/
 runs/
-logs/
+logs/*
+!logs/experiments.jsonl
 
 # EDA data quality (bỏ file nặng / sinh lại được)
 reports/**/.cache/

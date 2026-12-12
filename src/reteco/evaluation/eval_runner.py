@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -92,7 +93,15 @@ def validate_trec_file(
     if corpus_path is not None:
         cmd.extend(["--corpus", str(corpus_path), "--doc-key", doc_key])
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
     if proc.returncode != 0:
         raise RuntimeError(
             f"TREC format check failed for {run_path}:\n{proc.stdout}\n{proc.stderr}"
@@ -121,7 +130,15 @@ def run_official_scorer(
         str(k),
         "--json",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
     if proc.returncode != 0:
         raise RuntimeError(
             f"Official scorer failed for {run_path}:\n{proc.stdout}\n{proc.stderr}"
