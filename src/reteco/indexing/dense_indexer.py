@@ -70,7 +70,12 @@ def create_voyage_embed_fn(
                     truncation=True,
                 )
                 return resp.embeddings
-            except non_retryable:
+            except non_retryable as exc:
+                if "max allowed tokens" in str(exc).lower() and len(texts) > 1:
+                    mid = len(texts) // 2
+                    return _embed(texts[:mid], input_type) + _embed(
+                        texts[mid:], input_type
+                    )
                 raise
             except Exception as exc:  # pragma: no cover - network retry path
                 last_err = exc
@@ -193,42 +198,38 @@ class DenseIndexer:
         )
 
         embed_fn = self._get_embed_fn()
-        batch_arrays: list[np.ndarray] = []
+        index: faiss.IndexFlatIP | None = None
+        dim = 0
 
         for batch_idx, (start, end) in enumerate(
             tqdm(batches, desc=f"  dense embed [{domain}]", unit="batch", leave=False)
         ):
             ckpt_file = ckpt_dir / f"batch_{batch_idx:05d}_{start}_{end}.npy"
+            arr: np.ndarray | None = None
             if ckpt_file.is_file() and not force:
-                arr = np.load(ckpt_file)
-                if arr.shape[0] == (end - start):
-                    batch_arrays.append(arr)
-                    continue
+                loaded = np.load(ckpt_file)
+                if loaded.shape[0] == (end - start):
+                    arr = loaded
 
-            vectors = embed_fn(texts[start:end], "document")
-            arr = np.asarray(vectors, dtype=np.float32)
-            if arr.ndim != 2 or arr.shape[0] != (end - start):
-                raise ValueError(
-                    f"Unexpected embedding shape {arr.shape} for batch {start}:{end}"
-                )
-            tmp_ckpt = ckpt_file.with_suffix(".tmp.npy")
-            np.save(tmp_ckpt, arr)
-            tmp_ckpt.replace(ckpt_file)
-            batch_arrays.append(arr)
+            if arr is None:
+                vectors = embed_fn(texts[start:end], "document")
+                arr = np.asarray(vectors, dtype=np.float32)
+                if arr.ndim != 2 or arr.shape[0] != (end - start):
+                    raise ValueError(
+                        f"Unexpected embedding shape {arr.shape} for batch {start}:{end}"
+                    )
+                tmp_ckpt = ckpt_file.with_suffix(".tmp.npy")
+                np.save(tmp_ckpt, arr)
+                tmp_ckpt.replace(ckpt_file)
 
-        embeddings = np.ascontiguousarray(np.vstack(batch_arrays), dtype=np.float32)
-        del batch_arrays
+            arr = np.ascontiguousarray(arr, dtype=np.float32)
+            faiss.normalize_L2(arr)
+            if index is None:
+                dim = int(arr.shape[1])
+                index = faiss.IndexFlatIP(dim)
+            index.add(arr)
 
-        dim = int(embeddings.shape[1])
-        if dim != self.settings.dense_dim:
-            # Respect actual embedding dimension if using a custom model/test stub,
-            # while recording actual dimension in IndexStats.
-            pass
-
-        faiss.normalize_L2(embeddings)
-        index = faiss.IndexFlatIP(dim)
-        index.add(embeddings)
-        del embeddings
+        assert index is not None
 
         index_file = index_dir / "faiss.index"
         tmp_index = index_dir / "faiss.index.tmp"
