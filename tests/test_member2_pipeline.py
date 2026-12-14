@@ -422,6 +422,55 @@ class TestMember2Pipeline(unittest.TestCase):
                 self.assertEqual(summary["macro_average"]["NDCG@10"], 1.0)
                 self.assertTrue(settings.experiments_log_path().is_file())
 
+    def test_dense_query_cache_invalidates_on_text_change(self) -> None:
+        from reteco.indexing.dense_indexer import DenseIndexer
+        from reteco.models import Document, ProcessedQuery
+        from reteco.retrieval.dense import DenseRetriever
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            settings = Settings(project_root=root, artifacts_dir=root / "artifacts")
+            idx_dir = settings.index_dir("drones", "dense")
+            docs = [Document(doc_id="d1", content="alpha"), Document(doc_id="d2", content="beta")]
+            DenseIndexer(settings=settings, embed_fn=_deterministic_embed).build_index(
+                documents=docs, index_dir=idx_dir, domain="drones"
+            )
+
+            call_count = 0
+
+            def counting_embed(texts: list[str], input_type: str) -> list[list[float]]:
+                nonlocal call_count
+                call_count += 1
+                return _deterministic_embed(texts, input_type)
+
+            cache_path = root / "artifacts" / "queries" / "drones" / "dev_qr_test.npy"
+            retriever = DenseRetriever(
+                index_dir=idx_dir,
+                settings=settings,
+                embed_fn=counting_embed,
+                query_embed_cache_path=cache_path,
+            )
+            q_v1 = [ProcessedQuery(qid="q1", domain="drones", split="dev", query_mode="qr", text="alpha")]
+            q_v2 = [ProcessedQuery(qid="q1", domain="drones", split="dev", query_mode="qr", text="beta")]
+
+            retriever.retrieve(q_v1, top_k=2)
+            self.assertEqual(call_count, 1)
+            # Same text hits cache
+            retriever.retrieve(q_v1, top_k=2)
+            self.assertEqual(call_count, 1)
+            # Changed query text invalidates cache despite identical qid
+            retriever.retrieve(q_v2, top_k=2)
+            self.assertEqual(call_count, 2)
+            retriever.close()
+
+    def test_prefer_richer_mode_for_fuse_and_rerank(self) -> None:
+        from reteco.main import _prefer_richer_mode
+
+        self.assertEqual(_prefer_richer_mode("concat", "qr"), "qr")
+        self.assertEqual(_prefer_richer_mode("qr", "concat"), "qr")
+        self.assertEqual(_prefer_richer_mode("raw", "concat"), "concat")
+        self.assertEqual(_prefer_richer_mode("raw", "raw"), "raw")
+
 
 if __name__ == "__main__":
     unittest.main()

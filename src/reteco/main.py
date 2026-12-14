@@ -284,12 +284,20 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def _prefer_richer_mode(mode_a: QueryMode, mode_b: QueryMode) -> QueryMode:
+    """Select the higher-fidelity query representation when fusing two runs."""
+    priority: dict[QueryMode, int] = {"raw": 0, "concat": 1, "qr": 2}
+    return mode_a if priority[mode_a] >= priority[mode_b] else mode_b
+
+
 def _cmd_fuse(args: argparse.Namespace, settings: Settings) -> int:
     domains = resolve_domains(args.domain)
     run_id = args.run_id or _default_fuse_run_id(
         args.run_a, args.run_b, args.alpha, args.k_rrf
     )
-    split, mode = _infer_split_and_mode(args.run_a, args.split, None, settings)
+    split, mode_a = _infer_split_and_mode(args.run_a, args.split, None, settings)
+    _, mode_b = _infer_split_and_mode(args.run_b, args.split, None, settings)
+    mode = _prefer_richer_mode(mode_a, mode_b)
     meta_a = load_run_metadata(args.run_a, settings=settings)
     meta_b = load_run_metadata(args.run_b, settings=settings)
 
@@ -377,6 +385,12 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
         source_run, args.split, args.query_mode, settings
     )
     source_meta = load_run_metadata(source_run, settings=settings)
+    if args.query_mode is None and source_meta and source_meta.stage == "fuse":
+        rc = source_meta.ranking_config or {}
+        if rc.get("run_a") and rc.get("run_b"):
+            _, ma = _infer_split_and_mode(str(rc["run_a"]), split, None, settings)
+            _, mb = _infer_split_and_mode(str(rc["run_b"]), split, None, settings)
+            query_mode = _prefer_richer_mode(ma, mb)
     reranker_model = args.reranker_model or settings.reranker_model_name
 
     # Validate upstream files exist before loading CrossEncoder weights

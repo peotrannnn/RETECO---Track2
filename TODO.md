@@ -24,13 +24,19 @@
 >   - ✔ **Phân tích & Trực quan hóa:** Đã xuất `reports/analysis/analysis_report.md`, `reports/reteco_status_note.md`, và `reports/eda/retrieval_results/retrieval_eda_report.md` (kèm 4 biểu đồ PNG trong `figures/`).
 > - **Việc còn lại cho người tiếp theo (▶):**
 >   1. **▶ Chạy Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`) trên GPU (Colab L4/A100 hoặc máy có GPU ≥ 8 GB VRAM, ổ trống ≥ 3 GB):**
->      - Trên RETECO `dev` (tận dụng `Recall@100 ≈ 94.3%`):
->        `python -m reteco.main rerank --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 --split dev --domain all --top-k 100`
+>      - Trên RETECO `dev` (tận dụng `Recall@100 ≈ 94.3%`; code đã nâng cấp để tự động ưu tiên `--query-mode qr` khi rerank từ run Hybrid `concat+qr`, và nên nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài):
+>        `$env:RETECO_RERANK_MAX_LENGTH="1024"; python -m reteco.main rerank --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 --query-mode qr --split dev --domain all --top-k 100`
 >        *(Khuyên chạy thêm trên bản sạch ties `dev_fuse_bm25_concat_dense_qr_a0.4_k10` để đối chiếu.)*
 >      - Trên Cranfield:
 >        `python -m reteco.main cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100`
 >      - Sau khi rerank xong, chạy lại `analyze` để cập nhật bảng có thêm cột Rerank.
 >   2. **▶ Làm nội dung Slide / Báo cáo (Mục 1–5 bên dưới):** Lấy số liệu từ `reports/analysis/analysis_report.md`, `reports/reteco_status_note.md` và 4 hình từ `reports/eda/retrieval_results/figures/`.
+> - **Lưu ý kỹ thuật cần nhớ khi phát triển tiếp:**
+>   - **Biến môi trường cấu hình (`config.py`):** Dùng tiền tố **`RETECO_`** (ví dụ `RETECO_BM25_K1`, `RETECO_BM25_B`, `RETECO_RERANK_MAX_LENGTH`), không bỏ tiền tố.
+>   - **Nhiễu đồng điểm RRF ở `alpha = 0.5` (`fusion.py`):** Khi `alpha = 0.5`, tài liệu chỉ xuất hiện ở 1 nhánh với cùng hạng sẽ hòa điểm (`271` ties trong Top-10 trên `dev`); `scorer.py` xếp theo `rank` (`doc_id` tăng dần) còn `pytrec_eval` xếp theo `doc_id` giảm dần (`0.52224` vs `0.51734`). Vì giữ đúng công thức RRF gốc, nên báo cáo song song hoặc dùng `a0.4_k10` (`0.51464` / `0.51452`) làm mốc sạch ties.
+>   - **Tổng hợp `summary.json` theo `--domain`:** Khi chạy thử 1–3 domain trên một `run_id` đã có, `aggregate_run_summary` sẽ ghi đè `summary.json` theo đúng tập domain vừa truyền; hãy chạy `reteco eval --run <run_id> --domain all` sau khi hoàn tất đủ 11 domain.
+>   - **Cache query embeddings (`dense.py`):** Đã nâng cấp hash `texts_sha256` trong `.qids.json` để tự động làm mới vector query khi sửa prompt QR (vẫn tương thích ngược với cache cũ).
+>   - **Chạy CLI:** Ưu tiên dùng `reteco ...` (hoặc `.\.venv\Scripts\reteco.exe`) thay cho `python -m reteco.main` để tránh cảnh báo `RuntimeWarning` của `runpy` (vô hại).
 
 ---
 

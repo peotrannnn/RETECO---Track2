@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,9 @@ class DenseRetriever(BaseRetriever):
     def _encode_queries(self, queries: list[ProcessedQuery]) -> np.ndarray:
         """Embed queries with `input_type='query'`, using optional disk cache."""
         qids = [q.qid for q in queries]
+        texts = [_sanitize_text(q.text) for q in queries]
+        texts_digest = hashlib.sha256("\n".join(texts).encode("utf-8")).hexdigest()
+
         if (
             self.query_embed_cache_path is not None
             and not self.force_query_embed
@@ -79,14 +83,18 @@ class DenseRetriever(BaseRetriever):
         ):
             meta_path = self.query_embed_cache_path.with_suffix(".qids.json")
             if meta_path.is_file():
-                cached_qids = json.loads(meta_path.read_text(encoding="utf-8"))
-                if cached_qids == qids:
+                cached_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                cache_matches = (
+                    isinstance(cached_meta, dict)
+                    and cached_meta.get("qids") == qids
+                    and cached_meta.get("texts_sha256") == texts_digest
+                ) or (isinstance(cached_meta, list) and cached_meta == qids)
+                if cache_matches:
                     arr = np.load(self.query_embed_cache_path)
                     if arr.shape[0] == len(qids):
                         return np.ascontiguousarray(arr, dtype=np.float32)
 
         embed_fn = self._get_embed_fn()
-        texts = [_sanitize_text(q.text) for q in queries]
         batch_size = max(1, self.settings.dense_query_batch_size)
         batches: list[np.ndarray] = []
 
@@ -110,7 +118,12 @@ class DenseRetriever(BaseRetriever):
             np.save(tmp_npy, query_matrix)
             tmp_npy.replace(self.query_embed_cache_path)
             meta_path = self.query_embed_cache_path.with_suffix(".qids.json")
-            meta_path.write_text(json.dumps(qids), encoding="utf-8")
+            tmp_meta = meta_path.with_suffix(".tmp.json")
+            tmp_meta.write_text(
+                json.dumps({"qids": qids, "texts_sha256": texts_digest}),
+                encoding="utf-8",
+            )
+            tmp_meta.replace(meta_path)
 
         return query_matrix
 
