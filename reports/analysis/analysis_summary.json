@@ -1,0 +1,2447 @@
+{
+  "split": "dev",
+  "run_ids": [
+    "dev_bm25_raw",
+    "dev_bm25_concat",
+    "dev_bm25_qr",
+    "dev_dense_concat",
+    "dev_dense_qr",
+    "dev_fuse_bm25_concat_dense_qr_a0.4_k10",
+    "dev_fuse_bm25_concat_dense_qr_a0.5_k10"
+  ],
+  "table1": [
+    {
+      "run_id": "dev_bm25_raw",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "raw",
+      "models": {
+        "bm25": "lucene-pyserini"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.18267,
+      "MAP@10": 0.13583,
+      "Recall@10": 0.27943,
+      "MRR": 0.18617,
+      "P@10": 0.04747
+    },
+    {
+      "run_id": "dev_bm25_concat",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "concat",
+      "models": {
+        "bm25": "lucene-pyserini"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.43787,
+      "MAP@10": 0.36131,
+      "Recall@10": 0.56307,
+      "MRR": 0.46231,
+      "P@10": 0.10153
+    },
+    {
+      "run_id": "dev_bm25_qr",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "qr",
+      "models": {
+        "bm25": "lucene-pyserini",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.37099,
+      "MAP@10": 0.29285,
+      "Recall@10": 0.51649,
+      "MRR": 0.3805,
+      "P@10": 0.0929
+    },
+    {
+      "run_id": "dev_dense_concat",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "concat",
+      "models": {
+        "dense": "voyage-4-large"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.42077,
+      "MAP@10": 0.32464,
+      "Recall@10": 0.61146,
+      "MRR": 0.4134,
+      "P@10": 0.11852
+    },
+    {
+      "run_id": "dev_dense_qr",
+      "split": "dev",
+      "stage": "retrieve",
+      "query_mode": "qr",
+      "models": {
+        "dense": "voyage-4-large",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.4585,
+      "MAP@10": 0.36434,
+      "Recall@10": 0.63686,
+      "MRR": 0.45579,
+      "P@10": 0.12315
+    },
+    {
+      "run_id": "dev_fuse_bm25_concat_dense_qr_a0.4_k10",
+      "split": "dev",
+      "stage": "fuse",
+      "query_mode": "concat",
+      "models": {
+        "bm25": "lucene-pyserini",
+        "dense": "voyage-4-large",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.51464,
+      "MAP@10": 0.41597,
+      "Recall@10": 0.70732,
+      "MRR": 0.50628,
+      "P@10": 0.13299
+    },
+    {
+      "run_id": "dev_fuse_bm25_concat_dense_qr_a0.5_k10",
+      "split": "dev",
+      "stage": "fuse",
+      "query_mode": "concat",
+      "models": {
+        "bm25": "lucene-pyserini",
+        "dense": "voyage-4-large",
+        "query_rewriter": "gemma-4-31b-it"
+      },
+      "num_domains": 11,
+      "num_topics": 858,
+      "NDCG@10": 0.51734,
+      "MAP@10": 0.41897,
+      "Recall@10": 0.70667,
+      "MRR": 0.51065,
+      "P@10": 0.13103
+    }
+  ],
+  "table2": {
+    "run_ids": [
+      "dev_bm25_raw",
+      "dev_bm25_concat",
+      "dev_bm25_qr",
+      "dev_dense_concat",
+      "dev_dense_qr",
+      "dev_fuse_bm25_concat_dense_qr_a0.4_k10",
+      "dev_fuse_bm25_concat_dense_qr_a0.5_k10"
+    ],
+    "domains": [
+      "biology",
+      "drones",
+      "earth_science",
+      "economics",
+      "hardware",
+      "law",
+      "medicalsciences",
+      "politics",
+      "psychology",
+      "robotics",
+      "sustainable_living"
+    ],
+    "per_domain": [
+      {
+        "domain": "biology",
+        "scores": {
+          "dev_bm25_raw": 0.20337,
+          "dev_bm25_concat": 0.60649,
+          "dev_bm25_qr": 0.59834,
+          "dev_dense_concat": 0.41202,
+          "dev_dense_qr": 0.55581,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.6798,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.67946
+        }
+      },
+      {
+        "domain": "drones",
+        "scores": {
+          "dev_bm25_raw": 0.1695,
+          "dev_bm25_concat": 0.29543,
+          "dev_bm25_qr": 0.2775,
+          "dev_dense_concat": 0.29434,
+          "dev_dense_qr": 0.37292,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.40383,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.38675
+        }
+      },
+      {
+        "domain": "earth_science",
+        "scores": {
+          "dev_bm25_raw": 0.21955,
+          "dev_bm25_concat": 0.62644,
+          "dev_bm25_qr": 0.51192,
+          "dev_dense_concat": 0.43183,
+          "dev_dense_qr": 0.49256,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.61414,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.65073
+        }
+      },
+      {
+        "domain": "economics",
+        "scores": {
+          "dev_bm25_raw": 0.16287,
+          "dev_bm25_concat": 0.47395,
+          "dev_bm25_qr": 0.32032,
+          "dev_dense_concat": 0.45481,
+          "dev_dense_qr": 0.46075,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.53282,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.55164
+        }
+      },
+      {
+        "domain": "hardware",
+        "scores": {
+          "dev_bm25_raw": 0.16053,
+          "dev_bm25_concat": 0.33778,
+          "dev_bm25_qr": 0.23479,
+          "dev_dense_concat": 0.31731,
+          "dev_dense_qr": 0.34447,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.40631,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.41474
+        }
+      },
+      {
+        "domain": "law",
+        "scores": {
+          "dev_bm25_raw": 0.11465,
+          "dev_bm25_concat": 0.3437,
+          "dev_bm25_qr": 0.27728,
+          "dev_dense_concat": 0.37245,
+          "dev_dense_qr": 0.37866,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.41111,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.40872
+        }
+      },
+      {
+        "domain": "medicalsciences",
+        "scores": {
+          "dev_bm25_raw": 0.11677,
+          "dev_bm25_concat": 0.173,
+          "dev_bm25_qr": 0.25364,
+          "dev_dense_concat": 0.51281,
+          "dev_dense_qr": 0.53003,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.40099,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.33392
+        }
+      },
+      {
+        "domain": "politics",
+        "scores": {
+          "dev_bm25_raw": 0.15141,
+          "dev_bm25_concat": 0.32187,
+          "dev_bm25_qr": 0.29605,
+          "dev_dense_concat": 0.50998,
+          "dev_dense_qr": 0.49521,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.46259,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.4232
+        }
+      },
+      {
+        "domain": "psychology",
+        "scores": {
+          "dev_bm25_raw": 0.25957,
+          "dev_bm25_concat": 0.57258,
+          "dev_bm25_qr": 0.465,
+          "dev_dense_concat": 0.48226,
+          "dev_dense_qr": 0.51527,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.61647,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.63794
+        }
+      },
+      {
+        "domain": "robotics",
+        "scores": {
+          "dev_bm25_raw": 0.15736,
+          "dev_bm25_concat": 0.5123,
+          "dev_bm25_qr": 0.37842,
+          "dev_dense_concat": 0.33159,
+          "dev_dense_qr": 0.36715,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.52589,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.57749
+        }
+      },
+      {
+        "domain": "sustainable_living",
+        "scores": {
+          "dev_bm25_raw": 0.29377,
+          "dev_bm25_concat": 0.55307,
+          "dev_bm25_qr": 0.46768,
+          "dev_dense_concat": 0.5091,
+          "dev_dense_qr": 0.53067,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.60708,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.62612
+        }
+      }
+    ],
+    "macro_average": {
+      "domain": "Macro-Average",
+      "scores": {
+        "dev_bm25_raw": 0.18267,
+        "dev_bm25_concat": 0.43787,
+        "dev_bm25_qr": 0.37099,
+        "dev_dense_concat": 0.42077,
+        "dev_dense_qr": 0.4585,
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.51464,
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.51734
+      }
+    },
+    "by_turn": [
+      {
+        "turn_bucket": "T1",
+        "scores": {
+          "dev_bm25_raw": 0.26133,
+          "dev_bm25_concat": 0.26133,
+          "dev_bm25_qr": 0.32054,
+          "dev_dense_concat": 0.45037,
+          "dev_dense_qr": 0.45478,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.45616,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.42735
+        }
+      },
+      {
+        "turn_bucket": "T2",
+        "scores": {
+          "dev_bm25_raw": 0.17985,
+          "dev_bm25_concat": 0.49852,
+          "dev_bm25_qr": 0.39552,
+          "dev_dense_concat": 0.41531,
+          "dev_dense_qr": 0.45642,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.5409,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.55996
+        }
+      },
+      {
+        "turn_bucket": "T3",
+        "scores": {
+          "dev_bm25_raw": 0.15717,
+          "dev_bm25_concat": 0.50841,
+          "dev_bm25_qr": 0.40522,
+          "dev_dense_concat": 0.3904,
+          "dev_dense_qr": 0.45459,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.5298,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.55015
+        }
+      },
+      {
+        "turn_bucket": "T4",
+        "scores": {
+          "dev_bm25_raw": 0.13046,
+          "dev_bm25_concat": 0.50385,
+          "dev_bm25_qr": 0.38654,
+          "dev_dense_concat": 0.4419,
+          "dev_dense_qr": 0.47767,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.55516,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.56664
+        }
+      },
+      {
+        "turn_bucket": "T5+",
+        "scores": {
+          "dev_bm25_raw": 0.11441,
+          "dev_bm25_concat": 0.43638,
+          "dev_bm25_qr": 0.30725,
+          "dev_dense_concat": 0.38565,
+          "dev_dense_qr": 0.43486,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.47162,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.52134
+        }
+      }
+    ]
+  },
+  "error_analysis": {
+    "baseline_run": "dev_bm25_concat",
+    "target_run": "dev_fuse_bm25_concat_dense_qr_a0.5_k10",
+    "run_ids": [
+      "dev_bm25_concat",
+      "dev_bm25_raw",
+      "dev_bm25_qr",
+      "dev_dense_concat",
+      "dev_dense_qr",
+      "dev_fuse_bm25_concat_dense_qr_a0.4_k10",
+      "dev_fuse_bm25_concat_dense_qr_a0.5_k10"
+    ],
+    "split": "dev",
+    "num_evaluated_queries": 858,
+    "best_cases": [
+      {
+        "qid": "ex_10266_turn_2",
+        "domain": "hardware",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "Would switching to an NVMe actually make my code build faster, or is the CPU still the main thing?",
+        "conversation_history": "Q: In laptop upgrades, does adding a SATA SSD make more sense than replacing my NVMe SSD for balancing cost and storage?\nA: If you're looking to balance cost and storage for your laptop upgrade, adding a SATA SSD can make a lot of sense, especially since SATA SSDs are usually much cheaper than NVMe drives. The performance difference is noticeable, but unless you regularly work with really large projects or need super-fast data access, the cost savings might be more worthwhile. Plus, for most everyday tasks, the speed difference isn't usually a dealbreaker.",
+        "queries": {
+          "raw": "Would switching to an NVMe actually make my code build faster, or is the CPU still the main thing?",
+          "concat": "Would switching to an NVMe actually make my code build faster, or is the CPU still the main thing?\n\nConversation History:\nQ: In laptop upgrades, does adding a SATA SSD make more sense than replacing my NVMe SSD for balancing cost and storage?\nA: If you're looking to balance cost and storage for your laptop upgrade, adding a SATA SSD can make a lot of sense, especially since SATA SSDs are usually much cheaper than NVMe drives. The performance difference is noticeable, but unless you regularly work with really large projects or need super-fast data access, the cost savings might be more worthwhile. Plus, for most everyday tasks, the speed difference isn't usually a dealbreaker.",
+          "qr": "Would upgrading to an NVMe SSD instead of a SATA SSD improve software code build times, or is the CPU the primary bottleneck for compilation performance?"
+        },
+        "gold_doc_ids": [
+          "hardwarerecs_ex_10266_doc_0"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "hardwarerecs_ex_10266_doc_0",
+            "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it loads the cache at solution start up. Why di..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_concat": 0.0,
+          "dev_bm25_raw": 0.0,
+          "dev_bm25_qr": 1.0,
+          "dev_dense_concat": 1.0,
+          "dev_dense_qr": 1.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 1.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "hardware_ex_10266_neg_3",
+              "score": 65.681458,
+              "is_gold": false,
+              "snippet": "If you regularly work with large amounts of data, perhaps as a content creator, an NVMe SSD will benefit your use case a lot. Many games can take advantage of NVMe SSD as well, especially those tha..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardwarerecs_ex_9102_doc_3",
+              "score": 61.620182,
+              "is_gold": false,
+              "snippet": "As you may know, computers need ample storage to house your important files and data, which are very important to our everyday use. From pictures to documents to programs, even your operating syste..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_google_neg_36",
+              "score": 60.70948,
+              "is_gold": false,
+              "snippet": "There is no way to accurately compare NVMe and SSD technology, as they are different and often complement each other. NVMe SSDs provide some of the fastest data transfer speeds available, but that..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_19043_google_neg_47",
+              "score": 60.60585,
+              "is_gold": false,
+              "snippet": "Storage is sometimes overlooked when building a new PC, but is incredibly important. Hard disk drives are the oldest and the cheapest type of storage still used in modern PCs, and offer a great bal..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_10266_google_neg_311",
+              "score": 60.211765,
+              "is_gold": false,
+              "snippet": "Is NVMe or M.2 better? NVMe and M.2 are not directly comparable, as they refer to different things. NVMe is a protocol used for accessing high-speed storage, while M.2 is a form factor or physical..."
+            }
+          ],
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "hardware_ex_10266_google_neg_646",
+              "score": 20.90621,
+              "is_gold": false,
+              "snippet": "I ran the Zimaboard for over half a year, but decided to switch back to the ASRock Deskmini X300. I still love the low power consumption and the expandability, but I ended up putting more load on t..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_17938_google_neg_57",
+              "score": 20.132132,
+              "is_gold": false,
+              "snippet": "More and more businesses are using all-flash NVMe and SSD based storage systems, so I figured there’s no reason why I can’t have build and have my own budget custom all NVMe flash NAS. This is the..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_19043_google_neg_375",
+              "score": 19.719566,
+              "is_gold": false,
+              "snippet": "My home network is small and has a simple layout. There are around a dozen or so client devices, and fairly light usage overall. The main requirement is reliable wireless for working from home, a f..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_17938_google_neg_191",
+              "score": 19.628035,
+              "is_gold": false,
+              "snippet": "So why do I think you don’t need to buy HD audio files? Have a read of my Secret Rabbit Code article, but fundamentally, as an audiophile who has tried these techniques within the context of a high..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_9549_google_neg_201",
+              "score": 19.390053,
+              "is_gold": false,
+              "snippet": "I’m not going to cover how I setup the main switch on my network, since the purpose of this article is to focus on the Open Source components. Your configuration will also vary depending on what sw..."
+            }
+          ],
+          "dev_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "hardwarerecs_ex_10266_doc_0",
+              "score": 35.080318,
+              "is_gold": true,
+              "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it load..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_10266_neg_9",
+              "score": 32.707935,
+              "is_gold": false,
+              "snippet": "Databases, virtualization , real-time analytics, and high-IOPS applications require solutions that can handle multiple requests simultaneously. Data centers are adopting NVMe SSDs to support these..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_google_neg_422",
+              "score": 29.976723,
+              "is_gold": false,
+              "snippet": "Consider your typical workload and usage patterns: SATA SSD might be sufficient if: You primarily use your computer for web browsing, office applications, and light gaming You’re upgrading from a t..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_10266_google_neg_54",
+              "score": 29.946884,
+              "is_gold": false,
+              "snippet": "Though both are related to storage, NVMe, which stands for non-volatile memory express, and SSD, which stands for solid-state drive, can’t really be compared directly. This is because NVMe is an in..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_10266_neg_12",
+              "score": 28.958666,
+              "is_gold": false,
+              "snippet": "Users transitioning from HDDs will notice a significant performance boost as systems are more responsive. NVMe vs. SATA: Comparison The following table provides a quick overview of NVMe and SATA SS..."
+            }
+          ],
+          "dev_dense_concat": [
+            {
+              "rank": 1,
+              "doc_id": "hardwarerecs_ex_10266_doc_0",
+              "score": 0.719892,
+              "is_gold": true,
+              "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it load..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_10266_google_neg_237",
+              "score": 0.621623,
+              "is_gold": false,
+              "snippet": "Yes, a SATA SSD can significantly improve your programming workflow. Faster data access speeds mean that your development environment, code repositories, and project files load more quickly, enhanc..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_google_neg_301",
+              "score": 0.597203,
+              "is_gold": false,
+              "snippet": "Yes, especially if your system supports NVMe through an M.2 PCIe slot. The benefit is less about raw numbers and more about user experience: Boot time drops from roughly 25 seconds to under 10. App..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_10266_google_neg_415",
+              "score": 0.595357,
+              "is_gold": false,
+              "snippet": "Professional workloads involving large media files particularly benefit from faster storage: Video editing with SATA SSD: Project loading: Adequate but can be slow with large projects Scrubbing tim..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_10266_google_neg_417",
+              "score": 0.594168,
+              "is_gold": false,
+              "snippet": "When evaluating NVMe vs SATA SSD speed, it’s important to recognize that the connection type is just one of several factors affecting real-world performance:"
+            }
+          ],
+          "dev_dense_qr": [
+            {
+              "rank": 1,
+              "doc_id": "hardwarerecs_ex_10266_doc_0",
+              "score": 0.700866,
+              "is_gold": true,
+              "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it load..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_10266_google_neg_415",
+              "score": 0.52235,
+              "is_gold": false,
+              "snippet": "Professional workloads involving large media files particularly benefit from faster storage: Video editing with SATA SSD: Project loading: Adequate but can be slow with large projects Scrubbing tim..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_google_neg_237",
+              "score": 0.518836,
+              "is_gold": false,
+              "snippet": "Yes, a SATA SSD can significantly improve your programming workflow. Faster data access speeds mean that your development environment, code repositories, and project files load more quickly, enhanc..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_10266_google_neg_387",
+              "score": 0.510561,
+              "is_gold": false,
+              "snippet": "Developers develop, right? A nice .NET benchmark is to compile Orchard Core both \"cold\" and \"warm.\" I use .NET Core 2.1 downloaded from http://www.dot.net. Orchard is a fully-featured CMS with 143..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_18936_google_neg_498",
+              "score": 0.508043,
+              "is_gold": false,
+              "snippet": "Modern machines are ridiculously fast! You just have to build, configure and use them right. Modern SSDs are super-fast, the PCIe 4.0/CPU/RAM network has very high throughput if you have enough PCI..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+            {
+              "rank": 1,
+              "doc_id": "hardwarerecs_ex_10266_doc_0",
+              "score": 0.073593,
+              "is_gold": true,
+              "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it load..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_10266_google_neg_415",
+              "score": 0.058696,
+              "is_gold": false,
+              "snippet": "Professional workloads involving large media files particularly benefit from faster storage: Video editing with SATA SSD: Project loading: Adequate but can be slow with large projects Scrubbing tim..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_google_neg_237",
+              "score": 0.048328,
+              "is_gold": false,
+              "snippet": "Yes, a SATA SSD can significantly improve your programming workflow. Faster data access speeds mean that your development environment, code repositories, and project files load more quickly, enhanc..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_10266_google_neg_311",
+              "score": 0.045417,
+              "is_gold": false,
+              "snippet": "Is NVMe or M.2 better? NVMe and M.2 are not directly comparable, as they refer to different things. NVMe is a protocol used for accessing high-speed storage, while M.2 is a form factor or physical..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardware_ex_10266_neg_3",
+              "score": 0.043593,
+              "is_gold": false,
+              "snippet": "If you regularly work with large amounts of data, perhaps as a content creator, an NVMe SSD will benefit your use case a lot. Many games can take advantage of NVMe SSD as well, especially those tha..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+            {
+              "rank": 1,
+              "doc_id": "hardwarerecs_ex_10266_doc_0",
+              "score": 0.069264,
+              "is_gold": true,
+              "snippet": "So here we see a measurable performance difference between the two drives, and a significant one at that. I also suspect that Resharper should be somewhat more responsive, particularly when it load..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "hardware_ex_10266_google_neg_415",
+              "score": 0.052536,
+              "is_gold": false,
+              "snippet": "Professional workloads involving large media files particularly benefit from faster storage: Video editing with SATA SSD: Project loading: Adequate but can be slow with large projects Scrubbing tim..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "hardware_ex_10266_neg_3",
+              "score": 0.051479,
+              "is_gold": false,
+              "snippet": "If you regularly work with large amounts of data, perhaps as a content creator, an NVMe SSD will benefit your use case a lot. Many games can take advantage of NVMe SSD as well, especially those tha..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "hardware_ex_10266_google_neg_311",
+              "score": 0.048958,
+              "is_gold": false,
+              "snippet": "Is NVMe or M.2 better? NVMe and M.2 are not directly comparable, as they refer to different things. NVMe is a protocol used for accessing high-speed storage, while M.2 is a form factor or physical..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "hardwarerecs_ex_9102_doc_3",
+              "score": 0.044772,
+              "is_gold": false,
+              "snippet": "As you may know, computers need ample storage to house your important files and data, which are very important to our everyday use. From pictures to documents to programs, even your operating syste..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_90729_turn_2",
+        "domain": "politics",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?",
+        "conversation_history": "Q: In Ukraine's mineral negotiations, how might giving the US first rights on contracts impact Ukraine's deals with other countries?\nA: If Ukraine gives the US first rights on contracts for minerals, it means the US gets to decide if it wants to buy or control those resources before anyone else, even if other countries are interested. This setup could make it much harder for Ukraine to make deals with other countries, since the US would always get the first chance and a big share of the profits. Basically, it gives the US a lot of control over who gets access to Ukraine's resources.",
+        "queries": {
+          "raw": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?",
+          "concat": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?\n\nConversation History:\nQ: In Ukraine's mineral negotiations, how might giving the US first rights on contracts impact Ukraine's deals with other countries?\nA: If Ukraine gives the US first rights on contracts for minerals, it means the US gets to decide if it wants to buy or control those resources before anyone else, even if other countries are interested. This setup could make it much harder for Ukraine to make deals with other countries, since the US would always get the first chance and a big share of the profits. Basically, it gives the US a lot of control over who gets access to Ukraine's resources.",
+          "qr": "Can Ukraine legally sue the United States in court for breach of contract or violation of terms regarding first rights on mineral resource contracts?"
+        },
+        "gold_doc_ids": [
+          "politics_ex_90729_doc_6"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "politics_ex_90729_doc_6",
+            "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government. The US central bank, the Federal Reserv..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_concat": 0.0,
+          "dev_bm25_raw": 0.0,
+          "dev_bm25_qr": 0.33333,
+          "dev_dense_concat": 0.5,
+          "dev_dense_qr": 1.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 1.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 1.0
+        },
+        "delta": 1.0,
+        "top_docs": {
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_90729_neg_2",
+              "score": 71.135834,
+              "is_gold": false,
+              "snippet": "I don’t want to give that money and those assets to Putin, to share with China. If we help Ukraine now, they can become the best business partner we ever dreamed of. That $10 to $12 trillion of cri..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_93394_neg_12",
+              "score": 56.820595,
+              "is_gold": false,
+              "snippet": "Treasury Secretary] Scott [Bessent] and [CIA Director] John Ratcliffe. Thank you very much. We have some of our really great leaders. They’ve been doing a phenomenal job. We also have some tremendo..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_neg_8",
+              "score": 55.526691,
+              "is_gold": false,
+              "snippet": "The other major revelation in Bessent’s FT article was that Zelensky himself had visited Trump Tower in September, just a few weeks before the presidential election. There, in Bessent’s words, “Zel..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_neg_55",
+              "score": 54.301296,
+              "is_gold": false,
+              "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_90729_neg_0",
+              "score": 53.725128,
+              "is_gold": false,
+              "snippet": "Trump plans to make Ukraine a US economic colony, exploiting its critical minerals - Geopolitical Economy Report Connect with us Hi, what are you looking for? The fight that broke out in the White..."
+            }
+          ],
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_93394_neg_30",
+              "score": 26.370987,
+              "is_gold": false,
+              "snippet": "proposals reportedly included deploying a European peacekeeping force to Ukraine, and a military force to the front lines to monitor the ceasefire. What People Are Saying Vance told reporters durin..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_93394_google_neg_214",
+              "score": 26.158524,
+              "is_gold": false,
+              "snippet": "Olga Pakosh: In light of what is happening today, how can we talk about building bridges? Krzysztof Czyżewski: We first need to realize how few of them we have actually built. We were given time—ti..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_91207_neg_16",
+              "score": 24.56913,
+              "is_gold": false,
+              "snippet": "If she cannot run, the party may need to turn to Jordan Bardella, its leader, who is popular but considered by some to be too young and inexperienced to take up Le Pen’s mantle. What happened in Ro..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_91144_doc_3",
+              "score": 23.630722,
+              "is_gold": false,
+              "snippet": "SUMMERS: I have a question for you about what pushes people to actually take to the streets. You earlier mentioned the example of South Korea, where, of course, there was this dramatic event, this..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_91493_google_neg_0",
+              "score": 23.236519,
+              "is_gold": false,
+              "snippet": "In CNN's April 24, 2025 video Harvard's lawsuit against the Trump admin sets up a titanic clash over academic freedom after about 04:04, is this exchange between CNN and Prof. Ryan Enos (and websit..."
+            }
+          ],
+          "dev_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_89752_google_neg_6",
+              "score": 35.678432,
+              "is_gold": false,
+              "snippet": "Akin to a preliminary injunction, it is a judge's short-term order forbidding certain actions until a full hearing can be conducted. Often referred to as a TRO. Akin to a preliminary injunction, it..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_89752_google_neg_376",
+              "score": 30.375713,
+              "is_gold": false,
+              "snippet": "In all jurisdictions, police officers can be sued in tort by the victims of their illegal acts. In Canada, the Canadian Charter, s24(1) gives explicit authority to the court to grant 'such remedy a..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_neg_75",
+              "score": 27.72253,
+              "is_gold": false,
+              "snippet": "Breaking Down the U.S.-Ukraine Minerals Deal Skip to main content Breaking Down the U.S.-Ukraine Minerals Deal Photo: Anna Moneymaker/Getty Images Critical Questions by Gracelin Baskaran and Meredi..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_neg_6",
+              "score": 26.261944,
+              "is_gold": false,
+              "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_88698_google_neg_55",
+              "score": 25.660862,
+              "is_gold": false,
+              "snippet": "list 1 of 4Syria condemns Israel’s plan to double Golan Heights settlements list 2 of 4Egypt, UAE, Israel leaders meet for first ever three-way summit list 3 of 4Syrian asylum seeker sues EU border..."
+            }
+          ],
+          "dev_dense_concat": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_90729_neg_73",
+              "score": 0.515935,
+              "is_gold": false,
+              "snippet": "The agreement expressly states it is not intended to contradict any EU accession application or obligations, nor other international legal obligations, and the Ukraine side has gone to some effort..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_90729_doc_5",
+              "score": 0.513025,
+              "is_gold": false,
+              "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_doc_6",
+              "score": 0.512592,
+              "is_gold": true,
+              "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_neg_72",
+              "score": 0.50891,
+              "is_gold": false,
+              "snippet": "If the Partnership is interested in the opportunity, the grantee must have good faith negotiations with the Partnership and not grant an investment opportunity to third parties on materially more f..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_90729_neg_23",
+              "score": 0.506905,
+              "is_gold": false,
+              "snippet": "In case of any future disputes, including under the LP Agreement (it reportedly provides for resolution of disputes in arbitration), Ukraine could make an argument that the Framework Agreement is i..."
+            }
+          ],
+          "dev_dense_qr": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_90729_doc_6",
+              "score": 0.391727,
+              "is_gold": true,
+              "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_90729_doc_5",
+              "score": 0.379141,
+              "is_gold": false,
+              "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_doc_0",
+              "score": 0.365969,
+              "is_gold": false,
+              "snippet": "A1: The bilateral agreement is markedly different from the original minerals deal proposed by the Trump administration. The initial deal called for Ukraine to use its mineral resources to repay the..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_neg_73",
+              "score": 0.365663,
+              "is_gold": false,
+              "snippet": "The agreement expressly states it is not intended to contradict any EU accession application or obligations, nor other international legal obligations, and the Ukraine side has gone to some effort..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_90729_doc_4",
+              "score": 0.360656,
+              "is_gold": false,
+              "snippet": "A1: In Kyiv on February 12, U.S. Secretary of the Treasury Scott Bessent presented President Zelensky with the first draft of a minerals cooperation agreement. The deal called for 50 percent of Ukr..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_90729_doc_6",
+              "score": 0.073593,
+              "is_gold": true,
+              "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_90729_neg_6",
+              "score": 0.055682,
+              "is_gold": false,
+              "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_doc_5",
+              "score": 0.054167,
+              "is_gold": false,
+              "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_doc_0",
+              "score": 0.048768,
+              "is_gold": false,
+              "snippet": "A1: The bilateral agreement is markedly different from the original minerals deal proposed by the Trump administration. The initial deal called for Ukraine to use its mineral resources to repay the..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_90729_neg_55",
+              "score": 0.046753,
+              "is_gold": false,
+              "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+            {
+              "rank": 1,
+              "doc_id": "politics_ex_90729_doc_6",
+              "score": 0.069264,
+              "is_gold": true,
+              "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+            },
+            {
+              "rank": 2,
+              "doc_id": "politics_ex_90729_neg_6",
+              "score": 0.053977,
+              "is_gold": false,
+              "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "politics_ex_90729_neg_2",
+              "score": 0.051784,
+              "is_gold": false,
+              "snippet": "I don’t want to give that money and those assets to Putin, to share with China. If we help Ukraine now, they can become the best business partner we ever dreamed of. That $10 to $12 trillion of cri..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "politics_ex_90729_neg_55",
+              "score": 0.050866,
+              "is_gold": false,
+              "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "politics_ex_90729_doc_5",
+              "score": 0.046875,
+              "is_gold": false,
+              "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+            }
+          ]
+        }
+      }
+    ],
+    "worst_cases": [
+      {
+        "qid": "9_turn_6",
+        "domain": "earth_science",
+        "turn_id": 6,
+        "turn_bucket": "T5+",
+        "original_query": "Is that why some people think the solstice should actually count as the middle of summer instead of the start?",
+        "conversation_history": "Q: In seasonal calendars, how do earlier summer starts in Celtic and Chinese traditions shape their Midsummer festivals?\nA: In Celtic and Chinese traditions, summer actually starts earlier than what we're used to in the modern astronomical calendar. For example, the Celtic calendar kicks off summer on May 1st with Beltane, and the Chinese system begins summer around early May with Lixia. Because of these earlier summer starts, their Midsummer festivals line up with the solstice in June, which they see as the middle of summer rather than the beginning. This gives their festivals a feeling of celebrating the peak, not the start, of the season.\nQ: Did the Romans see the solstices as the middle of each season, or did they count them as the start?\nA: The Romans actually saw the solstices and equinoxes as the middle points of each season, not the start. For example, in their calendar, summer began in early May and the summer solstice in June marked the midpoint of the season. So, like the Celtic and Chinese traditions, the Romans celebrated the peak of each season at the solstices and equinoxes rather than treating them as the beginning.\nQ: Is that why meteorologists start summer on June 1 instead of waiting for the solstice?\nA: Exactly, that's the main reason! Meteorologists start summer on June 1 because they define seasons by temperature, grouping them into the three hottest months for summer—June, July, and August in the northern hemisphere. This makes it easier to compare weather data year to year, since the hottest period usually lines up better with these months than with the solstice. So it's all about making climate records and forecasts more consistent and practical.\nQ: What do they look at to decide where one season ends and another starts in that kind of model?\nA: In that kind of model, they look at changes in weather, daylight hours, and sometimes even ecological events to decide when one season ends and another begins. For example, the warmest months or shifts in sunlight intensity often mark the start and end of summer. It’s all about tracking the patterns in temperature and sunlight, which line up with how the Earth's tilt affects each region throughout the year.\nQ: I wonder if the way land and ocean hold heat changes how people feel about when summer really starts in different parts of the U.S.?\nA: Absolutely, the way land and ocean hold heat really does affect how people experience the start of summer in different parts of the U.S. Areas near the ocean warm up and cool down more slowly because water absorbs and releases heat gradually, so coastal regions might feel like summer starts later compared to places inland. On the other hand, areas with more land heat up faster, so summer temperatures tend to arrive earlier there. This difference, called seasonal lag, is a big reason why the timing of summer can feel different depending on where you are.",
+        "queries": {
+          "raw": "Is that why some people think the solstice should actually count as the middle of summer instead of the start?",
+          "concat": "Is that why some people think the solstice should actually count as the middle of summer instead of the start?\n\nConversation History:\nQ: In seasonal calendars, how do earlier summer starts in Celtic and Chinese traditions shape their Midsummer festivals?\nA: In Celtic and Chinese traditions, summer actually starts earlier than what we're used to in the modern astronomical calendar. For example, the Celtic calendar kicks off summer on May 1st with Beltane, and the Chinese system begins summer around early May with Lixia. Because of these earlier summer starts, their Midsummer festivals line up with the solstice in June, which they see as the middle of summer rather than the beginning. This gives their festivals a feeling of celebrating the peak, not the start, of the season.\nQ: Did the Romans see the solstices as the middle of each season, or did they count them as the start?\nA: The Romans actually saw the solstices and equinoxes as the middle points of each season, not the start. For example, in their calendar, summer began in early May and the summer solstice in June marked the midpoint of the season. So, like the Celtic and Chinese traditions, the Romans celebrated the peak of each season at the solstices and equinoxes rather than treating them as the beginning.\nQ: Is that why meteorologists start summer on June 1 instead of waiting for the solstice?\nA: Exactly, that's the main reason! Meteorologists start summer on June 1 because they define seasons by temperature, grouping them into the three hottest months for summer—June, July, and August in the northern hemisphere. This makes it easier to compare weather data year to year, since the hottest period usually lines up better with these months than with the solstice. So it's all about making climate records and forecasts more consistent and practical.\nQ: What do they look at to decide where one season ends and another starts in that kind of model?\nA: In that kind of model, they look at changes in weather, daylight hours, and sometimes even ecological events to decide when one season ends and another begins. For example, the warmest months or shifts in sunlight intensity often mark the start and end of summer. It’s all about tracking the patterns in temperature and sunlight, which line up with how the Earth's tilt affects each region throughout the year.\nQ: I wonder if the way land and ocean hold heat changes how people feel about when summer really starts in different parts of the U.S.?\nA: Absolutely, the way land and ocean hold heat really does affect how people experience the start of summer in different parts of the U.S. Areas near the ocean warm up and cool down more slowly because water absorbs and releases heat gradually, so coastal regions might feel like summer starts later compared to places inland. On the other hand, areas with more land heat up faster, so summer temperatures tend to arrive earlier there. This difference, called seasonal lag, is a big reason why the timing of summer can feel different depending on where you are.",
+          "qr": "Does seasonal lag and the difference in how land and ocean hold heat contribute to the perspective that the summer solstice should be considered the middle of summer rather than the start?"
+        },
+        "gold_doc_ids": [
+          "start_of_a_season/Season3.txt"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "start_of_a_season/Season3.txt",
+            "snippet": "part3 ------------------- Four-season reckoning Four Seasons by Alphonse Mucha (1897) Most calendar-based partitions use a four-season model to demarcate the warmest and coldest seasons, which are further separated by two intermediate se..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_concat": 1.0,
+          "dev_bm25_raw": 0.28906,
+          "dev_bm25_qr": 0.0,
+          "dev_dense_concat": 0.0,
+          "dev_dense_qr": 0.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.33333
+        },
+        "delta": -0.66667,
+        "top_docs": {
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "start_of_a_season/Season3.txt",
+              "score": 203.883606,
+              "is_gold": true,
+              "snippet": "part3 ------------------- Four-season reckoning Four Seasons by Alphonse Mucha (1897) Most calendar-based partitions use a four-season model to demarcate the warmest and coldest seasons, which are..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "colder_march/Seasonal_lag1.txt",
+              "score": 185.504608,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "colder_winter_after_solstice/Seasonal_lag1.txt",
+              "score": 185.504608,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "meteorological_versus_astronomical_seasons/meteorological_versus_astronomical_seasons3.txt",
+              "score": 182.602005,
+              "is_gold": false,
+              "snippet": "Enter Search Term(s): Search Home News Meteorological Versus Astronomical Seasons Meteorological Versus Astronomical Seasons Courtesy of Pixabay.com You may have noticed that meteorologists and cli..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "colder_march/Seasonal_lag2.txt",
+              "score": 173.305511,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            }
+          ],
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season3_13.txt",
+              "score": 48.666573,
+              "is_gold": false,
+              "snippet": "helion has moved from December into January). He then defines the seasons of autumn, winter, spring, and summer as starting half-way through these intervals.[31] He gives \"the eighth day to the Kal..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "meteorological_versus_astronomical_seasons/meteorological_versus_astronomical_seasons3.txt",
+              "score": 43.642864,
+              "is_gold": false,
+              "snippet": "Enter Search Term(s): Search Home News Meteorological Versus Astronomical Seasons Meteorological Versus Astronomical Seasons Courtesy of Pixabay.com You may have noticed that meteorologists and cli..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "colder_winter_after_solstice/Season3_15.txt",
+              "score": 41.66964,
+              "is_gold": false,
+              "snippet": "Natural History, mentions the two equinoxes and the two solstices and gives the lengths of the intervals (values which were fairly correct in his day but are no longer very correct because the peri..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "start_of_a_season/twice_begin_season5_1936.txt",
+              "score": 41.080544,
+              "is_gold": false,
+              "snippet": "src\":\"https://i.natgeofe.com/n/305c52f1-dad0-453c-bd6b-8d8ff5b17f4e/01-summer-solstice-explainer.jpg\",\"altText\":\"a couple stands in front of Stonehenge amidst a crowd of people during summer solsti..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season3_24.txt",
+              "score": 39.33905,
+              "is_gold": false,
+              "snippet": "is still ceremonially observed in Ireland and some East Asian countries. Summer is defined as the quarter of the year with the greatest insolation and winter as the quarter with the least. The sola..."
+            }
+          ],
+          "dev_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season2_31.txt",
+              "score": 84.184227,
+              "is_gold": false,
+              "snippet": "not fall in the middles of summer and winter. The heights of these seasons occur up to 7 weeks later because of seasonal lag. Seasons, though, are not always defined in meteorological terms. In ast..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "colder_march/Seasonal_lag2.txt",
+              "score": 81.511063,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "colder_winter_after_solstice/Seasonal_lag2.txt",
+              "score": 81.511063,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "colder_march/Seasonal_lag1.txt",
+              "score": 79.327774,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "colder_winter_after_solstice/Seasonal_lag1.txt",
+              "score": 79.327774,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            }
+          ],
+          "dev_dense_concat": [
+            {
+              "rank": 1,
+              "doc_id": "start_of_a_season/twice_begin_season5_1489.txt",
+              "score": 0.58699,
+              "is_gold": false,
+              "snippet": "-testid=\"prism-linkbase\" href=\"https://www.nationalgeographic.com/science/article/what-is-summer-winter-solstice-answer-might-surprise-you\" rel=\"noopener noreferrer\" target=\"_blank\">solstice</a>. S..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "start_of_a_season/twice_begin_season5_1487.txt",
+              "score": 0.586796,
+              "is_gold": false,
+              "snippet": "dXbA WCDhQ DbOXS tqUtK GpWVU iJYzE \" data-testid=\"prism-linkbase\" href=\"https://www.nationalgeographic.com/science/article/equinoxes\" rel=\"noopener noreferrer\" target=\"_blank\">equinox</a>. Likewise..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season2_31.txt",
+              "score": 0.578053,
+              "is_gold": false,
+              "snippet": "not fall in the middles of summer and winter. The heights of these seasons occur up to 7 weeks later because of seasonal lag. Seasons, though, are not always defined in meteorological terms. In ast..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "start_of_a_season/twice_begin_season5_1847.txt",
+              "score": 0.568365,
+              "is_gold": false,
+              "snippet": "opener noreferrer\\\" target=\\\"_blank\\\"></a><a href=\\\"https://www.nationalgeographic.com/science/article/what-is-summer-winter-solstice-answer-might-surprise-you\\\" rel=\\\"noopener noreferrer\\\" target=..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season3_23.txt",
+              "score": 0.54819,
+              "is_gold": false,
+              "snippet": ", shown in blue) with key points for seasons (middle), quarter days (top) and cross-quarter days (bottom) along with months (lower) and Zodiac houses (upper). The cycle of temperature (shown in pin..."
+            }
+          ],
+          "dev_dense_qr": [
+            {
+              "rank": 1,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season2_31.txt",
+              "score": 0.563227,
+              "is_gold": false,
+              "snippet": "not fall in the middles of summer and winter. The heights of these seasons occur up to 7 weeks later because of seasonal lag. Seasons, though, are not always defined in meteorological terms. In ast..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "colder_winter_after_solstice/Season2_11.txt",
+              "score": 0.543844,
+              "is_gold": false,
+              "snippet": "migrates to a position south of the Equator. Mid-latitude thermal lag In meteorological terms, the solstices (the maximum and minimum insolation) do not fall in the middles of summer and winter. Th..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "start_of_a_season/Seasonal_lag1_2.txt",
+              "score": 0.510397,
+              "is_gold": false,
+              "snippet": "occurs after noon (maximum insolation). Both effects are manifestations of the general physical phenomenon of thermal inertia. Earth's seasonal lag is largely caused by the presence of large amount..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "start_of_a_season/Seasonal_lag2_0.txt",
+              "score": 0.506697,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season3_23.txt",
+              "score": 0.504595,
+              "is_gold": false,
+              "snippet": ", shown in blue) with key points for seasons (middle), quarter days (top) and cross-quarter days (bottom) along with months (lower) and Zodiac houses (upper). The cycle of temperature (shown in pin..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+            {
+              "rank": 1,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season2_31.txt",
+              "score": 0.071212,
+              "is_gold": false,
+              "snippet": "not fall in the middles of summer and winter. The heights of these seasons occur up to 7 weeks later because of seasonal lag. Seasons, though, are not always defined in meteorological terms. In ast..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "colder_winter_after_solstice/Season2_11.txt",
+              "score": 0.062903,
+              "is_gold": false,
+              "snippet": "migrates to a position south of the Equator. Mid-latitude thermal lag In meteorological terms, the solstices (the maximum and minimum insolation) do not fall in the middles of summer and winter. Th..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "colder_march/Seasonal_lag1.txt",
+              "score": 0.060606,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "colder_march/Seasonal_lag2.txt",
+              "score": 0.06,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "colder_winter_after_solstice/Seasonal_lag1.txt",
+              "score": 0.056856,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+            {
+              "rank": 1,
+              "doc_id": "meteorological_versus_astronomical_seasons/Season2_31.txt",
+              "score": 0.066288,
+              "is_gold": false,
+              "snippet": "not fall in the middles of summer and winter. The heights of these seasons occur up to 7 weeks later because of seasonal lag. Seasons, though, are not always defined in meteorological terms. In ast..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "colder_march/Seasonal_lag1.txt",
+              "score": 0.064394,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "colder_march/Seasonal_lag2.txt",
+              "score": 0.061111,
+              "is_gold": false,
+              "snippet": "part2 ------------------- On Earth[edit] The amount of Sun energy reaching a location on Earth (\"insolation\", shown in blue) varies through the seasons. As it takes time for the seas and lands to h..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "colder_winter_after_solstice/Seasonal_lag1.txt",
+              "score": 0.060201,
+              "is_gold": false,
+              "snippet": "part1 ------------------- Seasonal lag is the phenomenon whereby the date of maximum average air temperature at a geographical location on a planet is delayed until some time after the date of maxi..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "colder_winter_after_solstice/Season2_11.txt",
+              "score": 0.057796,
+              "is_gold": false,
+              "snippet": "migrates to a position south of the Equator. Mid-latitude thermal lag In meteorological terms, the solstices (the maximum and minimum insolation) do not fall in the middles of summer and winter. Th..."
+            }
+          ]
+        }
+      },
+      {
+        "qid": "ex_111150_turn_2",
+        "domain": "law",
+        "turn_id": 2,
+        "turn_bucket": "T2",
+        "original_query": "Is it that trademarks mainly stop others from using certain names, while copyright deals more with creative stuff?",
+        "conversation_history": "Q: In intellectual property, what rights does copyright actually give compared to rights you might get from contracts or trademarks?\nA: Copyright gives the creator of an original work exclusive rights to that work, usually for a limited time. This means you control how your creative, intellectual, or artistic work is used, but it only covers the specific way you express your ideas—not the ideas themselves. Trademarks, on the other hand, are a different kind of intellectual property that protect things like brand names or logos, but not creative works. Contracts can give you rights or control over something based on an agreement, but those rights come from the contract itself, not from copyright law.",
+        "queries": {
+          "raw": "Is it that trademarks mainly stop others from using certain names, while copyright deals more with creative stuff?",
+          "concat": "Is it that trademarks mainly stop others from using certain names, while copyright deals more with creative stuff?\n\nConversation History:\nQ: In intellectual property, what rights does copyright actually give compared to rights you might get from contracts or trademarks?\nA: Copyright gives the creator of an original work exclusive rights to that work, usually for a limited time. This means you control how your creative, intellectual, or artistic work is used, but it only covers the specific way you express your ideas—not the ideas themselves. Trademarks, on the other hand, are a different kind of intellectual property that protect things like brand names or logos, but not creative works. Contracts can give you rights or control over something based on an agreement, but those rights come from the contract itself, not from copyright law.",
+          "qr": "Do trademarks primarily prevent the unauthorized use of brand names and logos, whereas copyright protects original creative works and the specific expression of ideas?"
+        },
+        "gold_doc_ids": [
+          "law_ex_111150_doc_0"
+        ],
+        "gold_docs": [
+          {
+            "doc_id": "law_ex_111150_doc_0",
+            "snippet": "Intellectual property rights include patents, copyright, industrial design rights, trademarks, plant variety rights, trade dress, geographical indications, and in some jurisdictions trade secrets. There are also more specialized or deriv..."
+          }
+        ],
+        "scores": {
+          "dev_bm25_concat": 1.0,
+          "dev_bm25_raw": 0.0,
+          "dev_bm25_qr": 0.0,
+          "dev_dense_concat": 0.0,
+          "dev_dense_qr": 0.0,
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.28906,
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.33333
+        },
+        "delta": -0.66667,
+        "top_docs": {
+          "dev_bm25_concat": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111150_doc_0",
+              "score": 92.835968,
+              "is_gold": true,
+              "snippet": "Intellectual property rights include patents, copyright, industrial design rights, trademarks, plant variety rights, trade dress, geographical indications, and in some jurisdictions trade secrets...."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111150_google_neg_645",
+              "score": 90.458458,
+              "is_gold": false,
+              "snippet": "Intellectual property is not a monolithic entity but rather a multi-faceted system of protection. It encompasses four key categories: patents, copyrights, trademarks, and trade secrets. Each catego..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_298",
+              "score": 90.346741,
+              "is_gold": false,
+              "snippet": "Trademarks Copyrights Patents Other types of intellectual property “Intellectual Property” is the body of law that protects the fruits of human intelligence: our inventions, our creative works, and..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111150_google_neg_506",
+              "score": 88.360298,
+              "is_gold": false,
+              "snippet": "Intellectual Property (IP) plays a pivotal role in the music industry, serving as a protective measure for creative works and as a mechanism for fair compensation. From the moment music is put into..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111150_google_neg_205",
+              "score": 87.887413,
+              "is_gold": false,
+              "snippet": "Intellectual property law (IP) broadly encompasses any type of non-physical asset owned by a business or individual that is legally protected from unauthorized use or implementation through a paten..."
+            }
+          ],
+          "dev_bm25_raw": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 34.117611,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111149_google_neg_196",
+              "score": 29.511833,
+              "is_gold": false,
+              "snippet": "Copyright law covers the creative or artistic expression of an idea. Patent law covers inventions. Trademark law covers distinctive signs which are used in relation to products or services as indic..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111149_google_neg_89",
+              "score": 28.156166,
+              "is_gold": false,
+              "snippet": "Creative Commons does not recommend using a CC license on a logo or trademark. While a logo or trademark can be covered by copyright laws in addition to trademark laws, the special purposes of trad..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111150_google_neg_256",
+              "score": 26.290768,
+              "is_gold": false,
+              "snippet": "Intellectual property protection comes in various forms, each designed to protect different types of creations. The main categories are copyrights, trademarks, patents, and trade secrets. Each type..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_105244_google_neg_94",
+              "score": 26.138817,
+              "is_gold": false,
+              "snippet": "Listening to a conversation among some men lounging on the river-bank, and who were, probably, brakemen or engineers on the rail-roads, I took notes of the following interesting information: \"Nitra..."
+            }
+          ],
+          "dev_bm25_qr": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111149_google_neg_225",
+              "score": 64.267151,
+              "is_gold": false,
+              "snippet": "Copyrights primarily protect artistic and literary works. For a logo, copyright safeguards the artistic aspects, such as unique design features. However, copyright protection might not apply if the..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111150_google_neg_205",
+              "score": 60.296669,
+              "is_gold": false,
+              "snippet": "Intellectual property law (IP) broadly encompasses any type of non-physical asset owned by a business or individual that is legally protected from unauthorized use or implementation through a paten..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_255",
+              "score": 58.158329,
+              "is_gold": false,
+              "snippet": "Intellectual property (IP) law protects innovation and creativity by granting creators exclusive rights to their inventions, designs, and works, balancing public access with private ownership. Inte..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111150_google_neg_647",
+              "score": 56.39595,
+              "is_gold": false,
+              "snippet": "Let's explore the key categories of intellectual property in more detail: Patents: Patents safeguard inventions and technological advancements, granting exclusive rights to their creators. They pro..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 55.450317,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            }
+          ],
+          "dev_dense_concat": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111149_google_neg_233",
+              "score": 0.618541,
+              "is_gold": false,
+              "snippet": "For more detailed guidance, refer to previous discussions on the differences between copyrights and trademarks in my other blog post, “Copyright vs. Trademark”. Understanding these can enhance your..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111149_google_neg_225",
+              "score": 0.6168,
+              "is_gold": false,
+              "snippet": "Copyrights primarily protect artistic and literary works. For a logo, copyright safeguards the artistic aspects, such as unique design features. However, copyright protection might not apply if the..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 0.615364,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111149_google_neg_196",
+              "score": 0.603782,
+              "is_gold": false,
+              "snippet": "Copyright law covers the creative or artistic expression of an idea. Patent law covers inventions. Trademark law covers distinctive signs which are used in relation to products or services as indic..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111150_google_neg_242",
+              "score": 0.585416,
+              "is_gold": false,
+              "snippet": "Copyright protects more comprehensive works like songs, painting, and novels however, what about shorter phrases or slogans? For these types of creations, a new world of intellectual property appli..."
+            }
+          ],
+          "dev_dense_qr": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111149_google_neg_225",
+              "score": 0.565531,
+              "is_gold": false,
+              "snippet": "Copyrights primarily protect artistic and literary works. For a logo, copyright safeguards the artistic aspects, such as unique design features. However, copyright protection might not apply if the..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111149_google_neg_196",
+              "score": 0.557028,
+              "is_gold": false,
+              "snippet": "Copyright law covers the creative or artistic expression of an idea. Patent law covers inventions. Trademark law covers distinctive signs which are used in relation to products or services as indic..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 0.514887,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111150_google_neg_298",
+              "score": 0.503222,
+              "is_gold": false,
+              "snippet": "Trademarks Copyrights Patents Other types of intellectual property “Intellectual Property” is the body of law that protects the fruits of human intelligence: our inventions, our creative works, and..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111149_google_neg_226",
+              "score": 0.499852,
+              "is_gold": false,
+              "snippet": "Trademark Law is ideal if your logo is a distinctive symbol that represents your brand’s identity in the market. Before applying for a trademark, ensure your logo is unique. Working with a professi..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111149_google_neg_225",
+              "score": 0.075598,
+              "is_gold": false,
+              "snippet": "Copyrights primarily protect artistic and literary works. For a logo, copyright safeguards the artistic aspects, such as unique design features. However, copyright protection might not apply if the..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111150_google_neg_298",
+              "score": 0.073626,
+              "is_gold": false,
+              "snippet": "Trademarks Copyrights Patents Other types of intellectual property “Intellectual Property” is the body of law that protects the fruits of human intelligence: our inventions, our creative works, and..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 0.071154,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111149_google_neg_196",
+              "score": 0.059756,
+              "is_gold": false,
+              "snippet": "Copyright law covers the creative or artistic expression of an idea. Patent law covers inventions. Trademark law covers distinctive signs which are used in relation to products or services as indic..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111150_google_neg_647",
+              "score": 0.053529,
+              "is_gold": false,
+              "snippet": "Let's explore the key categories of intellectual property in more detail: Patents: Patents safeguard inventions and technological advancements, granting exclusive rights to their creators. They pro..."
+            }
+          ],
+          "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+            {
+              "rank": 1,
+              "doc_id": "law_ex_111150_google_neg_298",
+              "score": 0.074176,
+              "is_gold": false,
+              "snippet": "Trademarks Copyrights Patents Other types of intellectual property “Intellectual Property” is the body of law that protects the fruits of human intelligence: our inventions, our creative works, and..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "law_ex_111149_google_neg_225",
+              "score": 0.07177,
+              "is_gold": false,
+              "snippet": "Copyrights primarily protect artistic and literary works. For a logo, copyright safeguards the artistic aspects, such as unique design features. However, copyright protection might not apply if the..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "law_ex_111150_google_neg_488",
+              "score": 0.069712,
+              "is_gold": false,
+              "snippet": "According to the World Intellectual Property Organization, which is an agency of the United Nations, intellectual property “refers to creations of the mind: inventions; literary and artistic work;..."
+            },
+            {
+              "rank": 4,
+              "doc_id": "law_ex_111150_google_neg_647",
+              "score": 0.054412,
+              "is_gold": false,
+              "snippet": "Let's explore the key categories of intellectual property in more detail: Patents: Patents safeguard inventions and technological advancements, granting exclusive rights to their creators. They pro..."
+            },
+            {
+              "rank": 5,
+              "doc_id": "law_ex_111149_google_neg_196",
+              "score": 0.053862,
+              "is_gold": false,
+              "snippet": "Copyright law covers the creative or artistic expression of an idea. Patent law covers inventions. Trademark law covers distinctive signs which are used in relation to products or services as indic..."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "running_examples": [
+    {
+      "qid": "ex_90729_turn_2",
+      "domain": "politics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?",
+      "conversation_history": "Q: In Ukraine's mineral negotiations, how might giving the US first rights on contracts impact Ukraine's deals with other countries?\nA: If Ukraine gives the US first rights on contracts for minerals, it means the US gets to decide if it wants to buy or control those resources before anyone else, even if other countries are interested. This setup could make it much harder for Ukraine to make deals with other countries, since the US would always get the first chance and a big share of the profits. Basically, it gives the US a lot of control over who gets access to Ukraine's resources.",
+      "queries": {
+        "raw": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?",
+        "concat": "What happens if Ukraine thinks the US broke the rules—can they actually take them to court or not?\n\nConversation History:\nQ: In Ukraine's mineral negotiations, how might giving the US first rights on contracts impact Ukraine's deals with other countries?\nA: If Ukraine gives the US first rights on contracts for minerals, it means the US gets to decide if it wants to buy or control those resources before anyone else, even if other countries are interested. This setup could make it much harder for Ukraine to make deals with other countries, since the US would always get the first chance and a big share of the profits. Basically, it gives the US a lot of control over who gets access to Ukraine's resources.",
+        "qr": "Can Ukraine legally sue the United States in court for breach of contract or violation of terms regarding first rights on mineral resource contracts?"
+      },
+      "gold_doc_ids": [
+        "politics_ex_90729_doc_6"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "politics_ex_90729_doc_6",
+          "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government. The US central bank, the Federal Reserv..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_concat": 0.0,
+        "dev_bm25_raw": 0.0,
+        "dev_bm25_qr": 0.33333,
+        "dev_dense_concat": 0.5,
+        "dev_dense_qr": 1.0,
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 1.0,
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 1.0
+      },
+      "delta": 1.0,
+      "top_docs": {
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_90729_neg_2",
+            "score": 71.135834,
+            "is_gold": false,
+            "snippet": "I don’t want to give that money and those assets to Putin, to share with China. If we help Ukraine now, they can become the best business partner we ever dreamed of. That $10 to $12 trillion of cri..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_93394_neg_12",
+            "score": 56.820595,
+            "is_gold": false,
+            "snippet": "Treasury Secretary] Scott [Bessent] and [CIA Director] John Ratcliffe. Thank you very much. We have some of our really great leaders. They’ve been doing a phenomenal job. We also have some tremendo..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_neg_8",
+            "score": 55.526691,
+            "is_gold": false,
+            "snippet": "The other major revelation in Bessent’s FT article was that Zelensky himself had visited Trump Tower in September, just a few weeks before the presidential election. There, in Bessent’s words, “Zel..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_neg_55",
+            "score": 54.301296,
+            "is_gold": false,
+            "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_90729_neg_0",
+            "score": 53.725128,
+            "is_gold": false,
+            "snippet": "Trump plans to make Ukraine a US economic colony, exploiting its critical minerals - Geopolitical Economy Report Connect with us Hi, what are you looking for? The fight that broke out in the White..."
+          }
+        ],
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_93394_neg_30",
+            "score": 26.370987,
+            "is_gold": false,
+            "snippet": "proposals reportedly included deploying a European peacekeeping force to Ukraine, and a military force to the front lines to monitor the ceasefire. What People Are Saying Vance told reporters durin..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_93394_google_neg_214",
+            "score": 26.158524,
+            "is_gold": false,
+            "snippet": "Olga Pakosh: In light of what is happening today, how can we talk about building bridges? Krzysztof Czyżewski: We first need to realize how few of them we have actually built. We were given time—ti..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_91207_neg_16",
+            "score": 24.56913,
+            "is_gold": false,
+            "snippet": "If she cannot run, the party may need to turn to Jordan Bardella, its leader, who is popular but considered by some to be too young and inexperienced to take up Le Pen’s mantle. What happened in Ro..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_91144_doc_3",
+            "score": 23.630722,
+            "is_gold": false,
+            "snippet": "SUMMERS: I have a question for you about what pushes people to actually take to the streets. You earlier mentioned the example of South Korea, where, of course, there was this dramatic event, this..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_91493_google_neg_0",
+            "score": 23.236519,
+            "is_gold": false,
+            "snippet": "In CNN's April 24, 2025 video Harvard's lawsuit against the Trump admin sets up a titanic clash over academic freedom after about 04:04, is this exchange between CNN and Prof. Ryan Enos (and websit..."
+          }
+        ],
+        "dev_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_89752_google_neg_6",
+            "score": 35.678432,
+            "is_gold": false,
+            "snippet": "Akin to a preliminary injunction, it is a judge's short-term order forbidding certain actions until a full hearing can be conducted. Often referred to as a TRO. Akin to a preliminary injunction, it..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_89752_google_neg_376",
+            "score": 30.375713,
+            "is_gold": false,
+            "snippet": "In all jurisdictions, police officers can be sued in tort by the victims of their illegal acts. In Canada, the Canadian Charter, s24(1) gives explicit authority to the court to grant 'such remedy a..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_neg_75",
+            "score": 27.72253,
+            "is_gold": false,
+            "snippet": "Breaking Down the U.S.-Ukraine Minerals Deal Skip to main content Breaking Down the U.S.-Ukraine Minerals Deal Photo: Anna Moneymaker/Getty Images Critical Questions by Gracelin Baskaran and Meredi..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_neg_6",
+            "score": 26.261944,
+            "is_gold": false,
+            "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_88698_google_neg_55",
+            "score": 25.660862,
+            "is_gold": false,
+            "snippet": "list 1 of 4Syria condemns Israel’s plan to double Golan Heights settlements list 2 of 4Egypt, UAE, Israel leaders meet for first ever three-way summit list 3 of 4Syrian asylum seeker sues EU border..."
+          }
+        ],
+        "dev_dense_concat": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_90729_neg_73",
+            "score": 0.515935,
+            "is_gold": false,
+            "snippet": "The agreement expressly states it is not intended to contradict any EU accession application or obligations, nor other international legal obligations, and the Ukraine side has gone to some effort..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_90729_doc_5",
+            "score": 0.513025,
+            "is_gold": false,
+            "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_doc_6",
+            "score": 0.512592,
+            "is_gold": true,
+            "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_neg_72",
+            "score": 0.50891,
+            "is_gold": false,
+            "snippet": "If the Partnership is interested in the opportunity, the grantee must have good faith negotiations with the Partnership and not grant an investment opportunity to third parties on materially more f..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_90729_neg_23",
+            "score": 0.506905,
+            "is_gold": false,
+            "snippet": "In case of any future disputes, including under the LP Agreement (it reportedly provides for resolution of disputes in arbitration), Ukraine could make an argument that the Framework Agreement is i..."
+          }
+        ],
+        "dev_dense_qr": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_90729_doc_6",
+            "score": 0.391727,
+            "is_gold": true,
+            "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_90729_doc_5",
+            "score": 0.379141,
+            "is_gold": false,
+            "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_doc_0",
+            "score": 0.365969,
+            "is_gold": false,
+            "snippet": "A1: The bilateral agreement is markedly different from the original minerals deal proposed by the Trump administration. The initial deal called for Ukraine to use its mineral resources to repay the..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_neg_73",
+            "score": 0.365663,
+            "is_gold": false,
+            "snippet": "The agreement expressly states it is not intended to contradict any EU accession application or obligations, nor other international legal obligations, and the Ukraine side has gone to some effort..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_90729_doc_4",
+            "score": 0.360656,
+            "is_gold": false,
+            "snippet": "A1: In Kyiv on February 12, U.S. Secretary of the Treasury Scott Bessent presented President Zelensky with the first draft of a minerals cooperation agreement. The deal called for 50 percent of Ukr..."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_90729_doc_6",
+            "score": 0.073593,
+            "is_gold": true,
+            "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_90729_neg_6",
+            "score": 0.055682,
+            "is_gold": false,
+            "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_doc_5",
+            "score": 0.054167,
+            "is_gold": false,
+            "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_doc_0",
+            "score": 0.048768,
+            "is_gold": false,
+            "snippet": "A1: The bilateral agreement is markedly different from the original minerals deal proposed by the Trump administration. The initial deal called for Ukraine to use its mineral resources to repay the..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_90729_neg_55",
+            "score": 0.046753,
+            "is_gold": false,
+            "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+          {
+            "rank": 1,
+            "doc_id": "politics_ex_90729_doc_6",
+            "score": 0.069264,
+            "is_gold": true,
+            "snippet": "This framework is reminiscent of the colonial arrangement that the United States imposed on Iraq, after invading the country in an illegal war of aggression in 2003 and overthrowing its government...."
+          },
+          {
+            "rank": 2,
+            "doc_id": "politics_ex_90729_neg_6",
+            "score": 0.053977,
+            "is_gold": false,
+            "snippet": "USA will control Ukraine’s reconstruction fund The agreement that Trump has sought to impose on Ukraine is essentially a 21st-century version of an unequal treaty . The text of it has not been publ..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "politics_ex_90729_neg_2",
+            "score": 0.051784,
+            "is_gold": false,
+            "snippet": "I don’t want to give that money and those assets to Putin, to share with China. If we help Ukraine now, they can become the best business partner we ever dreamed of. That $10 to $12 trillion of cri..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "politics_ex_90729_neg_55",
+            "score": 0.050866,
+            "is_gold": false,
+            "snippet": "\"The US-Ukraine Rare Earth Agreement: Economic Partnership or Modern \"Divide and Rule\"?\" . the prioritisation of US economic benefit… strongly suggests a neo-colonial dynamic in which Ukraine's res..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "politics_ex_90729_doc_5",
+            "score": 0.046875,
+            "is_gold": false,
+            "snippet": "The deal also counts any future U.S. military assistance to Ukraine in the form of ammunition, weapons systems, or training as a capital contribution to the fund. Additionally, Ukraine will not rei..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "0_turn_2",
+      "domain": "psychology",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "Are there certain mental habits that make us more likely to change our minds for no real reason?",
+      "conversation_history": "Q: In belief formation, can our confidence in something shift even if we don't get new information?\nA: Yes, our confidence in a belief can shift even without new information. This happens because of confirmation bias, where we focus on or remember information that supports what we already believe or want to be true. Sometimes, just thinking about what we already know in a certain way makes us feel more sure, even if nothing new has actually changed.",
+      "queries": {
+        "raw": "Are there certain mental habits that make us more likely to change our minds for no real reason?",
+        "concat": "Are there certain mental habits that make us more likely to change our minds for no real reason?\n\nConversation History:\nQ: In belief formation, can our confidence in something shift even if we don't get new information?\nA: Yes, our confidence in a belief can shift even without new information. This happens because of confirmation bias, where we focus on or remember information that supports what we already believe or want to be true. Sometimes, just thinking about what we already know in a certain way makes us feel more sure, even if nothing new has actually changed.",
+        "qr": "What cognitive biases or mental habits, such as confirmation bias, lead to shifts in belief confidence or changes in opinion in the absence of new information?"
+      },
+      "gold_doc_ids": [
+        "confirmation_bias/cphpg861448p6298338_7.txt",
+        "confirmation_bias/cphpg861448p6298338_8.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "confirmation_bias/cphpg861448p6298338_7.txt",
+          "snippet": "[ Confirmation Bias ](https://en.wikipedia.org/wiki/List_of_cognitive_biases) is the tendency to search for, interpret, focus on and remember information in a way that confirms one's preconceptions."
+        },
+        {
+          "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+          "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs. When people would like a certain idea/c..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_concat": 0.0,
+        "dev_bm25_raw": 0.0,
+        "dev_bm25_qr": 0.26407,
+        "dev_dense_concat": 0.44158,
+        "dev_dense_qr": 0.62405,
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 0.85034,
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 0.79772
+      },
+      "delta": 0.79772,
+      "top_docs": {
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "excessive_shock/7warningsignsacutestressreactionemotionalshockhtm_479.txt",
+            "score": 70.124054,
+            "is_gold": false,
+            "snippet": "After repeated traumatic events in my life starting at very early age I just want to sit all the time scarcely able to take breath, tension inside so bad sometimes that my hands tense into rigid cl..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "masochism/masochismandthepleasureofpain_20.txt",
+            "score": 68.650398,
+            "is_gold": false,
+            "snippet": "And a great example of this is actually the Ice Bucket Challenge in 2014 where people poured ice water on them to raise money for ALS. Now I was talking to researcher Brock Bastion about it, and he..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "masochism/masochismandthepleasureofpain_19.txt",
+            "score": 68.309731,
+            "is_gold": false,
+            "snippet": "In fact, there's the opposite. There's the pressure that you ought to. So I think that's a really important piece that when we look at any indulgences or play or sexual gratification that is outsid..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "materialism/Ismindreadingscientificallypossible_9.txt",
+            "score": 67.579567,
+            "is_gold": false,
+            "snippet": "Profile photo for Mark James Mark James Ph.D from Harvard University (Graduated 2009) · 2y Related Do you think sometimes Google reads your mind? The question is about mind reading. And yes I find..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "masochism/masochismandthepleasureofpain_18.txt",
+            "score": 66.346474,
+            "is_gold": false,
+            "snippet": "Like, if you can't opt out of the suffering you're experiencing, then it's not masochism that's suffering or that's torture. There's something else going on. I speak very specifically about the tim..."
+          }
+        ],
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "habit_addiction/habitvsaddiction_13.txt",
+            "score": 31.114853,
+            "is_gold": false,
+            "snippet": "Cue: A trigger that prompts the habit to start, like a time of day, emotional state, or place. The cue signals your brain to go into “autopilot” and perform the habitual behavior. Routine: The actu..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "mentalblock/howtofindclaritywhenyoureconfusedaboutwhattodo_63.txt",
+            "score": 29.135761,
+            "is_gold": false,
+            "snippet": "[ ![](https://cdn.tinybuddha.com/wp-content/uploads/2020/11/Confused- girl-206x137.png) When You’re Confused About What to Do: How to Find Clarity ](https://tinybuddha.com/blog/when-youre-confused-..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "rumination/IhaveaproblemthatinsidemymindIimaginemyselfarguingthetypebeforeafightwithsomeoneandfinallyIbecomeangryinreallifeIsthatnormal_50.txt",
+            "score": 27.997618,
+            "is_gold": false,
+            "snippet": "Related questions I talk to myself like I’m having a conversation with someone else. Like, a full on conversation. I even ask myself questions and answer myself back. I know no one else is there, b..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "habit_addiction/differencebetweenbadhabitsaddictionwendywood_33.txt",
+            "score": 26.500799,
+            "is_gold": false,
+            "snippet": "With all drugs of abuse, our brains get a jolt that creates waves of neural changes, orienting our attention to the drug, creating initial feelings of pleasure, and motivating our continued use. We..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "mentalblock/Mentalblock_6.txt",
+            "score": 26.163815,
+            "is_gold": false,
+            "snippet": "Unlearning [ [ edit ](/w/index.php?title=Mental_block&action=edit&section=3 \"Edit section: Unlearning\") ] Unlearning is associated with two separate stimuli that are attached to a memory trace; the..."
+          }
+        ],
+        "dev_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "emotion_definition/whatiscognition2794982_16.txt",
+            "score": 43.416504,
+            "is_gold": false,
+            "snippet": "Cognitive Biases Cognitive biases are systematic errors in thinking related to how people process and interpret information about the world. Confirmation bias is one common example that involves on..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "change_belief/Listofcognitivebiases_66.txt",
+            "score": 38.984467,
+            "is_gold": false,
+            "snippet": "Confirmation bias is the tendency to search for, interpret, focus on and remember information in a way that confirms one's preconceptions. [31] There are multiple other cognitive biases which invol..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "mentalblock/Mentalblock_6.txt",
+            "score": 38.791943,
+            "is_gold": false,
+            "snippet": "Unlearning [ [ edit ](/w/index.php?title=Mental_block&action=edit&section=3 \"Edit section: Unlearning\") ] Unlearning is associated with two separate stimuli that are attached to a memory trace; the..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+            "score": 37.906567,
+            "is_gold": true,
+            "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs...."
+          },
+          {
+            "rank": 5,
+            "doc_id": "change_belief/Listofcognitivebiases_44.txt",
+            "score": 36.860962,
+            "is_gold": false,
+            "snippet": "There are also controversies over some of these biases as to whether they count as useless or [ irrational ](/wiki/Irrationality \"Irrationality\") , or whether they result in useful attitudes or beh..."
+          }
+        ],
+        "dev_dense_concat": [
+          {
+            "rank": 1,
+            "doc_id": "russell/whyisitsohardtochangepeoplesminds_52.txt",
+            "score": 0.607426,
+            "is_gold": false,
+            "snippet": "Even lukewarm advocates can be resistant to updating their beliefs, since the very act of deciding between alternatives changes the way we evaluate each option."
+          },
+          {
+            "rank": 2,
+            "doc_id": "russell/whyisitsohardtochangepeoplesminds_56.txt",
+            "score": 0.5706,
+            "is_gold": false,
+            "snippet": "When doubts _do_ creep in, they can have a paradoxical effect, leading people to dig in their heels even more."
+          },
+          {
+            "rank": 3,
+            "doc_id": "change_belief/Listofcognitivebiases_64.txt",
+            "score": 0.569003,
+            "is_gold": false,
+            "snippet": "### Confirmation bias [ [ edit ](/w/index.php?title=List_of_cognitive_biases&action=edit&section=6 \"Edit section: Confirmation bias\") ]"
+          },
+          {
+            "rank": 4,
+            "doc_id": "trust_expert/S0022053121002180_10.txt",
+            "score": 0.564085,
+            "is_gold": false,
+            "snippet": "Third, the model provides conditions for when pre-screeners endogenously over- and under-react to new signals that depend on how the signals affect first-stage beliefs about source credibility. Pre..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+            "score": 0.561184,
+            "is_gold": true,
+            "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs...."
+          }
+        ],
+        "dev_dense_qr": [
+          {
+            "rank": 1,
+            "doc_id": "trust_expert/S0022053121002180_10.txt",
+            "score": 0.541793,
+            "is_gold": false,
+            "snippet": "Third, the model provides conditions for when pre-screeners endogenously over- and under-react to new signals that depend on how the signals affect first-stage beliefs about source credibility. Pre..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+            "score": 0.537072,
+            "is_gold": true,
+            "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs...."
+          },
+          {
+            "rank": 3,
+            "doc_id": "change_belief/Listofcognitivebiases_64.txt",
+            "score": 0.528997,
+            "is_gold": false,
+            "snippet": "### Confirmation bias [ [ edit ](/w/index.php?title=List_of_cognitive_biases&action=edit&section=6 \"Edit section: Confirmation bias\") ]"
+          },
+          {
+            "rank": 4,
+            "doc_id": "trust_expert/S0022053121002180_28.txt",
+            "score": 0.52481,
+            "is_gold": false,
+            "snippet": "References (84) Roberta De Filippis et al. Non-Bayesian updating in a social learning experiment J. Econ. Theory (2022) Baruch Fischhoff et al. “I knew it would happen”: remembered probabilities of..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_7.txt",
+            "score": 0.523778,
+            "is_gold": true,
+            "snippet": "[ Confirmation Bias ](https://en.wikipedia.org/wiki/List_of_cognitive_biases) is the tendency to search for, interpret, focus on and remember information in a way that confirms one's preconceptions."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+          {
+            "rank": 1,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+            "score": 0.065385,
+            "is_gold": true,
+            "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs...."
+          },
+          {
+            "rank": 2,
+            "doc_id": "trust_expert/S0022053121002180_10.txt",
+            "score": 0.055267,
+            "is_gold": false,
+            "snippet": "Third, the model provides conditions for when pre-screeners endogenously over- and under-react to new signals that depend on how the signals affect first-stage beliefs about source credibility. Pre..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "change_belief/Listofcognitivebiases_64.txt",
+            "score": 0.046154,
+            "is_gold": false,
+            "snippet": "### Confirmation bias [ [ edit ](/w/index.php?title=List_of_cognitive_biases&action=edit&section=6 \"Edit section: Confirmation bias\") ]"
+          },
+          {
+            "rank": 4,
+            "doc_id": "trust_expert/S0022053121002180_28.txt",
+            "score": 0.043443,
+            "is_gold": false,
+            "snippet": "References (84) Roberta De Filippis et al. Non-Bayesian updating in a social learning experiment J. Econ. Theory (2022) Baruch Fischhoff et al. “I knew it would happen”: remembered probabilities of..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_7.txt",
+            "score": 0.041303,
+            "is_gold": true,
+            "snippet": "[ Confirmation Bias ](https://en.wikipedia.org/wiki/List_of_cognitive_biases) is the tendency to search for, interpret, focus on and remember information in a way that confirms one's preconceptions."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+          {
+            "rank": 1,
+            "doc_id": "confirmation_bias/cphpg861448p6298338_8.txt",
+            "score": 0.060897,
+            "is_gold": true,
+            "snippet": "According to Psychology Today, [ Confirmation bias ](https://www.psychologytoday.com/us/blog/science-choice/201504/what-is- confirmation-bias) occurs from the direct influence of desire on beliefs...."
+          },
+          {
+            "rank": 2,
+            "doc_id": "trust_expert/S0022053121002180_10.txt",
+            "score": 0.046357,
+            "is_gold": false,
+            "snippet": "Third, the model provides conditions for when pre-screeners endogenously over- and under-react to new signals that depend on how the signals affect first-stage beliefs about source credibility. Pre..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "excessive_shock/7warningsignsacutestressreactionemotionalshockhtm_479.txt",
+            "score": 0.045455,
+            "is_gold": false,
+            "snippet": "After repeated traumatic events in my life starting at very early age I just want to sit all the time scarcely able to take breath, tension inside so bad sometimes that my hands tense into rigid cl..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "masochism/masochismandthepleasureofpain_20.txt",
+            "score": 0.041667,
+            "is_gold": false,
+            "snippet": "And a great example of this is actually the Ice Bucket Challenge in 2014 where people poured ice water on them to raise money for ALS. Now I was talking to researcher Brock Bastion about it, and he..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "change_belief/Listofcognitivebiases_64.txt",
+            "score": 0.038462,
+            "is_gold": false,
+            "snippet": "### Confirmation bias [ [ edit ](/w/index.php?title=List_of_cognitive_biases&action=edit&section=6 \"Edit section: Confirmation bias\") ]"
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    },
+    {
+      "qid": "82_turn_2",
+      "domain": "robotics",
+      "turn_id": 2,
+      "turn_bucket": "T2",
+      "original_query": "Is that kind of setup how DWAPlannerROS manages its own dynamic parameters for different planners or costmaps?",
+      "conversation_history": "Q: In ROS, is it possible to use multiple dynamic reconfigure servers for different sensor namespaces in one node?\nA: Yes, you can set up multiple dynamic reconfigure servers for different sensor namespaces in one node. The key is to use a separate NodeHandle for each namespace when you create the dynamic reconfigure server. This way, each server manages its own set of parameters independently, which works well if you want to configure different sensors or components separately within the same node.",
+      "queries": {
+        "raw": "Is that kind of setup how DWAPlannerROS manages its own dynamic parameters for different planners or costmaps?",
+        "concat": "Is that kind of setup how DWAPlannerROS manages its own dynamic parameters for different planners or costmaps?\n\nConversation History:\nQ: In ROS, is it possible to use multiple dynamic reconfigure servers for different sensor namespaces in one node?\nA: Yes, you can set up multiple dynamic reconfigure servers for different sensor namespaces in one node. The key is to use a separate NodeHandle for each namespace when you create the dynamic reconfigure server. This way, each server manages its own set of parameters independently, which works well if you want to configure different sensors or components separately within the same node.",
+        "qr": "Does DWAPlannerROS use multiple dynamic reconfigure servers with separate NodeHandles to manage dynamic parameters for different planners or costmaps in ROS?"
+      },
+      "gold_doc_ids": [
+        "dynamic_reconfig/dwaplannerroscpp_2.txt"
+      ],
+      "gold_docs": [
+        {
+          "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+          "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costmap_ros) { if (! isInitialized()) { ros::N..."
+        }
+      ],
+      "scores": {
+        "dev_bm25_concat": 0.28906,
+        "dev_bm25_raw": 0.63093,
+        "dev_bm25_qr": 1.0,
+        "dev_dense_concat": 0.0,
+        "dev_dense_qr": 0.63093,
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": 1.0,
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": 1.0
+      },
+      "delta": 0.71094,
+      "top_docs": {
+        "dev_bm25_concat": [
+          {
+            "rank": 1,
+            "doc_id": "planner_selector/2086_174.txt",
+            "score": 78.971313,
+            "is_gold": false,
+            "snippet": "Yes, you can create a trivial BT node that sets an input port of the {compute path, follow path} nodes to select the mapped algorithm ID in the server (e.g. GridBased, whatever name you chose). You..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "planner_selector/2086_194.txt",
+            "score": 78.971313,
+            "is_gold": false,
+            "snippet": "> Yes, you can create a trivial BT node that sets an input port of the > {compute path, follow path} nodes to select the mapped algorithm ID in the > server (e.g. GridBased, whatever name you chose..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "ros2_dependency/roslaunchhtml_39.txt",
+            "score": 73.496475,
+            "is_gold": false,
+            "snippet": "In ROS 2, there are only one kind of parameters and they work differently. In general they work more like “dynamic reconfigure parameters” from ROS 1, in that they are node specific (no truly globa..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ros_file_convert/changeshtml_71.txt",
+            "score": 68.856606,
+            "is_gold": false,
+            "snippet": "In ROS 1 global parameters and node-specific dynamic reconfigure parameters are two separate concepts. In ROS 2 a unified approach is being used. It is similar to dynamic reconfigure and a node nam..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "ros2_dependency/roslaunchhtml_38.txt",
+            "score": 68.148026,
+            "is_gold": false,
+            "snippet": "In ROS 1, there was a global parameter server which stored all parameters and nodes would get and set all parameters through this server. The server was tightly integrated into ` roslaunch ` from R..."
+          }
+        ],
+        "dev_bm25_raw": [
+          {
+            "rank": 1,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_3.txt",
+            "score": 56.460091,
+            "is_gold": false,
+            "snippet": "bool DWAPlannerROS::setPlan(const std::vector<geometry_msgs::PoseStamped>& orig_global_plan) { if (! isInitialized()) { ROS_ERROR(\"This planner has not been initialized, please call initialize() be..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+            "score": 51.002666,
+            "is_gold": true,
+            "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costma..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_1.txt",
+            "score": 38.417271,
+            "is_gold": false,
+            "snippet": "#include <pluginlib/class_list_macros.hpp> #include <base_local_planner/goal_functions.h> #include <nav_msgs/Path.h> #include <tf2/utils.h> #include <nav_core/parameter_magic.h> //register this pla..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ros2_dependency/roslaunchhtml_39.txt",
+            "score": 36.557976,
+            "is_gold": false,
+            "snippet": "In ROS 2, there are only one kind of parameters and they work differently. In general they work more like “dynamic reconfigure parameters” from ROS 1, in that they are node specific (no truly globa..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "nv_planner/configuringsmacplann_11.txt",
+            "score": 35.906578,
+            "is_gold": false,
+            "snippet": "* [ Default Plugins ](configuring-costmaps.html#default-plugins) * [ Plugin Parameters ](configuring-costmaps.html#plugin-parameters) * [ Static Layer Parameters ](costmap-plugins/static.html) * [..."
+          }
+        ],
+        "dev_bm25_qr": [
+          {
+            "rank": 1,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+            "score": 67.587425,
+            "is_gold": true,
+            "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costma..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_3.txt",
+            "score": 58.173016,
+            "is_gold": false,
+            "snippet": "bool DWAPlannerROS::setPlan(const std::vector<geometry_msgs::PoseStamped>& orig_global_plan) { if (! isInitialized()) { ROS_ERROR(\"This planner has not been initialized, please call initialize() be..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "ros_file_convert/changeshtml_71.txt",
+            "score": 56.138664,
+            "is_gold": false,
+            "snippet": "In ROS 1 global parameters and node-specific dynamic reconfigure parameters are two separate concepts. In ROS 2 a unified approach is being used. It is similar to dynamic reconfigure and a node nam..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_1.txt",
+            "score": 49.56892,
+            "is_gold": false,
+            "snippet": "#include <pluginlib/class_list_macros.hpp> #include <base_local_planner/goal_functions.h> #include <nav_msgs/Path.h> #include <tf2/utils.h> #include <nav_core/parameter_magic.h> //register this pla..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "ros2_dependency/roslaunchhtml_38.txt",
+            "score": 44.191551,
+            "is_gold": false,
+            "snippet": "In ROS 1, there was a global parameter server which stored all parameters and nodes would get and set all parameters through this server. The server was tightly integrated into ` roslaunch ` from R..."
+          }
+        ],
+        "dev_dense_concat": [
+          {
+            "rank": 1,
+            "doc_id": "costmap_subscript/indexhtml_50.txt",
+            "score": 0.645005,
+            "is_gold": false,
+            "snippet": "The planner, smoother and controller servers will be configured at runtime with the names (aliases) and types of algorithms to use. These types are the pluginlib names that have been registered and..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "planner_selector/2086_86.txt",
+            "score": 0.615322,
+            "is_gold": false,
+            "snippet": "> Overwriting the the FollowPath and GridBased \"parameter trees\" of the > planner_server and controller_server nodes."
+          },
+          {
+            "rank": 3,
+            "doc_id": "planner_selector/2086_119.txt",
+            "score": 0.602859,
+            "is_gold": false,
+            "snippet": "I agree, I guess this is a feature request. Switching between planners could be done in ROS1 just updating a dynamic parameter (even from the command line), it was clear and simple."
+          },
+          {
+            "rank": 4,
+            "doc_id": "ros_yaml/rclpyparamstutorialg_109.txt",
+            "score": 0.592754,
+            "is_gold": false,
+            "snippet": "(For ROS1 users, this is the same mechanism as dynamic_reconfigure in ROS1, but here it’s directly implemented inside nodes, and much simpler to setup)"
+          },
+          {
+            "rank": 5,
+            "doc_id": "planner_selector/2086_144.txt",
+            "score": 0.592711,
+            "is_gold": false,
+            "snippet": "My mindset may still be \"attached\" to the ROS1 navigation stack so there might be something I do not see yet. However, If I analyze the navigation2 stack as a black-box solution ( assuming it is pr..."
+          }
+        ],
+        "dev_dense_qr": [
+          {
+            "rank": 1,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_1.txt",
+            "score": 0.498373,
+            "is_gold": false,
+            "snippet": "#include <pluginlib/class_list_macros.hpp> #include <base_local_planner/goal_functions.h> #include <nav_msgs/Path.h> #include <tf2/utils.h> #include <nav_core/parameter_magic.h> //register this pla..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+            "score": 0.497665,
+            "is_gold": true,
+            "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costma..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "planner_selector/2086_147.txt",
+            "score": 0.450665,
+            "is_gold": false,
+            "snippet": "dynamic_reconfigure::ReconfigureRequest srv_req; dynamic_reconfigure::StrParameter local_planner, global_planner; local_planner.name = \"base_local_planner\"; local_planner.value = desired_local_plan..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "costmap_subscript/indexhtml_50.txt",
+            "score": 0.439375,
+            "is_gold": false,
+            "snippet": "The planner, smoother and controller servers will be configured at runtime with the names (aliases) and types of algorithms to use. These types are the pluginlib names that have been registered and..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "planner_selector/2086_71.txt",
+            "score": 0.433334,
+            "is_gold": false,
+            "snippet": "I need to switch in runtime between different planners and controllers. I used to do that in ROS1 navigation stack using the dynamic_reconfigure server. Is this functionality available in navigatio..."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.4_k10": [
+          {
+            "rank": 1,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+            "score": 0.07,
+            "is_gold": true,
+            "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costma..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_1.txt",
+            "score": 0.068339,
+            "is_gold": false,
+            "snippet": "#include <pluginlib/class_list_macros.hpp> #include <base_local_planner/goal_functions.h> #include <nav_msgs/Path.h> #include <tf2/utils.h> #include <nav_core/parameter_magic.h> //register this pla..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "planner_selector/2086_147.txt",
+            "score": 0.046154,
+            "is_gold": false,
+            "snippet": "dynamic_reconfigure::ReconfigureRequest srv_req; dynamic_reconfigure::StrParameter local_planner, global_planner; local_planner.name = \"base_local_planner\"; local_planner.value = desired_local_plan..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "costmap_subscript/indexhtml_50.txt",
+            "score": 0.043696,
+            "is_gold": false,
+            "snippet": "The planner, smoother and controller servers will be configured at runtime with the names (aliases) and types of algorithms to use. These types are the pluginlib names that have been registered and..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "planner_selector/2086_174.txt",
+            "score": 0.043422,
+            "is_gold": false,
+            "snippet": "Yes, you can create a trivial BT node that sets an input port of the {compute path, follow path} nodes to select the mapped algorithm ID in the server (e.g. GridBased, whatever name you chose). You..."
+          }
+        ],
+        "dev_fuse_bm25_concat_dense_qr_a0.5_k10": [
+          {
+            "rank": 1,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_2.txt",
+            "score": 0.066667,
+            "is_gold": true,
+            "snippet": "DWAPlannerROS::DWAPlannerROS() : initialized_(false), odom_helper_(\"odom\"), setup_(false) { } void DWAPlannerROS::initialize( std::string name, tf2_ros::Buffer* tf, costmap_2d::Costmap2DROS* costma..."
+          },
+          {
+            "rank": 2,
+            "doc_id": "dynamic_reconfig/dwaplannerroscpp_1.txt",
+            "score": 0.062696,
+            "is_gold": false,
+            "snippet": "#include <pluginlib/class_list_macros.hpp> #include <base_local_planner/goal_functions.h> #include <nav_msgs/Path.h> #include <tf2/utils.h> #include <nav_core/parameter_magic.h> //register this pla..."
+          },
+          {
+            "rank": 3,
+            "doc_id": "planner_selector/2086_174.txt",
+            "score": 0.051337,
+            "is_gold": false,
+            "snippet": "Yes, you can create a trivial BT node that sets an input port of the {compute path, follow path} nodes to select the mapped algorithm ID in the server (e.g. GridBased, whatever name you chose). You..."
+          },
+          {
+            "rank": 4,
+            "doc_id": "planner_selector/2086_194.txt",
+            "score": 0.044811,
+            "is_gold": false,
+            "snippet": "> Yes, you can create a trivial BT node that sets an input port of the > {compute path, follow path} nodes to select the mapped algorithm ID in the > server (e.g. GridBased, whatever name you chose..."
+          },
+          {
+            "rank": 5,
+            "doc_id": "ros_file_convert/changeshtml_71.txt",
+            "score": 0.043911,
+            "is_gold": false,
+            "snippet": "In ROS 1 global parameters and node-specific dynamic reconfigure parameters are two separate concepts. In ROS 2 a unified approach is being used. It is similar to dynamic reconfigure and a node nam..."
+          }
+        ]
+      },
+      "has_coreference": true,
+      "short_query": true
+    }
+  ]
+}
