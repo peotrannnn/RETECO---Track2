@@ -329,8 +329,8 @@ def run_cranfield_fuse(
     run_a: str,
     run_b: str,
     run_id: str | None = None,
-    alpha: float = 0.5,
-    k_rrf: int = 60,
+    alpha: float | None = None,
+    k_rrf: int | None = None,
     top_k: int | None = None,
     score_threshold: float | None = None,
     positive_only: bool = False,
@@ -339,8 +339,13 @@ def run_cranfield_fuse(
 ) -> dict[str, Any]:
     """Run Weighted RRF on two existing Cranfield `run.trec` files over full corpus."""
     cfg = settings or get_settings()
+    effective_alpha = alpha if alpha is not None else cfg.rrf_alpha
+    effective_k_rrf = k_rrf if k_rrf is not None else cfg.rrf_k
     effective_top_k = top_k if top_k is not None else len(load_cranfield_corpus(cfg))
-    resolved_id = run_id or f"cranfield_fuse_{run_a}_{run_b}_a{alpha:g}_k{k_rrf}"
+    resolved_id = (
+        run_id
+        or f"cranfield_fuse_{run_a}_{run_b}_a{effective_alpha:g}_k{effective_k_rrf}"
+    )
     run_a_path = _cranfield_run_dir(run_a, cfg) / "run.trec"
     run_b_path = _cranfield_run_dir(run_b, cfg) / "run.trec"
     out_path = _cranfield_run_dir(resolved_id, cfg) / "run.trec"
@@ -351,8 +356,8 @@ def run_cranfield_fuse(
             run_b_path=run_b_path,
             out_path=out_path,
             run_id=resolved_id,
-            alpha=alpha,
-            k_rrf=k_rrf,
+            alpha=effective_alpha,
+            k_rrf=effective_k_rrf,
             top_k=effective_top_k,
         )
 
@@ -361,14 +366,19 @@ def run_cranfield_fuse(
         score_threshold=score_threshold,
         positive_only=positive_only,
         settings=cfg,
-        extra_meta={"run_a": run_a, "run_b": run_b, "alpha": alpha, "k_rrf": k_rrf},
+        extra_meta={
+            "run_a": run_a,
+            "run_b": run_b,
+            "alpha": effective_alpha,
+            "k_rrf": effective_k_rrf,
+        },
     )
 
 
 def run_cranfield_rerank(
     source_run_id: str,
     run_id: str | None = None,
-    top_k: int = 50,
+    top_k: int | None = None,
     score_threshold: float | None = None,
     positive_only: bool = False,
     reranker_model: str | None = None,
@@ -378,7 +388,8 @@ def run_cranfield_rerank(
 ) -> dict[str, Any]:
     """Rerank Top-K candidates of a Cranfield run while preserving full-dataset tail."""
     cfg = settings or get_settings()
-    resolved_id = run_id or f"{source_run_id}_rerank{top_k}"
+    effective_top_k = top_k if top_k is not None else cfg.rerank_top_k
+    resolved_id = run_id or f"{source_run_id}_rerank{effective_top_k}"
     in_path = _cranfield_run_dir(source_run_id, cfg) / "run.trec"
     out_path = _cranfield_run_dir(resolved_id, cfg) / "run.trec"
 
@@ -400,7 +411,7 @@ def run_cranfield_rerank(
                 queries_by_qid=queries_by_qid,
                 corpus_path=corpus_path,
                 run_id=resolved_id,
-                top_k=top_k,
+                top_k=effective_top_k,
                 doc_key="doc_id",
                 keep_tail=True,
             )
@@ -414,7 +425,7 @@ def run_cranfield_rerank(
         settings=cfg,
         extra_meta={
             "source_run": source_run_id,
-            "rerank_top_k": top_k,
+            "rerank_top_k": effective_top_k,
             "reranker_model": reranker_model or cfg.reranker_model_name,
         },
     )

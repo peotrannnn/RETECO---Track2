@@ -167,7 +167,7 @@ def create_google_rewrite_fn(
                 last_err = exc
                 if attempt == max_retries - 1:
                     break
-                sleep_sec = min(15.0, (1.5**attempt) + random.uniform(0.2, 1.0))
+                sleep_sec = min(60.0, (2.0**attempt) + random.uniform(0.5, 2.0))
                 time.sleep(sleep_sec)
 
         raise RuntimeError(
@@ -241,6 +241,7 @@ class LLMQueryRewriter(BaseQueryProcessor):
                 "model_name": self.model_name,
                 "prompt_version": self.prompt_version,
                 "temperature": self.settings.qr_temperature,
+                "thinking_level": self.settings.qr_thinking_level,
                 "api_date": self.api_date,
                 "fallback": fallback,
             },

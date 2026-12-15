@@ -67,6 +67,7 @@ class DenseRetriever(BaseRetriever):
                 model_name=self.settings.dense_model_name,
                 api_key=self.settings.voyage_api_key,
                 max_retries=self.settings.dense_max_retries,
+                output_dimension=self.settings.dense_dim,
             )
         return self._embed_fn
 

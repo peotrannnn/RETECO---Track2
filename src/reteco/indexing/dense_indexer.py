@@ -35,6 +35,7 @@ def create_voyage_embed_fn(
     model_name: str,
     api_key: str | None = None,
     max_retries: int = 6,
+    output_dimension: int | None = None,
 ) -> EmbedFn:
     """Create a retry-enabled Voyage AI embedding function."""
     try:
@@ -63,12 +64,15 @@ def create_voyage_embed_fn(
         last_err: Exception | None = None
         for attempt in range(max_retries):
             try:
-                resp = client.embed(
-                    texts=texts,
-                    model=model_name,
-                    input_type=input_type,
-                    truncation=True,
-                )
+                embed_kwargs: dict[str, Any] = {
+                    "texts": texts,
+                    "model": model_name,
+                    "input_type": input_type,
+                    "truncation": True,
+                }
+                if output_dimension is not None:
+                    embed_kwargs["output_dimension"] = output_dimension
+                resp = client.embed(**embed_kwargs)
                 return resp.embeddings
             except non_retryable as exc:
                 if "max allowed tokens" in str(exc).lower() and len(texts) > 1:
@@ -159,6 +163,7 @@ class DenseIndexer:
                 model_name=self.settings.dense_model_name,
                 api_key=self.settings.voyage_api_key,
                 max_retries=self.settings.dense_max_retries,
+                output_dimension=self.settings.dense_dim,
             )
         return self._embed_fn
 

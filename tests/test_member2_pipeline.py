@@ -35,7 +35,7 @@ from reteco.evaluation.eval_runner import (
 from reteco.evaluation.trec_io import read_trec_run, trec_to_score_dict, write_trec_run
 from reteco.indexing.dense_indexer import DenseIndexer, _iter_token_bounded_batches
 from reteco.main import _default_fuse_run_id, build_parser
-from reteco.models import Document, ProcessedQuery, ScoredDoc
+from reteco.models import Document, IndexStats, ProcessedQuery, ScoredDoc
 from reteco.query_processing.base import load_or_build_queries
 from reteco.query_processing.simple import ConcatHistoryProcessor, RawQueryProcessor
 from reteco.ranking.fusion import fuse_runs, fuse_trec_files
@@ -470,6 +470,208 @@ class TestMember2Pipeline(unittest.TestCase):
         self.assertEqual(_prefer_richer_mode("qr", "concat"), "qr")
         self.assertEqual(_prefer_richer_mode("raw", "concat"), "concat")
         self.assertEqual(_prefer_richer_mode("raw", "raw"), "raw")
+
+    def test_cli_falls_back_to_settings_and_tuned_defaults(self) -> None:
+        from reteco.main import _cmd_cranfield, _cmd_fuse, _cmd_rerank, _cmd_retrieve
+
+        default_settings = Settings()
+        self.assertEqual(default_settings.bm25_k1, 0.9)
+        self.assertEqual(default_settings.bm25_b, 0.4)
+        self.assertEqual(default_settings.bm25_top_k, 1000)
+        self.assertEqual(default_settings.dense_top_k, 1000)
+        self.assertEqual(default_settings.rrf_alpha, 0.5)
+        self.assertEqual(default_settings.rrf_k, 10)
+        self.assertEqual(default_settings.rrf_top_k, 1000)
+        self.assertEqual(default_settings.rerank_top_k, 100)
+        self.assertEqual(default_settings.rerank_max_length, 1024)
+        self.assertEqual(default_settings.qr_thinking_level, "HIGH")
+        self.assertEqual(default_settings.qr_max_output_tokens, 2048)
+        self.assertEqual(default_settings.qr_max_workers, 2)
+        self.assertEqual(default_settings.qr_min_interval_sec, 4.5)
+
+        parser = build_parser()
+        ret_args = parser.parse_args(["retrieve", "--model", "bm25", "--query-mode", "raw"])
+        self.assertIsNone(ret_args.top_k)
+        fuse_args = parser.parse_args(["fuse", "--run-a", "a", "--run-b", "b"])
+        self.assertIsNone(fuse_args.alpha)
+        self.assertIsNone(fuse_args.k_rrf)
+        self.assertIsNone(fuse_args.top_k)
+        rerank_args = parser.parse_args(["rerank", "--run", "a"])
+        self.assertIsNone(rerank_args.top_k)
+        cran_args = parser.parse_args(["cranfield", "rerank", "--run", "a"])
+        self.assertIsNone(cran_args.alpha)
+        self.assertIsNone(cran_args.k_rrf)
+        self.assertIsNone(cran_args.rerank_top_k)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            custom = Settings(
+                project_root=root,
+                reteco_data_dir=root / "reteco_data",
+                cranfield_data_dir=root / "cranfield_data",
+                artifacts_dir=root / "artifacts",
+                runs_dir=root / "runs",
+                logs_dir=root / "logs",
+                bm25_top_k=77,
+                dense_top_k=88,
+                rrf_alpha=0.4,
+                rrf_k=15,
+                rrf_top_k=99,
+                rerank_top_k=25,
+            )
+
+            # retrieve (bm25 & dense) fallback to settings.bm25_top_k / dense_top_k
+            captured_top_k: list[int] = []
+
+            class _DummyBM25:
+                def __init__(self, **_kwargs: object) -> None:
+                    pass
+
+                def retrieve(self, _queries: object, top_k: int = 0) -> dict[str, list[ScoredDoc]]:
+                    captured_top_k.append(top_k)
+                    return {}
+
+                def close(self) -> None:
+                    pass
+
+            class _DummyDense(_DummyBM25):
+                pass
+
+            with (
+                patch("reteco.main.load_turns", return_value=[]),
+                patch("reteco.main.load_or_build_queries", return_value=[]),
+                patch("reteco.main.load_corpus", return_value=[]),
+                patch("reteco.main.DenseIndexer.build_index", return_value=IndexStats(
+                    domain="drones", index_type="faiss.IndexFlatIP", model_name="voyage-4-large",
+                    doc_count=0, dim=1024, index_time_sec=0.0, index_size_bytes=0
+                )),
+                patch("reteco.main.DenseRetriever", _DummyDense),
+                patch("reteco.indexing.bm25_indexer.build_bm25_index", return_value=IndexStats(
+                    domain="drones", index_type="lucene_bm25_gensim", model_name="bm25",
+                    doc_count=0, dim=0, index_time_sec=0.0, index_size_bytes=0
+                )),
+                patch("reteco.retrieval.bm25.BM25Retriever", _DummyBM25),
+                patch("reteco.main.write_trec_run") as mock_write,
+                patch("reteco.main.evaluate_domain_run", return_value={"NDCG@10": 0.0, "num_topics": 0}),
+                patch("reteco.main.save_run_metadata"),
+                patch("reteco.main.aggregate_run_summary", return_value={"domains": {}, "macro_average": {}}),
+            ):
+                _cmd_retrieve(
+                    parser.parse_args(["retrieve", "--model", "bm25", "--query-mode", "raw", "--domain", "drones"]),
+                    custom,
+                )
+                _cmd_retrieve(
+                    parser.parse_args(["retrieve", "--model", "dense", "--query-mode", "raw", "--domain", "drones"]),
+                    custom,
+                )
+                self.assertEqual(captured_top_k, [77, 88])
+                self.assertEqual(mock_write.call_args_list[0].kwargs["top_k"], 77)
+                self.assertEqual(mock_write.call_args_list[1].kwargs["top_k"], 88)
+
+            # fuse & rerank fallback to settings.rrf_* and settings.rerank_top_k
+            for rid in ("run_a", "run_b"):
+                p = custom.domain_run_dir(rid, "drones") / "run.trec"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("", encoding="utf-8")
+
+            with (
+                patch("reteco.main.fuse_trec_files") as mock_fuse,
+                patch("reteco.main.evaluate_domain_run", return_value={"NDCG@10": 0.0}),
+                patch("reteco.main.save_run_metadata"),
+                patch("reteco.main.aggregate_run_summary", return_value={"domains": {}, "macro_average": {}}),
+            ):
+                _cmd_fuse(
+                    parser.parse_args(["fuse", "--run-a", "run_a", "--run-b", "run_b", "--domain", "drones"]),
+                    custom,
+                )
+                self.assertEqual(mock_fuse.call_args.kwargs["alpha"], 0.4)
+                self.assertEqual(mock_fuse.call_args.kwargs["k_rrf"], 15)
+                self.assertEqual(mock_fuse.call_args.kwargs["top_k"], 99)
+
+            with (
+                patch("reteco.main.load_turns", return_value=[]),
+                patch("reteco.main.load_or_build_queries", return_value=[]),
+                patch("reteco.main.CrossEncoderReranker") as mock_ce,
+                patch("reteco.main.evaluate_domain_run", return_value={"NDCG@10": 0.0}),
+                patch("reteco.main.save_run_metadata"),
+                patch("reteco.main.aggregate_run_summary", return_value={"domains": {}, "macro_average": {}}),
+            ):
+                _cmd_rerank(
+                    parser.parse_args(["rerank", "--run", "run_a", "--domain", "drones"]),
+                    custom,
+                )
+                self.assertEqual(mock_ce.return_value.rerank_trec_file.call_args.kwargs["top_k"], 25)
+
+            with patch("reteco.main.run_cranfield_fuse", return_value={}) as mock_cf_fuse:
+                _cmd_cranfield(
+                    parser.parse_args(["cranfield", "fuse", "--run-a", "run_a", "--run-b", "run_b"]),
+                    custom,
+                )
+                self.assertEqual(mock_cf_fuse.call_args.kwargs["alpha"], 0.4)
+                self.assertEqual(mock_cf_fuse.call_args.kwargs["k_rrf"], 15)
+
+            with patch("reteco.main.run_cranfield_rerank", return_value={}) as mock_cf_rerank:
+                _cmd_cranfield(
+                    parser.parse_args(["cranfield", "rerank", "--run", "run_a"]),
+                    custom,
+                )
+                self.assertEqual(mock_cf_rerank.call_args.kwargs["top_k"], 25)
+
+    def test_voyage_embed_passes_output_dimension_from_settings(self) -> None:
+        from reteco.indexing.dense_indexer import create_voyage_embed_fn
+
+        captured_calls: list[dict[str, object]] = []
+
+        class _FakeResp:
+            def __init__(self, n: int) -> None:
+                self.embeddings = [[0.1, 0.2] for _ in range(n)]
+
+        class _FakeClient:
+            def __init__(self, api_key: str) -> None:
+                self.api_key = api_key
+
+            def embed(self, **kwargs: object) -> _FakeResp:
+                captured_calls.append(kwargs)
+                return _FakeResp(len(kwargs["texts"]))  # type: ignore[arg-type]
+
+        fake_voyageai = types.SimpleNamespace(Client=_FakeClient, error=types.SimpleNamespace())
+        with patch.dict(sys.modules, {"voyageai": fake_voyageai}):
+            fn = create_voyage_embed_fn(
+                model_name="voyage-4-large",
+                api_key="test-key",
+                output_dimension=512,
+            )
+            out = fn(["hello"], "document")
+            self.assertEqual(len(out), 1)
+            self.assertEqual(
+                captured_calls[-1],
+                {
+                    "texts": ["hello"],
+                    "model": "voyage-4-large",
+                    "input_type": "document",
+                    "truncation": True,
+                    "output_dimension": 512,
+                },
+            )
+
+            settings = Settings(voyage_api_key="test-key", dense_dim=2048)
+            indexer = DenseIndexer(settings=settings)
+            indexer._get_embed_fn()(["doc"], "document")
+            self.assertEqual(captured_calls[-1]["output_dimension"], 2048)
+
+            with tempfile.TemporaryDirectory() as tmp:
+                idx_dir = Path(tmp) / "idx"
+                idx_dir.mkdir()
+                (idx_dir / "doc_ids.json").write_text(json.dumps(["d1"]), encoding="utf-8")
+                (idx_dir / "faiss.index").write_bytes(b"fake")
+                fake_faiss = types.SimpleNamespace(
+                    read_index=lambda _p: types.SimpleNamespace(ntotal=1, d=2048)
+                )
+                with patch("reteco.retrieval.dense._require_faiss", return_value=fake_faiss):
+                    retriever = DenseRetriever(index_dir=idx_dir, settings=settings)
+                    retriever._get_embed_fn()(["q"], "query")
+                    self.assertEqual(captured_calls[-1]["output_dimension"], 2048)
+                    self.assertEqual(captured_calls[-1]["input_type"], "query")
 
 
 if __name__ == "__main__":

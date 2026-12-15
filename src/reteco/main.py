@@ -116,7 +116,8 @@ def _cmd_retrieve(args: argparse.Namespace, settings: Settings) -> int:
     split: str = args.split
     model: str = args.model
     run_id = args.run_id or f"{split}_{model}_{query_mode}"
-    top_k: int = args.top_k
+    default_top_k = settings.bm25_top_k if model == "bm25" else settings.dense_top_k
+    top_k: int = args.top_k if args.top_k is not None else default_top_k
 
     index_stats_by_domain: dict[str, Any] = {}
     processor = _resolve_query_processor(query_mode, settings=settings)
@@ -292,8 +293,11 @@ def _prefer_richer_mode(mode_a: QueryMode, mode_b: QueryMode) -> QueryMode:
 
 def _cmd_fuse(args: argparse.Namespace, settings: Settings) -> int:
     domains = resolve_domains(args.domain)
+    alpha: float = args.alpha if args.alpha is not None else settings.rrf_alpha
+    k_rrf: int = args.k_rrf if args.k_rrf is not None else settings.rrf_k
+    top_k: int = args.top_k if args.top_k is not None else settings.rrf_top_k
     run_id = args.run_id or _default_fuse_run_id(
-        args.run_a, args.run_b, args.alpha, args.k_rrf
+        args.run_a, args.run_b, alpha, k_rrf
     )
     split, mode_a = _infer_split_and_mode(args.run_a, args.split, None, settings)
     _, mode_b = _infer_split_and_mode(args.run_b, args.split, None, settings)
@@ -323,9 +327,9 @@ def _cmd_fuse(args: argparse.Namespace, settings: Settings) -> int:
                 run_b_path=run_b_path,
                 out_path=out_path,
                 run_id=run_id,
-                alpha=args.alpha,
-                k_rrf=args.k_rrf,
-                top_k=args.top_k,
+                alpha=alpha,
+                k_rrf=k_rrf,
+                top_k=top_k,
             )
 
         metrics_path = settings.domain_run_dir(run_id, domain) / "metrics.json"
@@ -355,9 +359,9 @@ def _cmd_fuse(args: argparse.Namespace, settings: Settings) -> int:
         ranking_config={
             "run_a": args.run_a,
             "run_b": args.run_b,
-            "alpha": args.alpha,
-            "k_rrf": args.k_rrf,
-            "top_k": args.top_k,
+            "alpha": alpha,
+            "k_rrf": k_rrf,
+            "top_k": top_k,
         },
         random_seed=settings.random_seed,
     )
@@ -379,7 +383,7 @@ def _cmd_fuse(args: argparse.Namespace, settings: Settings) -> int:
 def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
     domains = resolve_domains(args.domain)
     source_run = args.run
-    top_k = args.top_k
+    top_k: int = args.top_k if args.top_k is not None else settings.rerank_top_k
     run_id = args.run_id or f"{source_run}_rerank{top_k}"
     split, query_mode = _infer_split_and_mode(
         source_run, args.split, args.query_mode, settings
@@ -560,8 +564,8 @@ def _cmd_cranfield(args: argparse.Namespace, settings: Settings) -> int:
             run_a=args.run_a,
             run_b=args.run_b,
             run_id=args.run_id,
-            alpha=args.alpha,
-            k_rrf=args.k_rrf,
+            alpha=args.alpha if args.alpha is not None else settings.rrf_alpha,
+            k_rrf=args.k_rrf if args.k_rrf is not None else settings.rrf_k,
             top_k=args.top_k,
             score_threshold=args.score_threshold,
             positive_only=args.positive_only,
@@ -574,7 +578,11 @@ def _cmd_cranfield(args: argparse.Namespace, settings: Settings) -> int:
         metrics = run_cranfield_rerank(
             source_run_id=args.run,
             run_id=args.run_id,
-            top_k=args.rerank_top_k,
+            top_k=(
+                args.rerank_top_k
+                if args.rerank_top_k is not None
+                else settings.rerank_top_k
+            ),
             score_threshold=args.score_threshold,
             positive_only=args.positive_only,
             reranker_model=args.reranker_model,
@@ -612,25 +620,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_ret.add_argument("--split", choices=["train", "dev"], default="dev")
     p_ret.add_argument("--domain", default="all")
     p_ret.add_argument("--run-id", default=None)
-    p_ret.add_argument("--top-k", type=int, default=1000)
+    p_ret.add_argument("--top-k", type=int, default=None)
     p_ret.add_argument("--force", action="store_true")
 
     # fuse
     p_fuse = sub.add_parser("fuse", help="Weighted RRF fusion of two existing runs")
     p_fuse.add_argument("--run-a", required=True)
     p_fuse.add_argument("--run-b", required=True)
-    p_fuse.add_argument("--alpha", type=float, default=0.5)
-    p_fuse.add_argument("--k-rrf", type=int, default=60)
+    p_fuse.add_argument("--alpha", type=float, default=None)
+    p_fuse.add_argument("--k-rrf", type=int, default=None)
     p_fuse.add_argument("--split", choices=["train", "dev"], default=None)
     p_fuse.add_argument("--domain", default="all")
     p_fuse.add_argument("--run-id", default=None)
-    p_fuse.add_argument("--top-k", type=int, default=1000)
+    p_fuse.add_argument("--top-k", type=int, default=None)
     p_fuse.add_argument("--force", action="store_true")
 
     # rerank
     p_rerank = sub.add_parser("rerank", help="Cross-Encoder rerank Top-K of a run")
     p_rerank.add_argument("--run", required=True)
-    p_rerank.add_argument("--top-k", type=int, default=50)
+    p_rerank.add_argument("--top-k", type=int, default=None)
     p_rerank.add_argument("--reranker-model", default=None)
     p_rerank.add_argument("--split", choices=["train", "dev"], default=None)
     p_rerank.add_argument("--query-mode", choices=["raw", "concat", "qr"], default=None)
@@ -675,10 +683,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_cran.add_argument("--run-a", default=None)
     p_cran.add_argument("--run-b", default=None)
     p_cran.add_argument("--run-id", default=None)
-    p_cran.add_argument("--alpha", type=float, default=0.5)
-    p_cran.add_argument("--k-rrf", type=int, default=60)
+    p_cran.add_argument("--alpha", type=float, default=None)
+    p_cran.add_argument("--k-rrf", type=int, default=None)
     p_cran.add_argument("--top-k", type=int, default=None)
-    p_cran.add_argument("--rerank-top-k", type=int, default=50)
+    p_cran.add_argument("--rerank-top-k", type=int, default=None)
     p_cran.add_argument("--reranker-model", default=None)
     p_cran.add_argument("--score-threshold", type=float, default=None)
     p_cran.add_argument("--positive-only", action="store_true")

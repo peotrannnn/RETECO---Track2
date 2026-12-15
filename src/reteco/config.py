@@ -58,30 +58,34 @@ class Settings(BaseSettings):
     dense_max_retries: int = 6
     dense_top_k: int = 1000
 
-    # Query rewriting (Member 1 / Gemma 4)
+    # Query rewriting (Member 1 / Gemma 4 31B: 30 RPM, 16K TPM, 14.4K RPD)
+    # `HIGH` enables reasoning for multi-turn coreference/technical expansion;
+    # 2048 output tokens leaves headroom for thinking + final query, while
+    # workers=2 & min_interval_sec=4.5 (~13 RPM) stay within the 16K TPM cap.
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
     qr_model_name: str = "gemma-4-31b-it"
     qr_temperature: float = 0.0
-    qr_max_output_tokens: int = 1024
-    qr_thinking_level: str | None = "MINIMAL"
+    qr_max_output_tokens: int = 2048
+    qr_thinking_level: str | None = "HIGH"
     qr_max_retries: int = 10
-    qr_max_workers: int = 8
-    qr_min_interval_sec: float = 0.0
+    qr_max_workers: int = 2
+    qr_min_interval_sec: float = 4.5
 
-    # Weighted RRF Fusion parameters
+    # Weighted RRF Fusion parameters (tuned on RETECO train 11 domains: k_rrf=10;
+    # alpha=0.5 is #1 on train11/dev, alpha=0.4 is the tie-free alternative)
     rrf_alpha: float = 0.5
-    rrf_k: int = 60
+    rrf_k: int = 10
     rrf_top_k: int = 1000
 
-    # Cross-Encoder Reranker parameters
+    # Cross-Encoder Reranker parameters (top_k=100 leverages Recall@100~94.3%,
+    # max_length=1024 avoids truncating long passages)
     reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
-    rerank_top_k: int = 50
+    rerank_top_k: int = 100
     rerank_batch_size: int = 32
-    rerank_max_length: int = 512
+    rerank_max_length: int = 1024
     rerank_device: str | None = None
 
-    # Retrieval / evaluation defaults
-    retrieve_top_k: int = 1000
+    # Evaluation defaults
     eval_k_values: tuple[int, ...] = (1, 5, 10, 25, 50, 100)
 
     model_config = SettingsConfigDict(
