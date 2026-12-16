@@ -486,8 +486,8 @@ class TestMember2Pipeline(unittest.TestCase):
         self.assertEqual(default_settings.rerank_max_length, 1024)
         self.assertEqual(default_settings.qr_thinking_level, "HIGH")
         self.assertEqual(default_settings.qr_max_output_tokens, 2048)
-        self.assertEqual(default_settings.qr_max_workers, 2)
-        self.assertEqual(default_settings.qr_min_interval_sec, 4.5)
+        self.assertEqual(default_settings.qr_max_workers, 10)
+        self.assertEqual(default_settings.qr_min_interval_sec, 2.5)
 
         parser = build_parser()
         ret_args = parser.parse_args(["retrieve", "--model", "bm25", "--query-mode", "raw"])

@@ -61,15 +61,17 @@ class Settings(BaseSettings):
     # Query rewriting (Member 1 / Gemma 4 31B: 30 RPM, 16K TPM, 14.4K RPD)
     # `HIGH` enables reasoning for multi-turn coreference/technical expansion;
     # 2048 output tokens leaves headroom for thinking + final query, while
-    # workers=2 & min_interval_sec=4.5 (~13 RPM) stay within the 16K TPM cap.
+    # workers=10 & min_interval_sec=2.5 (paced at 24 RPM) stay within 30 RPM / 16K TPM.
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
     qr_model_name: str = "gemma-4-31b-it"
     qr_temperature: float = 0.0
     qr_max_output_tokens: int = 2048
-    qr_thinking_level: str | None = "HIGH"
+    qr_thinking_level: str | None = "MINIMAL" #  MINIMAL or HIGH
+    qr_include_thoughts: bool = True
+    qr_timeout_sec: float | None = 60.0
     qr_max_retries: int = 10
-    qr_max_workers: int = 2
-    qr_min_interval_sec: float = 4.5
+    qr_max_workers: int = 8
+    qr_min_interval_sec: float = 2.5
 
     # Weighted RRF Fusion parameters (tuned on RETECO train 11 domains: k_rrf=10;
     # alpha=0.5 is #1 on train11/dev, alpha=0.4 is the tie-free alternative)

@@ -7,6 +7,8 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from reteco.config import Settings
 from reteco.evaluation.analyzer import (
@@ -30,7 +32,10 @@ from reteco.models import Document, ProcessedQuery, Turn
 from reteco.query_processing.base import load_or_build_queries
 from reteco.query_processing.rewriter import (
     LLMQueryRewriter,
+    RewriteResult,
     _clean_rewritten_text,
+    _extract_response_parts,
+    create_google_rewrite_fn,
     format_rewrite_prompt,
     resolve_qr_model_name,
 )
@@ -439,6 +444,138 @@ class TestMember1Pipeline(unittest.TestCase):
             for key in ("MAP", "P", "R", "F1", "Rprec"):
                 self.assertIn(key, metrics)
             self.assertFalse((root / "runs" / "summary.json").exists())
+
+    def test_qr_thoughts_extraction_and_metadata_persistence(self) -> None:
+        fake_resp = SimpleNamespace(
+            candidates=[
+                SimpleNamespace(
+                    content=SimpleNamespace(
+                        parts=[
+                            SimpleNamespace(
+                                text="Resolve 'it' to FPV brushless motor bearings.",
+                                thought=True,
+                            ),
+                            SimpleNamespace(
+                                text='Rewritten Query: "FPV brushless motor bearing oil damage"',
+                                thought=False,
+                            ),
+                        ]
+                    )
+                )
+            ],
+            usage_metadata=SimpleNamespace(thoughts_token_count=42),
+            text="fallback text should not override parts",
+        )
+        extracted = _extract_response_parts(fake_resp)
+        self.assertEqual(
+            extracted,
+            RewriteResult(
+                text='Rewritten Query: "FPV brushless motor bearing oil damage"',
+                thoughts="Resolve 'it' to FPV brushless motor bearings.",
+                thoughts_token_count=42,
+            ),
+        )
+
+        captured: dict[str, object] = {}
+
+        class _FakeModels:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def generate_content(self, *, model, contents, config):
+                self.calls += 1
+                captured["model"] = model
+                captured["contents"] = contents
+                captured["config"] = config
+                if self.calls == 1:
+                    raise RuntimeError("503 UNAVAILABLE temporary spike")
+                return fake_resp
+
+        class _FakeClient:
+            def __init__(self, api_key: str, **kwargs) -> None:
+                captured["api_key"] = api_key
+                captured["client_kwargs"] = kwargs
+                self.models = _FakeModels()
+
+        logged_warnings: list[str] = []
+        with (
+            patch("google.genai.Client", _FakeClient),
+            patch("reteco.query_processing.rewriter.time.sleep", lambda _s: None),
+            patch(
+                "reteco.query_processing.rewriter.tqdm.write",
+                lambda msg: logged_warnings.append(msg),
+            ),
+        ):
+            fn = create_google_rewrite_fn(
+                model_name="gemma-4",
+                api_key="test-key",
+                thinking_level="HIGH",
+                include_thoughts=True,
+                max_retries=3,
+                timeout_sec=45.0,
+            )
+            result = fn("test prompt")
+
+        self.assertIsInstance(result, RewriteResult)
+        self.assertEqual(captured["model"], "gemma-4-31b-it")
+        self.assertEqual(captured["client_kwargs"]["http_options"].timeout, 45000)
+        self.assertEqual(len(logged_warnings), 1)
+        self.assertIn("[qr][retry]", logged_warnings[0])
+        self.assertIn("503 UNAVAILABLE", logged_warnings[0])
+        gen_cfg = captured["config"]
+        self.assertEqual(gen_cfg.thinking_config.thinking_level, "HIGH")
+        self.assertTrue(gen_cfg.thinking_config.include_thoughts)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            settings = Settings(
+                project_root=root,
+                artifacts_dir=root / "artifacts",
+                runs_dir=root / "runs",
+                logs_dir=root / "logs",
+            )
+            turn = Turn(
+                qid="ex_2_turn_2",
+                conversation_id="ex_2",
+                turn_id=2,
+                query="Why does it fail?",
+                conversation_history="User: How do FPV brushless motor bearings work?",
+            )
+            rewriter = LLMQueryRewriter(
+                settings=settings,
+                rewrite_fn=lambda _prompt: extracted,
+            )
+            saved = load_or_build_queries(
+                domain="drones",
+                split="train",
+                query_mode="qr",
+                turns=[turn],
+                processor=rewriter,
+                settings=settings,
+            )
+            self.assertEqual(
+                saved[0].text, "FPV brushless motor bearing oil damage"
+            )
+            self.assertEqual(
+                saved[0].metadata["thoughts"],
+                "Resolve 'it' to FPV brushless motor bearings.",
+            )
+            self.assertEqual(saved[0].metadata["thoughts_token_count"], 42)
+            self.assertTrue(saved[0].metadata["include_thoughts"])
+
+            reloaded = load_or_build_queries(
+                domain="drones",
+                split="train",
+                query_mode="qr",
+                turns=[turn],
+                processor=None,
+                settings=settings,
+            )
+            self.assertEqual(
+                reloaded[0].metadata["thoughts"],
+                "Resolve 'it' to FPV brushless motor bearings.",
+            )
+            self.assertEqual(reloaded[0].metadata["thoughts_token_count"], 42)
 
 
 if __name__ == "__main__":
