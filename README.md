@@ -42,12 +42,17 @@ Repository triển khai, đánh giá và so sánh các phương pháp **Conversa
 
 ### Tóm tắt kết quả trên Cranfield (1,400 docs / 225 queries — Đánh giá độc lập)
 
-| Hạng | Run ID | `MAP` | `Rprec` | `Best F1` (sweep ngưỡng) |
-| :---: | :--- | :---: | :---: | :---: |
-| **#1** | **`cranfield_dense_voyage-4-large`** | **0.43562** | **0.41022** | 0.34826 |
-| #2 | `cranfield_hybrid_a0.3` (`k=60`) | 0.40935 | 0.39427 | **0.36306** |
-| #3 | `cranfield_hybrid_a0.5_k10` | 0.39316 | 0.38762 | 0.35513 |
-| #4 | `cranfield_bm25` (Baseline) | 0.25566 | 0.23915 | 0.20059 |
+Bảng đầy đủ các độ đo bắt buộc trên toàn bộ tập tài liệu (không cắt `@k`, trích từ [logs/experiments.jsonl](logs/experiments.jsonl)), gồm cả chế độ không đặt ngưỡng lọc (`score_threshold=null`) và ngưỡng tối ưu `F1` (`best_threshold_sweep`):
+
+| Hạng | Run ID | `MAP` | `Rprec` | Full-set `P / R / F1` | Ngưỡng sweep (`thr`) | Sweep `P / R / Best F1` (`avg_ret`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **#1** | **`cranfield_dense_voyage-4-large`** | **0.43562** | **0.41022** | `0.00512 / 1.00000 / 0.01015` *(1,400 docs)* | `0.505922` | `0.36447 / 0.47199 / 0.34826` *(10.58)* |
+| #2 | `cranfield_hybrid_a0.3` (`k=60`) | 0.40935 | 0.39427 | `0.00512 / 1.00000 / 0.01015` *(1,400 docs)* | `0.014037` | `0.37550 / 0.44819 /` **`0.36306`** *(6.52)* |
+| #3 | `cranfield_hybrid_a0.5_k10` | 0.39316 | 0.38762 | `0.00512 / 1.00000 / 0.01015` *(1,400 docs)* | `0.050319` | `0.38470 / 0.42112 / 0.35513` *(5.97)* |
+| #4 | `cranfield_hybrid` (`a=0.5, k=60`) | 0.38645 | 0.38928 | `0.00512 / 1.00000 / 0.01015` *(1,400 docs)* | `0.014037` | `0.36749 / 0.40933 / 0.33890` *(5.92)* |
+| #5 | `cranfield_bm25` (Baseline) | 0.25566 | 0.23915 | `0.00769 / 0.96227 / 0.01517` *(`positive_only`, 968.72 docs)* | — | `— / — / 0.20059` |
+
+> **Giải thích `Full-set P / R / F1` vs. `Sweep`:** Khi chấm trên toàn bộ 1,400 tài liệu mà không đặt ngưỡng điểm (`score_threshold=null`), Dense/Hybrid trả về tất cả 1,400 tài liệu cho mỗi query nên `R = 1.0` nhưng `P ≈ 0.00512`; còn `cranfield_bm25` chạy với `positive_only=true` (chỉ giữ tài liệu khớp term có điểm > 0, trung bình `968.72` docs/query). Khi áp dụng `best_threshold_sweep` trong `cranfield.py` (quét 40 bước để tối đa hóa macro `F1`), `F1` tăng lên `0.348–0.363`. *(Riêng `cranfield_bm25` trong `logs/experiments.jsonl` chạy với `positive_only=true` nên chưa lưu kèm `thr`, `P`, `R` của điểm sweep `0.20059`.)*
 
 ### Việc còn lại cần làm tiếp
 1. **Chạy Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`) trên máy có GPU** (khuyến nghị VRAM ≥ 8 GB, ổ trống ≥ 3 GB):

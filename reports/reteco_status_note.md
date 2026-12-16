@@ -37,13 +37,15 @@ Nguồn dữ liệu: `logs/experiments.jsonl` và `reports/analysis/analysis_rep
 
 ## C. Cranfield (1,400 docs, 225 queries — Đánh giá tách biệt)
 
-| Hạng | Run ID | `MAP` | `Rprec` | `Best F1` (sweep) |
-| :---: | :--- | :---: | :---: | :---: |
-| **#1** | **`cranfield_dense_voyage-4-large`** | **0.43562** | **0.41022** | 0.34826 |
-| #2 | `cranfield_hybrid_a0.3` (`k=60`) | 0.40935 | 0.39427 | **0.36306** |
-| #3 | `cranfield_hybrid_a0.5_k10` | 0.39316 | 0.38762 | 0.35513 |
-| #4 | `cranfield_hybrid` (`a=0.5, k=60`) | 0.38645 | 0.38928 | 0.33890 |
-| #5 | `cranfield_bm25` (Baseline) | 0.25566 | 0.23915 | 0.20059 |
+| Hạng | Run ID | `MAP` | `Rprec` | Full-set `P / R / F1` | Ngưỡng sweep (`thr`) | Sweep `P / R / Best F1` (`avg_ret`) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **#1** | **`cranfield_dense_voyage-4-large`** | **0.43562** | **0.41022** | `0.00512 / 1.00000 / 0.01015` *(1,400)* | `0.505922` | `0.36447 / 0.47199 / 0.34826` *(10.58)* |
+| #2 | `cranfield_hybrid_a0.3` (`k=60`) | 0.40935 | 0.39427 | `0.00512 / 1.00000 / 0.01015` *(1,400)* | `0.014037` | `0.37550 / 0.44819 /` **`0.36306`** *(6.52)* |
+| #3 | `cranfield_hybrid_a0.5_k10` | 0.39316 | 0.38762 | `0.00512 / 1.00000 / 0.01015` *(1,400)* | `0.050319` | `0.38470 / 0.42112 / 0.35513` *(5.97)* |
+| #4 | `cranfield_hybrid` (`a=0.5, k=60`) | 0.38645 | 0.38928 | `0.00512 / 1.00000 / 0.01015` *(1,400)* | `0.014037` | `0.36749 / 0.40933 / 0.33890` *(5.92)* |
+| #5 | `cranfield_bm25` (Baseline) | 0.25566 | 0.23915 | `0.00769 / 0.96227 / 0.01517` *(`positive_only`, 968.72)* | — | `— / — / 0.20059` |
+
+> **Lưu ý:** `Full-set P / R / F1` là kết quả không cắt ngưỡng (`score_threshold=null`); `Sweep` là kết quả tại ngưỡng tối ưu `F1` trong `best_threshold_sweep` (`logs/experiments.jsonl`). Riêng `cranfield_bm25` trong log chạy với `positive_only=true` nên chưa lưu kèm `thr`, `P`, `R` của điểm sweep `0.20059`.
 
 ---
 
