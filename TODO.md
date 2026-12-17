@@ -8,32 +8,36 @@
 >
 > ---
 >
-> ## Trạng thái tiến độ & Thực nghiệm (Cập nhật 2026-12-14)
+> ## Trạng thái tiến độ & Thực nghiệm (Cập nhật 2026-12-17)
 >
-> - **Code pipeline Sub-track 2a:** Đã hoàn thiện 100% cả phần Thành viên 1 & Thành viên 2 (`11/11` unit tests pass tại `tests/test_member1_pipeline.py` và `tests/test_member2_pipeline.py`).
+> - **Code pipeline Sub-track 2a:** Đã hoàn thiện 100% cả phần Thành viên 1 & Thành viên 2 (`16/16` unit tests pass tại `tests/test_member1_pipeline.py` và `tests/test_member2_pipeline.py`). Đã nâng cấp Query Rewriting lên **`recor-qr-v2`** (tự động tách nhánh `T1` / `T2+`, `thinking_level=MINIMAL`, `4` luồng, pacing `3.2s`) và cập nhật mặc định RRF `alpha=0.35, k_rrf=10`.
 > - **Đã chạy xong (✔):**
 >   - ✔ **Lập chỉ mục BM25 + Dense FAISS:** Đã index đủ 11/11 domains (`507,141` docs) cho cả Lucene BM25 (`308.69 MB`) và `voyage-4-large` (`dim=1024`, `IndexFlatIP`), lưu cache sẵn trong `artifacts/indexes/`. Xuất bảng thống kê term tại `reports/analysis/bm25_term_stats.md` (`84.80%` retention).
->   - ✔ **RETECO `train` (Grid Search trên 11 domains, `2,113` turns):** `train11_dense_qr` (`0.4921`), `fuse_train11_bm25_concat_train11_dense_qr_a0.5_k10` (**`0.55007`** / Official `0.55114`), `a0.4_k10` (`0.54983` / `0.54973`).
+>   - ✔ **RETECO `train` (`recor-qr-v2` & Grid Search trên 11 domains, `2,113` turns):**
+>     - `train11_dense_qr_v2` đạt **`0.53378`** (`+0.0417` so với `v1` `0.4921`, cải thiện trên `11/11` domains); `train11_bm25_concat` (`0.45388`) vẫn vượt `train11_bm25_qr_v2` (`0.43540`).
+>     - Grid Search RRF (`bm25_concat + dense_qr_v2`): **`#1` `train11_fuse_bm25_concat_dense_qr_v2_a0.35_k10`** đạt **`0.56661`** (`Official = 0.56655`, `Recall@10 = 0.73595`, `Recall@100 = 0.95308`, sạch ties); kế tiếp `a0.30_k10` (`0.56589`) và `a0.40_k10` (`0.56502`) — vượt xa mốc `v1` (`0.55007`).
 >   - ✔ **RETECO `dev` (11 domains, `858` turns — Kết quả chính thức):**
->     - `dev_bm25_raw`: `0.18267` | `dev_bm25_qr`: `0.37099` | `dev_dense_concat`: `0.42077`
+>     - `dev_bm25_raw`: `0.18267` | `dev_bm25_qr`: `0.37099` | `dev_dense_concat`: `0.42101`
 >     - **`dev_bm25_concat` (Official Baseline)**: **`0.43787`** (`Official = 0.43876`, `Recall@10 = 0.56307`)
->     - `dev_dense_qr`: **`0.45850`** (`Official = 0.45921`, `Recall@10 = 0.63686`, `Recall@100 = 0.91785`)
->     - `dev_fuse_bm25_concat_dense_qr_a0.4_k10` *(sạch ties)*: **`0.51464`** (`Official = 0.51452`, `Recall@10 = 0.70732`)
->     - **`dev_fuse_bm25_concat_dense_qr_a0.5_k10` (#1 hiện tại)**: **`0.51734`** (`Official = 0.52224`, `Recall@100 = 0.94318`) — vượt baseline **+19.0%**.
+>     - `dev_dense_qr` (`v1`): `0.45851` (`Official = 0.45916`, `Recall@10 = 0.63686`, `Recall@100 = 0.91785`)
+>     - **`dev_dense_qr_v2`**: **`0.48019`** (`Official = 0.48078`, `Recall@10 = 0.67133`, `Recall@100 = 0.93805`) — tăng **`+0.0217`** so với `v1`
+>     - `dev_fuse_bm25_concat_dense_qr_a0.4_k10` (`v1`, sạch ties): `0.51455` | `a0.5_k10` (`v1`): `0.51734` (`Official = 0.52223`)
+>     - `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` (`v2`, `#1 train11`, sạch ties): **`0.52796`** (`Official = 0.52807`, `Recall@10 = 0.70954`, `Recall@100 = 0.94579`)
+>     - **`dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10` (#1 hiện tại, sạch ties)**: **`0.53416`** (`Official = 0.53423`, `MRR = 0.53707`, `Recall@10 = 0.71091`, `Recall@100 = 0.94475`) — vượt baseline **`+0.0963` (+22.0%)**.
 >   - ✔ **Cranfield (`1,400` docs / `225` queries):** `cranfield_bm25` (`MAP = 0.25566`), `cranfield_hybrid_a0.3` (`MAP = 0.40935`, `Best F1 = 0.36306`), `cranfield_hybrid_a0.5_k10` (`MAP = 0.39316`), **`cranfield_dense_voyage-4-large` (#1 MAP = `0.43562`, `Rprec = 0.41022`)**.
->   - ✔ **Phân tích & Trực quan hóa:** Đã xuất `reports/analysis/analysis_report.md`, `reports/reteco_status_note.md`, và `reports/eda/retrieval_results/retrieval_eda_report.md` (kèm 4 biểu đồ PNG trong `figures/`).
+>   - ✔ **Phân tích & Trực quan hóa:** Đã xuất `reports/analysis/analysis_report.md` (đã cập nhật `recor-qr-v2`), `reports/reteco_status_note.md`, và `reports/retrieval_results/retrieval_eda_report.md` (kèm 4 biểu đồ PNG trong `reports/retrieval_results/figures/`).
 > - **Việc còn lại cho người tiếp theo (▶):**
 >   1. **▶ Chạy Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`) trên GPU (Colab L4/A100 hoặc máy có GPU ≥ 8 GB VRAM, ổ trống ≥ 3 GB):**
->      - Trên RETECO `dev` (tận dụng `Recall@100 ≈ 94.3%`; code đã nâng cấp để tự động ưu tiên `--query-mode qr` khi rerank từ run Hybrid `concat+qr`, và nên nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài):
->        `$env:RETECO_RERANK_MAX_LENGTH="1024"; python -m reteco.main rerank --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 --query-mode qr --split dev --domain all --top-k 100`
->        *(Khuyên chạy thêm trên bản sạch ties `dev_fuse_bm25_concat_dense_qr_a0.4_k10` để đối chiếu.)*
+>      - Trên RETECO `dev` (tận dụng `Recall@100 ≈ 94.5–94.6%`; code tự ưu tiên `--query-mode qr` với cache `recor-qr-v2` sẵn có, nên nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài):
+>        `RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 --query-mode qr --split dev --domain all --top-k 100`
+>        *(Khuyên chạy thêm trên bản `#1 train11` là `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` để đối chiếu.)*
 >      - Trên Cranfield:
->        `python -m reteco.main cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100`
+>        `uv run reteco cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100`
 >      - Sau khi rerank xong, chạy lại `analyze` để cập nhật bảng có thêm cột Rerank.
->   2. **▶ Làm nội dung Slide / Báo cáo (Mục 1–5 bên dưới):** Lấy số liệu từ `reports/analysis/analysis_report.md`, `reports/reteco_status_note.md` và 4 hình từ `reports/eda/retrieval_results/figures/`.
+>   2. **▶ Làm nội dung Slide / Báo cáo (Mục 1–5 bên dưới):** Lấy số liệu từ `reports/analysis/analysis_report.md`, `reports/reteco_status_note.md` và 4 hình từ `reports/retrieval_results/figures/`.
 > - **Lưu ý kỹ thuật cần nhớ khi phát triển tiếp:**
 >   - **Biến môi trường cấu hình (`config.py`):** Dùng tiền tố **`RETECO_`** (ví dụ `RETECO_BM25_K1`, `RETECO_BM25_B`, `RETECO_RERANK_MAX_LENGTH`), không bỏ tiền tố.
->   - **Nhiễu đồng điểm RRF ở `alpha = 0.5` (`fusion.py`):** Khi `alpha = 0.5`, tài liệu chỉ xuất hiện ở 1 nhánh với cùng hạng sẽ hòa điểm (`271` ties trong Top-10 trên `dev`); `scorer.py` xếp theo `rank` (`doc_id` tăng dần) còn `pytrec_eval` xếp theo `doc_id` giảm dần (`0.52224` vs `0.51734`). Vì giữ đúng công thức RRF gốc, nên báo cáo song song hoặc dùng `a0.4_k10` (`0.51464` / `0.51452`) làm mốc sạch ties.
+>   - **Nhiễu đồng điểm RRF ở `alpha = 0.5` (`fusion.py`):** Khi `alpha = 0.5` (mốc `v1`), tài liệu chỉ xuất hiện ở 1 nhánh với cùng hạng sẽ hòa điểm (`271` ties trong Top-10 trên `dev`); `scorer.py` xếp theo `rank` (`doc_id` tăng dần) còn `pytrec_eval` xếp theo `doc_id` giảm dần (`0.52223` vs `0.51734`). Ở `recor-qr-v2`, hai cấu hình dẫn đầu `a=0.4` (`0.53416` / `0.53423`) và `a=0.35` (`0.52796` / `0.52807`) đều sạch ties.
 >   - **Tổng hợp `summary.json` theo `--domain`:** Khi chạy thử 1–3 domain trên một `run_id` đã có, `aggregate_run_summary` sẽ ghi đè `summary.json` theo đúng tập domain vừa truyền; hãy chạy `reteco eval --run <run_id> --domain all` sau khi hoàn tất đủ 11 domain.
 >   - **Cache query embeddings (`dense.py`):** Đã nâng cấp hash `texts_sha256` trong `.qids.json` để tự động làm mới vector query khi sửa prompt QR (vẫn tương thích ngược với cache cũ).
 >   - **Chạy CLI:** Ưu tiên dùng `reteco ...` (hoặc `.\.venv\Scripts\reteco.exe`) thay cho `python -m reteco.main` để tránh cảnh báo `RuntimeWarning` của `runpy` (vô hại).
@@ -166,13 +170,13 @@
     - **Tech stack chốt:** Python 3.13+ (`uv`, Pydantic), **Pyserini / Lucene** (BM25), **FAISS `IndexFlatIP`** (Exact Dense Search), **Voyage AI API** (`voyage-4-large` Embedding), **Google AI Studio** (`Gemma 4` Query Rewriting), **Sentence-Transformers / PyTorch** (Cross-Encoder Reranker), `pytrec_eval`, `scorer.py`, `format_checker.py`.
     - Chiến lược thực nghiệm gọn (Greedy Search):
         1. [x] Chạy Baseline **BM25** (Raw Query vs. Concat History vs. Query Rewriting) – đối chiếu với baseline chính thức. *(Đã xong `raw`/`concat`/`qr` trên cả `train` và `dev` 11 domain)*
-        2. [x] Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting). *(Đã xong `dev_dense_concat` = `0.4208` và `dev_dense_qr` = `0.4585`)*
-        3. [x] Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$). *(Đã grid search trên `train11` và chạy chốt `dev`: `a0.4_k10` = `0.5146`, `a0.5_k10` = `0.5173` / Official `0.5222`)*
+        2. [x] Chạy **Dense Embedding + FAISS `IndexFlatIP`** (Concat History vs. Query Rewriting). *(Đã xong `dev_dense_concat` = `0.4210`, `dev_dense_qr` `v1` = `0.4585` và `dev_dense_qr_v2` = `0.4802`)*
+        3. [x] Chạy **Hybrid RRF** kết hợp cặp BM25 + Dense tốt nhất (tinh chỉnh siêu tham số $k_{\text{RRF}}$ và trọng số $w_{\text{BM25}}, w_{\text{Dense}}$). *(Đã grid search trên `train11` với `recor-qr-v2`: `a0.35_k10` = `0.5666`; chạy chốt `dev`: `a0.35_k10` = `0.5280`, **`a0.4_k10` = `0.5342`** / Official `0.5342`, sạch ties)*
         4. [ ] Bật **Cross-Encoder Reranker** trên Top-50/100 của cấu hình Hybrid tốt nhất. *(Code xong; ▶ chờ bạn tiếp theo chạy trên GPU)*
 - [ ]  **Đánh giá bắt buộc trên bộ ngữ liệu Cranfield (`MAP, P, R, F1` trên toàn bộ tập dữ liệu, không cắt `@k`):**
     - [x]  Viết pipeline/script đánh giá riêng trên bộ **Cranfield** (1,400 tài liệu / 225 truy vấn), tách biệt hoàn toàn với `reteco_data/` và không chỉnh sửa `src/reteco/utilities/`. *(Đã xong `evaluation/cranfield.py` + chạy xong BM25 `0.25566`, Dense `0.43562`, Hybrid `a0.3` `0.40935` / `a0.5_k10` `0.39316`)*
     - [ ]  Báo cáo bảng kết quả đối chứng trên Cranfield với đủ 4 độ đo bắt buộc trên toàn bộ tập dữ liệu (không dùng `@k`): **`MAP`** (toàn bộ 1,400 tài liệu), **`P` (Precision)**, **`R` (Recall)**, **`F1`** (`set_P`, `set_recall`, `set_F` — nêu rõ ngưỡng điểm `score_threshold` / `positive_only` dùng để lọc tập trả về). *(Đã có số liệu BM25, Dense, Hybrid; ▶ còn chạy thêm Rerank & đưa vào slide)*
-- [x]  **Bảng kết quả đánh giá trên ngữ liệu chính RETECO:** *(Đã xuất tại `reports/analysis/analysis_report.md` và `reports/eda/retrieval_results/retrieval_eda_report.md`)*
+- [x]  **Bảng kết quả đánh giá trên ngữ liệu chính RETECO:** *(Đã xuất tại `reports/analysis/analysis_report.md` và `reports/retrieval_results/retrieval_eda_report.md`)*
     - Trình bày công thức các độ đo: **nDCG@10** (chỉ số chính thức – **Macro-average trên 11 lĩnh vực**), **MAP@10**, **Recall@10**, **MRR** (và **P@10**).
     - *Bảng 1:* So sánh tổng hợp các cấu hình trên tập Dev (BM25, Dense, Hybrid, Hybrid+Rerank; có/không có Query Rewriting).
     - *Bảng 2 (Chẩn đoán sâu):* Phân rã `nDCG@10` theo **11 lĩnh vực** và theo **độ sâu lượt thoại ($T_1 \rightarrow T_5+$)** để chứng minh tác dụng của Query Rewriting và Dense/Hybrid ở các lượt thoại sâu.

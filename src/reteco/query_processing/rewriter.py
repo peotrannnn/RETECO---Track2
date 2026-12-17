@@ -32,8 +32,9 @@ class RewriteResult:
 
 RewriteFn = Callable[[str], str | RewriteResult]
 
-PROMPT_VERSION = "recor-qr-v1"
-DEFAULT_QR_PROMPT_TEMPLATE = """You are a search query rewriting assistant for multi-turn, reasoning-intensive conversational document retrieval in the "{domain}" domain.
+PROMPT_VERSION = "recor-qr-v2"
+
+T1_QR_PROMPT_TEMPLATE = """You are a search query rewriting assistant for multi-turn, reasoning-intensive conversational document retrieval in the "{domain}" domain.
 
 Rewrite the current user query into a single, self-contained search query optimized for both lexical (BM25) and semantic (dense) passage retrieval.
 
@@ -52,6 +53,36 @@ Current Query:
 
 Rewritten Query:"""
 
+T2PLUS_QR_PROMPT_TEMPLATE = """You are a query rewriting assistant for multi-turn, reasoning-intensive conversational dense retrieval in the "{domain}" domain.
+
+Transform the Current Query and Conversation History into ONE single-sentence, self-contained search query (20-35 words) optimized for dense passage retrieval.
+
+Strict Rules:
+1. Primary Intent First: Resolve all pronouns and ellipses so the query focuses squarely on what the Current Query asks (do not replace it with an earlier turn's question).
+2. Quantified Anchor Carryover (3-6 terms): Explicitly retain 3 to 6 concrete anchor terms established in BOTH prior questions and prior answers — including proper nouns, countries/places, exact filenames/configs, CLI flags, APIs/topics, product models, and named concepts or contrasting terms (e.g., if prior turns discussed both X and Y, keep both).
+3. Reasoning Bridge (0-2 concepts): Only when the dialogue describes a phenomenon, rule, or mechanism indirectly, include at most 1-2 canonical underlying theories, laws, or technical mechanisms. Never invent unmentioned libraries, product SKUs, or facts contradicted by history.
+4. Format & Length Budget: Output ONLY ONE single plain-text sentence (20-35 words) with no "Context:" section, no markdown, no bullets, and no quotes.
+
+Example 1:
+Conversation History: Q: In debt to GDP ratios, why do some sources say it's 85% for the US while others mention 300%? A: The difference comes down to what kind of debt is being measured. When you see 85%, that refers to the federal government's debt compared to GDP—mostly Treasury securities held by the public and government accounts. Higher numbers like 300% include business and household debt.
+Current Query: Is there a standard way they decide what counts as public debt and what gets left out?
+Rewritten Query: How is public debt defined and separated from private household and corporate debt in United States federal government debt-to-GDP ratio calculations involving Treasury securities?
+
+Example 2:
+Conversation History: Q: In weather and humidity, how do tiny droplets affect when condensation and rain actually start? A: Tiny droplets make it harder for condensation and rain to start because their curved surfaces mean they have a higher vapor pressure than larger droplets or flat surfaces, requiring air above normal saturation.
+Current Query: Then what actually triggers rain instead of just making more clouds when the air gets that humid?
+Rewritten Query: What triggers condensation and rain formation instead of tiny curved-surface cloud droplets with higher vapor pressure under supersaturation according to the Kelvin equation?
+
+Conversation History:
+{history}
+
+Current Query:
+{query}
+
+Rewritten Query:"""
+
+DEFAULT_QR_PROMPT_TEMPLATE = T2PLUS_QR_PROMPT_TEMPLATE
+
 _MODEL_ALIASES: dict[str, str] = {
     "gemma-4": "gemma-4-31b-it",
 }
@@ -63,16 +94,33 @@ def resolve_qr_model_name(model_name: str) -> str:
     return _MODEL_ALIASES.get(cleaned, cleaned)
 
 
+def _has_conversation_history(history: str | None) -> bool:
+    """Return True when `history` carries prior turns (non-empty and not sentinel)."""
+    cleaned = (history or "").strip()
+    return bool(cleaned and cleaned != "No previous conversation.")
+
+
 def format_rewrite_prompt(
     turn: Turn,
     domain: str,
-    prompt_template: str = DEFAULT_QR_PROMPT_TEMPLATE,
+    prompt_template: str | None = None,
+    t1_prompt_template: str = T1_QR_PROMPT_TEMPLATE,
+    t2plus_prompt_template: str = T2PLUS_QR_PROMPT_TEMPLATE,
 ) -> str:
-    """Render the query rewriting prompt for a conversation turn."""
-    hist = (turn.conversation_history or "").strip()
-    if not hist or hist == "No previous conversation.":
-        hist = "(No previous conversation.)"
-    return prompt_template.format(
+    """Render the query rewriting prompt for a conversation turn.
+
+    When `prompt_template` is omitted, dispatches `t1_prompt_template` for turns
+    without prior history (`T1`) and `t2plus_prompt_template` for multi-turn
+    follow-ups (`T2+`).
+    """
+    has_hist = _has_conversation_history(turn.conversation_history)
+    hist = (turn.conversation_history or "").strip() if has_hist else "(No previous conversation.)"
+    template = (
+        prompt_template
+        if prompt_template is not None
+        else (t2plus_prompt_template if has_hist else t1_prompt_template)
+    )
+    return template.format(
         domain=domain,
         history=hist,
         query=turn.query.strip(),
@@ -265,13 +313,22 @@ class LLMQueryRewriter(BaseQueryProcessor):
         self,
         settings: Settings | None = None,
         rewrite_fn: RewriteFn | None = None,
-        prompt_template: str = DEFAULT_QR_PROMPT_TEMPLATE,
+        prompt_template: str | None = None,
+        t1_prompt_template: str = T1_QR_PROMPT_TEMPLATE,
+        t2plus_prompt_template: str = T2PLUS_QR_PROMPT_TEMPLATE,
         prompt_version: str = PROMPT_VERSION,
         model_name: str | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self._rewrite_fn = rewrite_fn
-        self.prompt_template = prompt_template
+        self._custom_prompt_template = prompt_template
+        self.t1_prompt_template = t1_prompt_template
+        self.t2plus_prompt_template = t2plus_prompt_template
+        self.prompt_template = (
+            prompt_template
+            if prompt_template is not None
+            else f"[T1]\n{t1_prompt_template}\n\n[T2+]\n{t2plus_prompt_template}"
+        )
         self.prompt_version = prompt_version
         self.model_name = resolve_qr_model_name(
             model_name or self.settings.qr_model_name
@@ -296,10 +353,13 @@ class LLMQueryRewriter(BaseQueryProcessor):
 
     def process_turn(self, turn: Turn, domain: str, split: str) -> ProcessedQuery:
         """Rewrite a single conversation turn into a standalone retrieval query."""
+        has_hist = _has_conversation_history(turn.conversation_history)
         prompt = format_rewrite_prompt(
             turn=turn,
             domain=domain,
-            prompt_template=self.prompt_template,
+            prompt_template=self._custom_prompt_template,
+            t1_prompt_template=self.t1_prompt_template,
+            t2plus_prompt_template=self.t2plus_prompt_template,
         )
         rewrite_fn = self._get_rewrite_fn()
         raw_result = rewrite_fn(prompt)
@@ -321,6 +381,7 @@ class LLMQueryRewriter(BaseQueryProcessor):
         metadata: dict[str, Any] = {
             "model_name": self.model_name,
             "prompt_version": self.prompt_version,
+            "prompt_branch": "T2+" if has_hist else "T1",
             "temperature": self.settings.qr_temperature,
             "thinking_level": self.settings.qr_thinking_level,
             "include_thoughts": self.settings.qr_include_thoughts,

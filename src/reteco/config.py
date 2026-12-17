@@ -59,23 +59,22 @@ class Settings(BaseSettings):
     dense_top_k: int = 1000
 
     # Query rewriting (Member 1 / Gemma 4 31B: 30 RPM, 16K TPM, 14.4K RPD)
-    # `HIGH` enables reasoning for multi-turn coreference/technical expansion;
-    # 2048 output tokens leaves headroom for thinking + final query, while
-    # workers=10 & min_interval_sec=2.5 (paced at 24 RPM) stay within 30 RPM / 16K TPM.
+    # `MINIMAL` outperforms `HIGH` on dense retrieval ablation (+0.022 Macro on hardware/robotics);
+    # workers=4 & min_interval_sec=3.2 (~18.7 RPM) keep 2-shot recor-qr-v2 prompts within 16K TPM.
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
     qr_model_name: str = "gemma-4-31b-it"
     qr_temperature: float = 0.0
     qr_max_output_tokens: int = 2048
-    qr_thinking_level: str | None = "MINIMAL" #  MINIMAL or HIGH
+    qr_thinking_level: str | None = "MINIMAL"  # MINIMAL or HIGH
     qr_include_thoughts: bool = True
     qr_timeout_sec: float | None = 60.0
     qr_max_retries: int = 10
-    qr_max_workers: int = 8
-    qr_min_interval_sec: float = 2.5
+    qr_max_workers: int = 4
+    qr_min_interval_sec: float = 3.2
 
-    # Weighted RRF Fusion parameters (tuned on RETECO train 11 domains: k_rrf=10;
-    # alpha=0.5 is #1 on train11/dev, alpha=0.4 is the tie-free alternative)
-    rrf_alpha: float = 0.5
+    # Weighted RRF Fusion parameters (tuned on RETECO train 11 domains with recor-qr-v2:
+    # alpha=0.35, k_rrf=10 is #1 and tie-free on bm25_concat + dense_qr_v2)
+    rrf_alpha: float = 0.35
     rrf_k: int = 10
     rrf_top_k: int = 1000
 

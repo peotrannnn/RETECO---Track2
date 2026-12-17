@@ -32,6 +32,7 @@ from reteco.models import Document, ProcessedQuery, Turn
 from reteco.query_processing.base import load_or_build_queries
 from reteco.query_processing.rewriter import (
     LLMQueryRewriter,
+    PROMPT_VERSION,
     RewriteResult,
     _clean_rewritten_text,
     _extract_response_parts,
@@ -250,8 +251,14 @@ class TestMember1Pipeline(unittest.TestCase):
                 ),
             ]
 
+            self.assertEqual(PROMPT_VERSION, "recor-qr-v2")
             prompt_t1 = format_rewrite_prompt(turns[0], domain="drones")
             self.assertIn("(No previous conversation.)", prompt_t1)
+            self.assertNotIn("Quantified Anchor Carryover", prompt_t1)
+            prompt_t2 = format_rewrite_prompt(turns[1], domain="drones")
+            self.assertIn("Quantified Anchor Carryover (3-6 terms)", prompt_t2)
+            self.assertIn("Example 1:", prompt_t2)
+            self.assertIn("User: How do FPV motors get lubricated?", prompt_t2)
 
             calls: list[str] = []
 
@@ -287,6 +294,9 @@ class TestMember1Pipeline(unittest.TestCase):
             self.assertEqual(
                 resumed[1].text, "FPV brushless motor stator winding oil damage"
             )
+            self.assertEqual(resumed[0].metadata["prompt_branch"], "T1")
+            self.assertEqual(resumed[1].metadata["prompt_branch"], "T2+")
+            self.assertEqual(resumed[1].metadata["prompt_version"], "recor-qr-v2")
             self.assertFalse(resumed[1].metadata["fallback"])
             self.assertEqual(resumed[2].text, "What happens if it fails?")
             self.assertTrue(resumed[2].metadata["fallback"])

@@ -11,34 +11,41 @@ Repository triển khai, đánh giá và so sánh các phương pháp **Conversa
 
 ---
 
-## 1. Tiến độ dự án & Kết quả hiện tại *(Cập nhật 2026-12-15)*
+## 1. Tiến độ dự án & Kết quả hiện tại *(Cập nhật 2026-12-17)*
 
 ### Trạng thái hoàn thành
 - **Mã nguồn Sub-track 2a (100%):** Đầy đủ cho cả 2 nhánh Thành viên 1 & Thành viên 2 trong `src/reteco/`:
-  - *Khung dùng chung & Dense / Fusion / Rerank / Cranfield:* `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `main.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF), `ranking/reranker.py` (Cross-Encoder Reranker), `evaluation/{trec_io,eval_runner,cranfield}.py`.
-  - *Lexical BM25 / Query Rewriting / Phân tích:* `indexing/bm25_indexer.py` (tự nhận diện JDK, cache Lucene/Gensim & xuất thống kê term), `retrieval/bm25.py` (khớp parity với `official_baseline.py`), `query_processing/rewriter.py` (**Gemma 4 `gemma-4-31b-it`**, prompt `recor-qr-v1`, 8 luồng + checkpoint từng turn), `evaluation/analyzer.py` (CLI `analyze` xuất Bảng 1, Bảng 2 `11 domains × T1..T5+`, Error Analysis & Running Example).
-- **Unit tests:** `13` tests trong `tests/` (`5` trong `test_member1_pipeline.py` + `8` trong `test_member2_pipeline.py`) chạy pass (test tích hợp Cranfield tự động `skip` nếu chưa tải `cranfield_data/`).
-- **EDA dữ liệu & Trực quan hóa:** Hoàn tất tại `scripts/domain_stats.py`, `scripts/eda/` và `reports/eda/` (gồm cả `reports/eda/retrieval_results/retrieval_eda_report.md` và 4 biểu đồ PNG trong `reports/eda/retrieval_results/figures/`).
+  - *Khung dùng chung & Dense / Fusion / Rerank / Cranfield:* `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `main.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF, mặc định `alpha=0.35, k_rrf=10`), `ranking/reranker.py` (Cross-Encoder Reranker), `evaluation/{trec_io,eval_runner,cranfield}.py`.
+  - *Lexical BM25 / Query Rewriting / Phân tích:* `indexing/bm25_indexer.py` (tự nhận diện JDK, cache Lucene/Gensim & xuất thống kê term), `retrieval/bm25.py` (khớp parity với `official_baseline.py`), `query_processing/rewriter.py` (**Gemma 4 `gemma-4-31b-it`**, prompt **`recor-qr-v2`** tự động tách nhánh `T1` / `T2+`, `thinking_level=MINIMAL`, `4` luồng + pacing `3.2s` + checkpoint từng turn), `evaluation/analyzer.py` (CLI `analyze` xuất Bảng 1, Bảng 2 `11 domains × T1..T5+`, Error Analysis & Running Example).
+- **Unit tests:** `16/16` tests trong `tests/` (`6` trong `test_member1_pipeline.py` + `10` trong `test_member2_pipeline.py`) chạy pass (test tích hợp Cranfield tự động `skip` nếu chưa tải `cranfield_data/`).
+- **EDA dữ liệu & Trực quan hóa:** Hoàn tất tại `scripts/domain_stats.py`, `scripts/eda/`, `reports/eda/` và `reports/retrieval_results/` (gồm `reports/retrieval_results/retrieval_eda_report.md` và 4 biểu đồ PNG trong `reports/retrieval_results/figures/`).
 - **Lập chỉ mục & Thực nghiệm đã chạy (lịch sử đầy đủ trong [logs/experiments.jsonl](logs/experiments.jsonl)):**
   - ✔ Index xong cả **Lucene BM25** (`308.69 MB`, thống kê term tại [reports/analysis/bm25_term_stats.md](reports/analysis/bm25_term_stats.md)) và **Dense `voyage-4-large` (`dim=1024`, FAISS `IndexFlatIP`)** cho toàn bộ **11/11 domains (`507,141` docs)**.
-  - ✔ Chạy Grid Search RRF trên **`train`** (11 domains, `2,113` turns): `fuse_train11_bm25_concat_train11_dense_qr_a0.5_k10` đạt **`0.55007`** (`Official = 0.55114`), `a0.4_k10` đạt **`0.54983`**.
-  - ✔ Chạy đầy đủ các cấu hình **BM25 (`raw`, `concat`, `qr`)**, **Dense (`concat`, `qr`)** và **Hybrid RRF** trên **`dev`** (11 domains, `858` turns) — báo cáo chi tiết tại [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md) và [reports/reteco_status_note.md](reports/reteco_status_note.md).
+  - ✔ **Nâng cấp Query Rewriting lên `recor-qr-v2` & Grid Search RRF trên `train` (11 domains, `2,113` turns):**
+    - `train11_dense_qr_v2` đạt **`0.53378`** (**`+0.0417`** so với `v1` `0.4921`, tăng trên **11/11 domains**); `train11_bm25_concat` (`0.45388`) vẫn vượt `train11_bm25_qr_v2` (`0.43540`).
+    - Grid Search RRF (`train11_bm25_concat + train11_dense_qr_v2`): **`#1` `a=0.35, k=10`** đạt **`0.56661`** (`Official = 0.56655`, `Recall@100 = 0.95308`, sạch ties), kế tiếp `a=0.30, k=10` (`0.56589`) và `a=0.40, k=10` (`0.56502`) — vượt xa mốc `v1` (`0.55007`).
+  - ✔ Chạy đầy đủ các cấu hình **BM25 (`raw`, `concat`, `qr`)**, **Dense (`concat`, `qr v1`, `qr v2`)** và **Hybrid RRF (`v1` & `v2`)** trên **`dev`** (11 domains, `858` turns) — báo cáo chi tiết tại [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md) và [reports/reteco_status_note.md](reports/reteco_status_note.md).
   - ✔ Chạy xong **Cranfield** (`1,400` docs / `225` queries) cho BM25, Dense và Hybrid.
 
 ### Tóm tắt kết quả chính thức trên RETECO `dev` (11 domains, 858 turns)
 
 | Hạng | Run ID | Chiến lược | `Macro nDCG@10` | `Official nDCG@10` | `Recall@10` | `Recall@100` | `MRR` |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **#1** | **`dev_fuse_bm25_concat_dense_qr_a0.5_k10`** | Hybrid RRF (`a=0.5, k=10`, tune `train11`) | **0.51734** | **0.52224** | 0.70667 | 0.94318 | **0.51065** |
-| #2 | `dev_fuse_bm25_concat_dense_qr_a0.4_k10` | Hybrid RRF (`a=0.4, k=10`, sạch ties) | 0.51464 | 0.51452 | **0.70732** | 0.94267 | 0.50628 |
-| #3 | `dev_fuse_bm25_concat_dense_qr_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, tune `train3`) | 0.51028 | 0.51018 | 0.70475 | 0.94576 | 0.50135 |
-| #4 | `dev_dense_qr` | Dense `voyage-4-large` + QR (`gemma-4-31b-it`) | 0.45850 | 0.45921 | 0.63686 | 0.91785 | 0.45579 |
-| **#5** | **`dev_bm25_concat`** | **Official Baseline: BM25 + `concat`** | **0.43787** | **0.43876** | 0.56307 | 0.82171 | 0.46231 |
-| #6 | `dev_dense_concat` | Dense `voyage-4-large` + `concat` | 0.42077 | 0.42115 | 0.61146 | 0.91098 | 0.41340 |
-| #7 | `dev_bm25_qr` | BM25 + QR (`gemma-4-31b-it`) | 0.37099 | 0.37093 | 0.51649 | 0.80916 | 0.38050 |
-| #8 | `dev_bm25_raw` | BM25 + `raw` (chỉ turn hiện tại) | 0.18267 | 0.18270 | 0.27943 | 0.55607 | 0.18617 |
+| **#1** | **`dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10`** | Hybrid RRF (`a=0.4, k=10`, QR `v2`, sạch ties) | **0.53416** | **0.53423** | **0.71091** | 0.94475 | **0.53707** |
+| #2 | `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, QR `v2`, #1 `train11`, sạch ties) | 0.52796 | 0.52807 | 0.70954 | **0.94579** | 0.53095 |
+| #3 | `dev_fuse_bm25_concat_dense_qr_a0.5_k10` | Hybrid RRF (`a=0.5, k=10`, QR `v1`, #1 `train11` v1) | 0.51734 | 0.52223 | 0.70667 | 0.94318 | 0.51065 |
+| #4 | `dev_fuse_bm25_concat_dense_qr_a0.4_k10` | Hybrid RRF (`a=0.4, k=10`, QR `v1`, sạch ties) | 0.51455 | 0.51444 | 0.70732 | 0.94267 | 0.50626 |
+| #5 | `dev_fuse_bm25_concat_dense_qr_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, QR `v1`, tune `train3`) | 0.51028 | 0.51018 | 0.70475 | 0.94576 | 0.50135 |
+| #6 | **`dev_dense_qr_v2`** | Dense `voyage-4-large` + QR **`recor-qr-v2`** (`gemma-4-31b-it`) | **0.48019** | **0.48078** | 0.67133 | 0.93805 | 0.47465 |
+| #7 | `dev_dense_qr` | Dense `voyage-4-large` + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.45851 | 0.45916 | 0.63686 | 0.91785 | 0.45580 |
+| **#8** | **`dev_bm25_concat`** | **Official Baseline: BM25 + `concat`** | **0.43787** | **0.43876** | 0.56307 | 0.82171 | 0.46231 |
+| #9 | `dev_dense_concat` | Dense `voyage-4-large` + `concat` | 0.42101 | 0.42117 | 0.61186 | 0.91098 | 0.41374 |
+| #10 | `dev_bm25_qr` | BM25 + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.37099 | 0.37093 | 0.51649 | 0.80916 | 0.38050 |
+| #11 | `dev_bm25_raw` | BM25 + `raw` (chỉ turn hiện tại) | 0.18267 | 0.18270 | 0.27943 | 0.55607 | 0.18617 |
 
-> **Lưu ý kỹ thuật về `a0.5_k10` vs. `a0.4_k10`:** Khi `alpha = 0.5`, có `271` cặp đồng điểm trong Top-10 giữa BM25 và Dense, khiến `pytrec_eval` (`0.51734`) và `scorer.py` (`0.52224`) chênh nhau `0.0049` do khác quy ước phá tie theo `doc_id`. Cấu hình `a0.4_k10` sạch ties (`0.51464` vs. `0.51452`) thích hợp làm mốc đối chứng bổ sung.
+> **Ghi chú kỹ thuật (`recor-qr-v2` & đồng điểm RRF):**
+> - Prompt `recor-qr-v2` giữ nguyên `recor-qr-v1` cho lượt đầu `T1` (`0.4548`) và áp dụng rewrite 1 dòng định lượng (`20–35` từ, `3–6` thực thể neo từ cả câu hỏi & câu trả lời trước + `0–2` khái niệm suy luận, 2-shot) cho `T2+`, giúp `dev_dense_qr_v2` tăng **`+0.0217`** (`0.45851 → 0.48019`) và đẩy Hybrid RRF (`a=0.4, k=10`) lên **`0.53416`** (**`+22.0%`** so với Official Baseline `0.43787`).
+> - Ở mốc `v1`, `alpha = 0.5` tạo `271` cặp đồng điểm trong Top-10 giữa BM25 và Dense, khiến `pytrec_eval` (`0.51734`) và `scorer.py` (`0.52223`) lệch `0.0049`. Cả hai cấu hình dẫn đầu của `v2` (`a=0.4` và `a=0.35`) đều sạch ties (`pytrec_eval` và `scorer.py` lệch `< 0.00012`).
 
 ### Tóm tắt kết quả trên Cranfield (1,400 docs / 225 queries — Đánh giá độc lập)
 
@@ -56,19 +63,19 @@ Bảng đầy đủ các độ đo bắt buộc trên toàn bộ tập tài li�
 
 ### Việc còn lại cần làm tiếp
 1. **Chạy Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`) trên máy có GPU** (khuyến nghị VRAM ≥ 8 GB, ổ trống ≥ 3 GB):
-   - **Trên RETECO `dev` (Top-100, tận dụng `Recall@100 ≈ 94.3%`):** dùng `--query-mode qr` và nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài:
+   - **Trên RETECO `dev` (Top-100, tận dụng `Recall@100 ≈ 94.5–94.6%`):** dùng `--query-mode qr` (đã có cache `recor-qr-v2`) và nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài:
      ```bash
      RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank \
-         --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 \
+         --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
          --query-mode qr --split dev --domain all --top-k 100
      ```
-     *(Nên chạy thêm trên bản sạch ties `dev_fuse_bm25_concat_dense_qr_a0.4_k10` để đối chiếu.)*
+     *(Nên chạy thêm trên bản `#1 train11` là `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` để đối chiếu.)*
    - **Trên Cranfield (Top-100):**
      ```bash
      uv run reteco cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100
      ```
    - **Cập nhật báo cáo phân tích sau khi rerank:** chạy lại `uv run reteco analyze ...` để bổ sung cột Rerank vào Bảng 1, Bảng 2 và Error Analysis.
-2. **Hoàn thiện Slide & Báo cáo CS419 (5 mục theo [TODO.md](TODO.md)):** Lấy số liệu từ [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md), [reports/reteco_status_note.md](reports/reteco_status_note.md) và 4 hình trong `reports/eda/retrieval_results/figures/`.
+2. **Hoàn thiện Slide & Báo cáo CS419 (5 mục theo [TODO.md](TODO.md)):** Lấy số liệu từ [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md), [reports/reteco_status_note.md](reports/reteco_status_note.md) và 4 hình trong `reports/retrieval_results/figures/`.
 3. *(Ngoài phạm vi hiện tại)* Phần sinh câu trả lời và chấm LLM Judge cho **Sub-tracks 2b/2c** chưa được triển khai.
 
 ---
@@ -142,22 +149,22 @@ uv run reteco retrieve --model dense --query-mode qr --split dev --domain all
 # 2. Kết hợp Hybrid Weighted RRF từ 2 run đã có (fail-fast nếu thiếu run đầu vào)
 uv run reteco fuse \
     --run-a dev_bm25_concat \
-    --run-b dev_dense_qr \
-    --alpha 0.5 --k-rrf 10 --split dev --domain all
+    --run-b dev_dense_qr_v2 \
+    --alpha 0.4 --k-rrf 10 --split dev --domain all
 
 # 3. Rerank Top-K bằng Cross-Encoder (nên chạy trên GPU)
 RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank \
-    --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 \
+    --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
     --query-mode qr --split dev --domain all --top-k 100
 
 # 4. Kiểm tra định dạng TREC & chấm điểm lại một run đã có
-uv run reteco eval --run dev_fuse_bm25_concat_dense_qr_a0.5_k10 --split dev --domain all
+uv run reteco eval --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 --split dev --domain all
 
 # 5. Xuất báo cáo phân tích (Bảng 1, Bảng 2 theo 11 domains × T1..T5+, Error Analysis)
 uv run reteco analyze \
-    --runs dev_bm25_raw,dev_bm25_concat,dev_bm25_qr,dev_dense_concat,dev_dense_qr,dev_fuse_bm25_concat_dense_qr_a0.4_k10,dev_fuse_bm25_concat_dense_qr_a0.5_k10 \
+    --runs dev_bm25_raw,dev_bm25_concat,dev_bm25_qr,dev_dense_concat,dev_dense_qr,dev_dense_qr_v2,dev_fuse_bm25_concat_dense_qr_a0.4_k10,dev_fuse_bm25_concat_dense_qr_a0.5_k10,dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10,dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
     --baseline dev_bm25_concat \
-    --target dev_fuse_bm25_concat_dense_qr_a0.5_k10 \
+    --target dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
     --split dev --domain all
 
 # 6. Pipeline Cranfield độc lập (retrieve | fuse | rerank | eval)
@@ -220,16 +227,17 @@ Các script gốc của BTC trong `src/reteco/starter_kit/` và `src/reteco/util
 │   ├── download_cranfield.py         # Tải & chuẩn hóa Cranfield từ University of Glasgow
 │   └── eda/
 │       ├── eda_data_quality.py       # EDA chất lượng dữ liệu & báo cáo tổng hợp
-│       └── eda_chunking.py           # EDA phân bố độ dài & đánh giá chiến lược chunking
+│       ├── eda_chunking.py           # EDA phân bố độ dài & đánh giá chiến lược chunking
+│       └── plot_retrieval_results.py # Vẽ 4 biểu đồ kết quả retrieval (dev & train11 RRF grid)
 ├── reports/
 │   ├── reteco_status_note.md         # Tóm tắt bảng kết quả train/dev/Cranfield & bước tiếp theo
 │   ├── analysis/
 │   │   ├── analysis_report.md        # Bảng 1, Bảng 2 (11 domains × T1..T5+) & Error Analysis
 │   │   └── bm25_term_stats.md        # Thống kê term BM25 trước/sau lọc trên 11 domains
-│   └── eda/
-│       ├── data_quality/             # Báo cáo & biểu đồ chất lượng dữ liệu
-│       ├── chunking/                 # Báo cáo & biểu đồ khảo sát chunking
-│       └── retrieval_results/        # Báo cáo phân tích retrieval + 4 biểu đồ PNG (`figures/`)
+│   ├── eda/
+│   │   ├── data_quality/             # Báo cáo & biểu đồ chất lượng dữ liệu
+│   │   └── chunking/                 # Báo cáo & biểu đồ khảo sát chunking
+│   └── retrieval_results/            # Báo cáo phân tích retrieval + 4 biểu đồ PNG (`figures/`)
 ├── tests/
 │   ├── test_member1_pipeline.py      # Unit tests cho BM25, Gemma 4 QR, Analyzer & Cranfield BM25
 │   └── test_member2_pipeline.py      # Unit tests cho Dense, RRF, Cross-Encoder, Cranfield & CLI
