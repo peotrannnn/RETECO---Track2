@@ -851,6 +851,182 @@ class TestMember2Pipeline(unittest.TestCase):
                 self.assertEqual(kwargs["batch_size"], 16)
                 self.assertEqual(kwargs["max_length"], 512)
                 self.assertEqual(kwargs["dtype"], "float16")
+                self.assertIsNone(kwargs["instruct"])
+
+    def test_reranker_instruct_end_to_end_client_cli_and_server(self) -> None:
+        import gzip as _gzip
+        import importlib.util
+        from fastapi.testclient import TestClient
+
+        from reteco.main import _cmd_rerank
+        from reteco.ranking.reranker import create_remote_reranker_score_fn
+
+        # 1. Remote client sends `"instruct"` when provided and omits it when blank/None
+        sent_payloads: list[dict[str, object]] = []
+
+        class _FakeHTTPResp:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> "_FakeHTTPResp":
+                return self
+
+            def __exit__(self, *_args: object) -> None:
+                return None
+
+        def fake_urlopen(req: object, timeout: float = 0.0) -> _FakeHTTPResp:
+            payload = json.loads(_gzip.decompress(req.data).decode("utf-8"))  # type: ignore[attr-defined]
+            sent_payloads.append(payload)
+            return _FakeHTTPResp(
+                json.dumps({"scores": [1.0] * len(payload["pairs"])}).encode("utf-8")
+            )
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            fn_with, _ = create_remote_reranker_score_fn(
+                api_url="https://demo.trycloudflare.com",
+                instruct="  Retrieve explanatory passages answering the query.  ",
+            )
+            fn_with([("q", "d")])
+            fn_none, _ = create_remote_reranker_score_fn(
+                api_url="https://demo.trycloudflare.com",
+                instruct="   ",
+            )
+            fn_none([("q", "d")])
+
+        self.assertEqual(
+            sent_payloads[0]["instruct"],
+            "Retrieve explanatory passages answering the query.",
+        )
+        self.assertNotIn("instruct", sent_payloads[1])
+
+        # 2. CLI `--instruct` forwards to CrossEncoderReranker and records in RunConfig
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            custom = Settings(
+                project_root=root,
+                reteco_data_dir=root / "reteco_data",
+                artifacts_dir=root / "artifacts",
+                runs_dir=root / "runs",
+                logs_dir=root / "logs",
+            )
+            src_run = custom.domain_run_dir("run_a", "drones") / "run.trec"
+            src_run.parent.mkdir(parents=True, exist_ok=True)
+            src_run.write_text("", encoding="utf-8")
+
+            parser = build_parser()
+            args = parser.parse_args(
+                [
+                    "rerank",
+                    "--run",
+                    "run_a",
+                    "--domain",
+                    "drones",
+                    "--instruct",
+                    "Prioritize authoritative evidence passages.",
+                ]
+            )
+            with (
+                patch("reteco.main.load_turns", return_value=[]),
+                patch("reteco.main.load_or_build_queries", return_value=[]),
+                patch("reteco.main.CrossEncoderReranker") as mock_ce,
+                patch("reteco.main.evaluate_domain_run", return_value={"NDCG@10": 0.0}),
+                patch("reteco.main.save_run_metadata") as mock_save_meta,
+                patch(
+                    "reteco.main.aggregate_run_summary",
+                    return_value={"domains": {}, "macro_average": {}},
+                ),
+            ):
+                _cmd_rerank(args, custom)
+                self.assertEqual(
+                    mock_ce.call_args.kwargs["instruct"],
+                    "Prioritize authoritative evidence passages.",
+                )
+                saved_cfg = mock_save_meta.call_args.args[0]
+                self.assertEqual(
+                    saved_cfg.ranking_config["rerank_instruct"],
+                    "Prioritize authoritative evidence passages.",
+                )
+
+        # 3. Kaggle HTTP server accepts `instruct` / `Instruct` and per-request `max_length`
+        server_path = Path(__file__).resolve().parent.parent / "scripts" / "kaggle_rerank_server.py"
+        spec = importlib.util.spec_from_file_location("kaggle_rerank_server", server_path)
+        assert spec is not None and spec.loader is not None
+        srv_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(srv_mod)
+
+        predict_calls: list[dict[str, object]] = []
+
+        class _FakeCrossEncoder:
+            def __init__(self, *_a: object, **_kw: object) -> None:
+                pass
+
+            def predict(self, pairs: list[tuple[str, str]], **kwargs: object) -> list[float]:
+                predict_calls.append({"pairs": pairs, "kwargs": kwargs})
+                return [float(len(d)) for _q, d in pairs]
+
+        with (
+            patch.object(srv_mod, "CrossEncoder", _FakeCrossEncoder),
+            patch.object(srv_mod.torch.cuda, "is_available", return_value=False),
+        ):
+            app = srv_mod.build_app(
+                model_name="Qwen/Qwen3-Reranker-0.6B",
+                max_length=1024,
+                multi_gpu=False,
+                default_instruct="Default server instruct",
+            )
+            with TestClient(app) as client:
+                h = client.get("/health").json()
+                self.assertEqual(h["default_instruct"], "Default server instruct")
+
+                # Per-request lowercase `instruct` + `max_length` override
+                r1 = client.post(
+                    "/rerank",
+                    json={
+                        "pairs": [["q1", "abcd"]],
+                        "instruct": "Custom local instruct",
+                        "max_length": 2048,
+                    },
+                )
+                self.assertEqual(r1.status_code, 200)
+                self.assertEqual(r1.json()["instruct"], "Custom local instruct")
+                self.assertEqual(r1.json()["max_length"], 2048)
+                self.assertEqual(predict_calls[-1]["kwargs"]["prompt"], "Custom local instruct")  # type: ignore[index]
+                self.assertEqual(
+                    predict_calls[-1]["kwargs"]["processing_kwargs"],  # type: ignore[index]
+                    {"text": {"max_length": 2048}},
+                )
+
+                # Capitalized `Instruct` alias + gzip request body
+                gz_body = _gzip.compress(
+                    json.dumps(
+                        {"pairs": [["q1", "ab"]], "Instruct": "Upper Instruct"}
+                    ).encode("utf-8")
+                )
+                r2 = client.post(
+                    "/rerank",
+                    content=gz_body,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Content-Encoding": "gzip",
+                    },
+                )
+                self.assertEqual(r2.status_code, 200)
+                self.assertEqual(r2.json()["instruct"], "Upper Instruct")
+                self.assertEqual(predict_calls[-1]["kwargs"]["prompt"], "Upper Instruct")  # type: ignore[index]
+                self.assertNotIn("processing_kwargs", predict_calls[-1]["kwargs"])  # type: ignore[arg-type]
+
+                # Omitted `instruct` falls back to server default
+                r3 = client.post("/rerank", json={"pairs": [["q1", "abc"]]})
+                self.assertEqual(r3.status_code, 200)
+                self.assertEqual(r3.json()["instruct"], "Default server instruct")
+                self.assertEqual(predict_calls[-1]["kwargs"]["prompt"], "Default server instruct")  # type: ignore[index]
+
+                # Invalid non-string `instruct` returns 422
+                r4 = client.post("/rerank", json={"pairs": [["q1", "abc"]], "instruct": 123})
+                self.assertEqual(r4.status_code, 422)
 
 
 if __name__ == "__main__":

@@ -116,11 +116,13 @@ def create_remote_reranker_score_fn(
     api_key: str | None = None,
     max_length: int = 1024,
     batch_size: int = 32,
+    instruct: str | None = None,
     timeout_sec: float = 180.0,
     max_retries: int = 4,
 ) -> tuple[PairScoreFn, Callable[[], None]]:
     """Create a remote HTTP client scorer (Way A) with gzip compression and retries."""
     endpoint = _normalize_rerank_endpoint(api_url)
+    cleaned_instruct = instruct.strip() if instruct and instruct.strip() else None
 
     def _score(pairs: list[tuple[str, str]]) -> list[float]:
         if not pairs:
@@ -133,6 +135,8 @@ def create_remote_reranker_score_fn(
         }
         if model_name:
             payload["model"] = model_name
+        if cleaned_instruct is not None:
+            payload["instruct"] = cleaned_instruct
 
         body = gzip.compress(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
         headers = {
@@ -197,6 +201,7 @@ def create_cross_encoder_score_fn(
     dtype: str = "auto",
     multi_gpu: bool = True,
     trust_remote_code: bool = False,
+    instruct: str | None = None,
 ) -> tuple[PairScoreFn, Callable[[], None]]:
     """Initialize a Sentence-Transformers CrossEncoder scorer (single or multi-GPU)."""
     try:
@@ -246,26 +251,23 @@ def create_cross_encoder_score_fn(
         target_devices = [f"cuda:{idx}" for idx in range(cuda_count)]
         pool = model.start_multi_process_pool(target_devices=target_devices)
 
+    cleaned_instruct = instruct.strip() if instruct and instruct.strip() else None
+
     def _score(pairs: list[tuple[str, str]]) -> list[float]:
         if not pairs:
             return []
+        predict_kwargs: dict[str, Any] = {
+            "batch_size": batch_size,
+            "show_progress_bar": False,
+            "convert_to_numpy": True,
+        }
+        if pool is not None:
+            predict_kwargs["pool"] = pool
+            predict_kwargs["chunk_size"] = max(batch_size * 4, 128)
+        if cleaned_instruct is not None:
+            predict_kwargs["prompt"] = cleaned_instruct
         with torch.inference_mode():
-            if pool is not None:
-                preds = model.predict(
-                    pairs,
-                    pool=pool,
-                    batch_size=batch_size,
-                    chunk_size=max(batch_size * 4, 128),
-                    show_progress_bar=False,
-                    convert_to_numpy=True,
-                )
-            else:
-                preds = model.predict(
-                    pairs,
-                    batch_size=batch_size,
-                    show_progress_bar=False,
-                    convert_to_numpy=True,
-                )
+            preds = model.predict(pairs, **predict_kwargs)
         return [float(x) for x in preds]
 
     def _cleanup() -> None:
@@ -298,6 +300,7 @@ class CrossEncoderReranker:
         api_url: str | None = None,
         api_key: str | None = None,
         api_batch_size: int | None = None,
+        instruct: str | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.model_name = model_name or self.settings.reranker_model_name
@@ -316,6 +319,10 @@ class CrossEncoderReranker:
         self.api_url = api_url if api_url is not None else self.settings.rerank_api_url
         self.api_key = api_key if api_key is not None else self.settings.rerank_api_key
         self.api_batch_size = api_batch_size or self.settings.rerank_api_batch_size
+        raw_instruct = instruct if instruct is not None else self.settings.rerank_instruct
+        self.instruct = (
+            raw_instruct.strip() if raw_instruct and raw_instruct.strip() else None
+        )
 
         self._score_fn = score_fn
         self._has_injected_score_fn = score_fn is not None
@@ -330,6 +337,7 @@ class CrossEncoderReranker:
                     api_key=self.api_key,
                     max_length=self.max_length,
                     batch_size=self.batch_size,
+                    instruct=self.instruct,
                     timeout_sec=self.settings.rerank_api_timeout_sec,
                     max_retries=self.settings.rerank_api_max_retries,
                 )
@@ -342,6 +350,7 @@ class CrossEncoderReranker:
                     dtype=self.dtype,
                     multi_gpu=self.multi_gpu,
                     trust_remote_code=self.trust_remote_code,
+                    instruct=self.instruct,
                 )
         return self._score_fn
 

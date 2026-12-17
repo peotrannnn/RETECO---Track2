@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     rerank_dtype: Literal["auto", "float16", "bfloat16", "float32"] = "auto"
     rerank_multi_gpu: bool = True
     rerank_trust_remote_code: bool = False
+    rerank_instruct: str | None = None
 
     # Optional Remote HTTP Reranker API (Way A: test small subsets against Kaggle/remote GPU)
     rerank_api_url: str | None = None

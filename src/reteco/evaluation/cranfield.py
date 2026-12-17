@@ -387,6 +387,7 @@ def run_cranfield_rerank(
     batch_size: int | None = None,
     max_length: int | None = None,
     dtype: str | None = None,
+    instruct: str | None = None,
     force: bool = False,
     settings: Settings | None = None,
     score_fn: PairScoreFn | None = None,
@@ -394,6 +395,10 @@ def run_cranfield_rerank(
     """Rerank Top-K candidates of a Cranfield run while preserving full-dataset tail."""
     cfg = settings or get_settings()
     effective_top_k = top_k if top_k is not None else cfg.rerank_top_k
+    raw_instruct = instruct if instruct is not None else cfg.rerank_instruct
+    effective_instruct = (
+        raw_instruct.strip() if raw_instruct and raw_instruct.strip() else None
+    )
     resolved_id = run_id or f"{source_run_id}_rerank{effective_top_k}"
     in_path = _cranfield_run_dir(source_run_id, cfg) / "run.trec"
     out_path = _cranfield_run_dir(resolved_id, cfg) / "run.trec"
@@ -413,6 +418,7 @@ def run_cranfield_rerank(
             dtype=dtype,
             api_url=api_url,
             api_key=api_key,
+            instruct=effective_instruct,
         )
         try:
             reranker.rerank_trec_file(
@@ -437,6 +443,7 @@ def run_cranfield_rerank(
             "source_run": source_run_id,
             "rerank_top_k": effective_top_k,
             "reranker_model": reranker_model or cfg.reranker_model_name,
+            "rerank_instruct": effective_instruct,
         },
     )
 

@@ -258,6 +258,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--no-multi-gpu", action="store_true")
     parser.add_argument("--trust-remote-code", action="store_true")
+    parser.add_argument(
+        "--instruct",
+        default=None,
+        help="Optional Instruct string for instruction-aware rerankers (e.g. Qwen3-Reranker).",
+    )
     parser.add_argument("--cranfield", action="store_true", help="Rerank Cranfield instead of RETECO domains")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--archive-out", type=Path, default=None, help="Optional .tar.gz output path")
@@ -299,26 +304,23 @@ def main() -> None:
 
     chunk_size = max(args.batch_size * 16, 512) if use_multi else max(args.batch_size * 8, 256)
 
+    effective_instruct = args.instruct.strip() if args.instruct and args.instruct.strip() else None
+
     def _score(pairs: list[tuple[str, str]]) -> list[float]:
         if not pairs:
             return []
+        predict_kwargs: dict[str, Any] = {
+            "batch_size": args.batch_size,
+            "show_progress_bar": False,
+            "convert_to_numpy": True,
+        }
+        if pool is not None:
+            predict_kwargs["pool"] = pool
+            predict_kwargs["chunk_size"] = max(args.batch_size * 4, 128)
+        if effective_instruct is not None:
+            predict_kwargs["prompt"] = effective_instruct
         with torch.inference_mode():
-            if pool is not None:
-                preds = model.predict(
-                    pairs,
-                    pool=pool,
-                    batch_size=args.batch_size,
-                    chunk_size=max(args.batch_size * 4, 128),
-                    show_progress_bar=False,
-                    convert_to_numpy=True,
-                )
-            else:
-                preds = model.predict(
-                    pairs,
-                    batch_size=args.batch_size,
-                    show_progress_bar=False,
-                    convert_to_numpy=True,
-                )
+            preds = model.predict(pairs, **predict_kwargs)
         return [float(x) for x in preds]
 
     timings: dict[str, float] = {}
@@ -394,6 +396,7 @@ def main() -> None:
                     "max_length": args.max_length,
                     "dtype": str(resolved_dtype),
                     "multi_gpu": use_multi,
+                    "instruct": effective_instruct,
                     "timings_sec": timings,
                 },
                 indent=2,

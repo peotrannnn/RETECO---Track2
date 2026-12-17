@@ -405,6 +405,10 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
         args.max_length if args.max_length is not None else settings.rerank_max_length
     )
     dtype = args.dtype if args.dtype is not None else settings.rerank_dtype
+    raw_instruct = (
+        args.instruct if args.instruct is not None else settings.rerank_instruct
+    )
+    instruct = raw_instruct.strip() if raw_instruct and raw_instruct.strip() else None
 
     # Validate upstream files exist before loading CrossEncoder weights
     for domain in domains:
@@ -422,6 +426,7 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
         dtype=dtype,
         api_url=api_url,
         api_key=api_key,
+        instruct=instruct,
     )
     processor = _resolve_query_processor(query_mode, settings=settings)
 
@@ -478,6 +483,7 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
             "rerank_top_k": top_k,
             "rerank_max_length": max_length,
             "rerank_backend": "remote_api" if api_url else "local_gpu",
+            "rerank_instruct": instruct,
         }
     )
 
@@ -612,6 +618,7 @@ def _cmd_cranfield(args: argparse.Namespace, settings: Settings) -> int:
             batch_size=args.batch_size,
             max_length=args.max_length,
             dtype=args.dtype,
+            instruct=args.instruct,
             force=args.force,
             settings=settings,
         )
@@ -673,6 +680,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_rerank.add_argument(
         "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default=None
     )
+    p_rerank.add_argument(
+        "--instruct",
+        "--rerank-instruct",
+        dest="instruct",
+        default=None,
+        help="Optional Instruct string sent to instruction-aware rerankers (e.g. Qwen3-Reranker).",
+    )
     p_rerank.add_argument("--split", choices=["train", "dev"], default=None)
     p_rerank.add_argument("--query-mode", choices=["raw", "concat", "qr"], default=None)
     p_rerank.add_argument("--domain", default="all")
@@ -727,6 +741,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_cran.add_argument("--max-length", type=int, default=None)
     p_cran.add_argument(
         "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default=None
+    )
+    p_cran.add_argument(
+        "--instruct",
+        "--rerank-instruct",
+        dest="instruct",
+        default=None,
+        help="Optional Instruct string sent to instruction-aware rerankers (e.g. Qwen3-Reranker).",
     )
     p_cran.add_argument("--score-threshold", type=float, default=None)
     p_cran.add_argument("--positive-only", action="store_true")
