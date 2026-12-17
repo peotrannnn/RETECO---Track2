@@ -382,6 +382,11 @@ def run_cranfield_rerank(
     score_threshold: float | None = None,
     positive_only: bool = False,
     reranker_model: str | None = None,
+    api_url: str | None = None,
+    api_key: str | None = None,
+    batch_size: int | None = None,
+    max_length: int | None = None,
+    dtype: str | None = None,
     force: bool = False,
     settings: Settings | None = None,
     score_fn: PairScoreFn | None = None,
@@ -403,6 +408,11 @@ def run_cranfield_rerank(
             settings=cfg,
             model_name=reranker_model,
             score_fn=score_fn,
+            batch_size=batch_size,
+            max_length=max_length,
+            dtype=dtype,
+            api_url=api_url,
+            api_key=api_key,
         )
         try:
             reranker.rerank_trec_file(

@@ -396,6 +396,15 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
             _, mb = _infer_split_and_mode(str(rc["run_b"]), split, None, settings)
             query_mode = _prefer_richer_mode(ma, mb)
     reranker_model = args.reranker_model or settings.reranker_model_name
+    api_url = args.api_url if args.api_url is not None else settings.rerank_api_url
+    api_key = args.api_key if args.api_key is not None else settings.rerank_api_key
+    batch_size = (
+        args.batch_size if args.batch_size is not None else settings.rerank_batch_size
+    )
+    max_length = (
+        args.max_length if args.max_length is not None else settings.rerank_max_length
+    )
+    dtype = args.dtype if args.dtype is not None else settings.rerank_dtype
 
     # Validate upstream files exist before loading CrossEncoder weights
     for domain in domains:
@@ -408,6 +417,11 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
     reranker = CrossEncoderReranker(
         settings=settings,
         model_name=reranker_model,
+        batch_size=batch_size,
+        max_length=max_length,
+        dtype=dtype,
+        api_url=api_url,
+        api_key=api_key,
     )
     processor = _resolve_query_processor(query_mode, settings=settings)
 
@@ -458,7 +472,14 @@ def _cmd_rerank(args: argparse.Namespace, settings: Settings) -> int:
     merged_models = dict(source_meta.model_versions) if source_meta else {}
     merged_models["reranker"] = reranker_model
     ranking_cfg = dict(source_meta.ranking_config) if source_meta else {}
-    ranking_cfg.update({"source_run": source_run, "rerank_top_k": top_k})
+    ranking_cfg.update(
+        {
+            "source_run": source_run,
+            "rerank_top_k": top_k,
+            "rerank_max_length": max_length,
+            "rerank_backend": "remote_api" if api_url else "local_gpu",
+        }
+    )
 
     run_config = RunConfig(
         run_id=run_id,
@@ -586,6 +607,11 @@ def _cmd_cranfield(args: argparse.Namespace, settings: Settings) -> int:
             score_threshold=args.score_threshold,
             positive_only=args.positive_only,
             reranker_model=args.reranker_model,
+            api_url=args.api_url,
+            api_key=args.api_key,
+            batch_size=args.batch_size,
+            max_length=args.max_length,
+            dtype=args.dtype,
             force=args.force,
             settings=settings,
         )
@@ -640,6 +666,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_rerank.add_argument("--run", required=True)
     p_rerank.add_argument("--top-k", type=int, default=None)
     p_rerank.add_argument("--reranker-model", default=None)
+    p_rerank.add_argument("--api-url", default=None)
+    p_rerank.add_argument("--api-key", default=None)
+    p_rerank.add_argument("--batch-size", type=int, default=None)
+    p_rerank.add_argument("--max-length", type=int, default=None)
+    p_rerank.add_argument(
+        "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default=None
+    )
     p_rerank.add_argument("--split", choices=["train", "dev"], default=None)
     p_rerank.add_argument("--query-mode", choices=["raw", "concat", "qr"], default=None)
     p_rerank.add_argument("--domain", default="all")
@@ -688,6 +721,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_cran.add_argument("--top-k", type=int, default=None)
     p_cran.add_argument("--rerank-top-k", type=int, default=None)
     p_cran.add_argument("--reranker-model", default=None)
+    p_cran.add_argument("--api-url", default=None)
+    p_cran.add_argument("--api-key", default=None)
+    p_cran.add_argument("--batch-size", type=int, default=None)
+    p_cran.add_argument("--max-length", type=int, default=None)
+    p_cran.add_argument(
+        "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default=None
+    )
     p_cran.add_argument("--score-threshold", type=float, default=None)
     p_cran.add_argument("--positive-only", action="store_true")
     p_cran.add_argument("--force", action="store_true")

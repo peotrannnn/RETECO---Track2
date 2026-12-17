@@ -78,13 +78,24 @@ class Settings(BaseSettings):
     rrf_k: int = 10
     rrf_top_k: int = 1000
 
-    # Cross-Encoder Reranker parameters (top_k=100 leverages Recall@100~94.3%,
-    # max_length=1024 avoids truncating long passages)
+    # Cross-Encoder / LLM Reranker parameters (top_k=100 leverages Recall@100~94.5%,
+    # max_length=1024 avoids truncating long passages; auto dtype picks float16 on T4,
+    # bfloat16 on Ampere+)
     reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
     rerank_top_k: int = 100
     rerank_batch_size: int = 32
     rerank_max_length: int = 1024
     rerank_device: str | None = None
+    rerank_dtype: Literal["auto", "float16", "bfloat16", "float32"] = "auto"
+    rerank_multi_gpu: bool = True
+    rerank_trust_remote_code: bool = False
+
+    # Optional Remote HTTP Reranker API (Way A: test small subsets against Kaggle/remote GPU)
+    rerank_api_url: str | None = None
+    rerank_api_key: str | None = None
+    rerank_api_batch_size: int = 256
+    rerank_api_timeout_sec: float = 180.0
+    rerank_api_max_retries: int = 4
 
     # Evaluation defaults
     eval_k_values: tuple[int, ...] = (1, 5, 10, 25, 50, 100)

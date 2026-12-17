@@ -673,6 +673,185 @@ class TestMember2Pipeline(unittest.TestCase):
                     self.assertEqual(captured_calls[-1]["output_dimension"], 2048)
                     self.assertEqual(captured_calls[-1]["input_type"], "query")
 
+    def test_reranker_dtype_resolution_for_t4_and_ampere(self) -> None:
+        from reteco.ranking.reranker import resolve_torch_dtype
+
+        fake_t4 = types.SimpleNamespace(
+            float16="fp16",
+            bfloat16="bf16",
+            float32="fp32",
+            cuda=types.SimpleNamespace(
+                is_available=lambda: True,
+                get_device_capability=lambda _idx: (7, 5),
+                is_bf16_supported=lambda: False,
+            ),
+        )
+        self.assertEqual(resolve_torch_dtype("auto", fake_t4), "fp16")
+        self.assertEqual(resolve_torch_dtype("auto", fake_t4, device="cpu"), "fp32")
+
+        fake_ampere = types.SimpleNamespace(
+            float16="fp16",
+            bfloat16="bf16",
+            float32="fp32",
+            cuda=types.SimpleNamespace(
+                is_available=lambda: True,
+                get_device_capability=lambda _idx: (8, 0),
+                is_bf16_supported=lambda: True,
+            ),
+        )
+        self.assertEqual(resolve_torch_dtype("auto", fake_ampere), "bf16")
+        self.assertEqual(resolve_torch_dtype("float16", fake_ampere), "fp16")
+
+    def test_remote_reranker_api_client_gzip_and_retry(self) -> None:
+        import gzip as _gzip
+        import io
+        import urllib.error
+
+        from reteco.ranking.reranker import create_remote_reranker_score_fn
+
+        seen_requests: list[dict[str, object]] = []
+        attempts = {"count": 0}
+
+        class _FakeHTTPResponse:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> "_FakeHTTPResponse":
+                return self
+
+            def __exit__(self, *_args: object) -> None:
+                return None
+
+        def fake_urlopen(req: object, timeout: float = 0.0) -> _FakeHTTPResponse:
+            attempts["count"] += 1
+            raw = _gzip.decompress(req.data)  # type: ignore[attr-defined]
+            payload = json.loads(raw.decode("utf-8"))
+            seen_requests.append(
+                {
+                    "url": req.full_url,  # type: ignore[attr-defined]
+                    "auth": req.get_header("Authorization"),  # type: ignore[attr-defined]
+                    "payload": payload,
+                    "timeout": timeout,
+                }
+            )
+            if attempts["count"] == 1:
+                raise urllib.error.HTTPError(
+                    req.full_url, 503, "Busy", hdrs={}, fp=io.BytesIO(b"retry")  # type: ignore[attr-defined,arg-type]
+                )
+            scores = [float(len(d)) for _q, d in payload["pairs"]]
+            return _FakeHTTPResponse(json.dumps({"scores": scores}).encode("utf-8"))
+
+        with (
+            patch("urllib.request.urlopen", side_effect=fake_urlopen),
+            patch("time.sleep") as mock_sleep,
+        ):
+            score_fn, cleanup = create_remote_reranker_score_fn(
+                api_url="https://example.trycloudflare.com",
+                model_name="Qwen/Qwen3-Reranker-0.6B",
+                api_key="secret-token",
+                max_length=1024,
+                batch_size=16,
+                max_retries=2,
+            )
+            out = score_fn([("q1", "short"), ("q1", "much longer doc")])
+            cleanup()
+
+        self.assertEqual(out, [5.0, 15.0])
+        self.assertEqual(attempts["count"], 2)
+        mock_sleep.assert_called_once()
+        self.assertEqual(seen_requests[-1]["url"], "https://example.trycloudflare.com/rerank")
+        self.assertEqual(seen_requests[-1]["auth"], "Bearer secret-token")
+        self.assertEqual(seen_requests[-1]["payload"]["model"], "Qwen/Qwen3-Reranker-0.6B")
+
+    def test_reranker_uses_remote_api_when_configured_and_cli_forwards_flags(self) -> None:
+        from reteco.main import _cmd_rerank
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            corpus_path = root / "documents.jsonl"
+            corpus_path.write_text(
+                "\n".join(
+                    [
+                        json.dumps({"doc_id": "d1", "content": "alpha"}),
+                        json.dumps({"doc_id": "d2", "content": "beta long text"}),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            in_run = root / "in.trec"
+            out_run = root / "out.trec"
+            write_trec_run(in_run, {"q1": [("d1", 1.0), ("d2", 0.5)]}, run_id="src")
+
+            with patch(
+                "reteco.ranking.reranker.create_remote_reranker_score_fn",
+                return_value=(lambda pairs: [float(len(d)) for _, d in pairs], lambda: None),
+            ) as mock_remote:
+                reranker = CrossEncoderReranker(
+                    api_url="https://demo.trycloudflare.com",
+                    api_batch_size=256,
+                )
+                reranker.rerank_trec_file(
+                    in_run_path=in_run,
+                    out_run_path=out_run,
+                    queries_by_qid={"q1": "query"},
+                    corpus_path=corpus_path,
+                    run_id="api_rerank",
+                    top_k=2,
+                )
+                reranker.close()
+
+            mock_remote.assert_called_once()
+            rows = read_trec_run(out_run)["q1"]
+            self.assertEqual([r.doc_id for r in rows], ["d2", "d1"])
+
+            parser = build_parser()
+            args = parser.parse_args(
+                [
+                    "rerank",
+                    "--run",
+                    "run_a",
+                    "--domain",
+                    "drones",
+                    "--api-url",
+                    "https://demo.trycloudflare.com",
+                    "--batch-size",
+                    "16",
+                    "--max-length",
+                    "512",
+                    "--dtype",
+                    "float16",
+                ]
+            )
+            custom = Settings(
+                project_root=root,
+                reteco_data_dir=root / "reteco_data",
+                artifacts_dir=root / "artifacts",
+                runs_dir=root / "runs",
+                logs_dir=root / "logs",
+            )
+            p = custom.domain_run_dir("run_a", "drones") / "run.trec"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("", encoding="utf-8")
+
+            with (
+                patch("reteco.main.load_turns", return_value=[]),
+                patch("reteco.main.load_or_build_queries", return_value=[]),
+                patch("reteco.main.CrossEncoderReranker") as mock_ce,
+                patch("reteco.main.evaluate_domain_run", return_value={"NDCG@10": 0.0}),
+                patch("reteco.main.save_run_metadata"),
+                patch("reteco.main.aggregate_run_summary", return_value={"domains": {}, "macro_average": {}}),
+            ):
+                _cmd_rerank(args, custom)
+                kwargs = mock_ce.call_args.kwargs
+                self.assertEqual(kwargs["api_url"], "https://demo.trycloudflare.com")
+                self.assertEqual(kwargs["batch_size"], 16)
+                self.assertEqual(kwargs["max_length"], 512)
+                self.assertEqual(kwargs["dtype"], "float16")
+
 
 if __name__ == "__main__":
     unittest.main()

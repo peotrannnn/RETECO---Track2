@@ -1,11 +1,23 @@
-"""Cross-Encoder reranker operating on Top-K candidates from an existing TREC run."""
+"""Cross-Encoder and LLM reranker operating on Top-K candidates from an existing TREC run.
+
+Supports two execution modes:
+- Way A (Remote API): Send candidate `(query, doc)` batches to a remote HTTP endpoint
+  (e.g., Kaggle 2x T4 FastAPI server exposed over a tunnel) for fast small-scale testing.
+- Way B (Direct GPU/CPU): Run `sentence-transformers` `CrossEncoder` locally or directly
+  on Kaggle/A100 GPUs with automatic `float16` (T4) / `bfloat16` (Ampere+) selection and
+  multi-GPU process pooling.
+"""
 
 from __future__ import annotations
 
 import gc
+import gzip
 import json
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable
 
 from tqdm import tqdm
 
@@ -14,6 +26,8 @@ from reteco.evaluation.trec_io import read_trec_run, write_trec_run
 from reteco.models import ScoredDoc
 
 PairScoreFn = Callable[[list[tuple[str, str]]], list[float]]
+
+_RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 
 
 def load_corpus_subset(
@@ -42,13 +56,149 @@ def load_corpus_subset(
     return subset
 
 
+def resolve_torch_dtype(
+    dtype_spec: str,
+    torch_mod: Any,
+    device: str | None = None,
+) -> Any:
+    """Resolve the safest high-throughput torch dtype for the target device.
+
+    On `"auto"`, selects `bfloat16` only on Ampere+ CUDA GPUs (compute capability >= 8.0)
+    where BF16 Tensor Cores exist; selects `float16` on Turing/Volta GPUs such as NVIDIA T4
+    (SM 7.5), and `float32` on CPU.
+    """
+    normalized = (dtype_spec or "auto").strip().lower()
+    explicit_map = {
+        "float16": torch_mod.float16,
+        "fp16": torch_mod.float16,
+        "bfloat16": torch_mod.bfloat16,
+        "bf16": torch_mod.bfloat16,
+        "float32": torch_mod.float32,
+        "fp32": torch_mod.float32,
+    }
+    if normalized in explicit_map:
+        return explicit_map[normalized]
+    if normalized != "auto":
+        raise ValueError(
+            f"Unsupported rerank_dtype '{dtype_spec}'. "
+            "Expected one of: auto, float16, bfloat16, float32."
+        )
+
+    if (device and device.startswith("cpu")) or not torch_mod.cuda.is_available():
+        return torch_mod.float32
+
+    dev_idx = 0
+    if device and device.startswith("cuda:"):
+        try:
+            dev_idx = int(device.split(":", 1)[1])
+        except ValueError:
+            dev_idx = 0
+
+    major, _minor = torch_mod.cuda.get_device_capability(dev_idx)
+    if major >= 8 and torch_mod.cuda.is_bf16_supported():
+        return torch_mod.bfloat16
+    return torch_mod.float16
+
+
+def _normalize_rerank_endpoint(api_url: str) -> str:
+    """Normalize base URL or `/rerank` endpoint URL."""
+    cleaned = api_url.strip().rstrip("/")
+    if not cleaned:
+        raise ValueError("rerank_api_url must not be empty.")
+    if cleaned.endswith("/rerank"):
+        return cleaned
+    return f"{cleaned}/rerank"
+
+
+def create_remote_reranker_score_fn(
+    api_url: str,
+    model_name: str | None = None,
+    api_key: str | None = None,
+    max_length: int = 1024,
+    batch_size: int = 32,
+    timeout_sec: float = 180.0,
+    max_retries: int = 4,
+) -> tuple[PairScoreFn, Callable[[], None]]:
+    """Create a remote HTTP client scorer (Way A) with gzip compression and retries."""
+    endpoint = _normalize_rerank_endpoint(api_url)
+
+    def _score(pairs: list[tuple[str, str]]) -> list[float]:
+        if not pairs:
+            return []
+
+        payload: dict[str, Any] = {
+            "pairs": [[q, d] for q, d in pairs],
+            "max_length": max_length,
+            "batch_size": batch_size,
+        }
+        if model_name:
+            payload["model"] = model_name
+
+        body = gzip.compress(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+        headers = {
+            "Content-Type": "application/json",
+            "Content-Encoding": "gzip",
+            "Accept": "application/json",
+            "User-Agent": "reteco-reranker-client/1.0",
+        }
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+
+        last_exc: Exception | None = None
+        for attempt in range(max_retries + 1):
+            req = urllib.request.Request(
+                endpoint,
+                data=body,
+                headers=headers,
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    raw = resp.read().decode("utf-8")
+                data = json.loads(raw)
+                scores = data.get("scores")
+                if not isinstance(scores, list) or len(scores) != len(pairs):
+                    raise RuntimeError(
+                        f"Remote reranker at {endpoint} returned invalid scores "
+                        f"(expected {len(pairs)}, got {type(scores).__name__})."
+                    )
+                return [float(s) for s in scores]
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="replace")[:500]
+                if exc.code not in _RETRYABLE_HTTP_CODES or attempt >= max_retries:
+                    raise RuntimeError(
+                        f"Remote reranker HTTP {exc.code} from {endpoint}: {err_body}"
+                    ) from exc
+                last_exc = exc
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+                if attempt >= max_retries:
+                    raise RuntimeError(
+                        f"Remote reranker request failed after {max_retries + 1} attempts "
+                        f"({endpoint}): {exc}"
+                    ) from exc
+                last_exc = exc
+
+            backoff = min(2**attempt, 16)
+            time.sleep(backoff)
+
+        raise RuntimeError(f"Remote reranker failed ({endpoint}): {last_exc}")
+
+    def _cleanup() -> None:
+        return None
+
+    return _score, _cleanup
+
+
 def create_cross_encoder_score_fn(
     model_name: str,
-    max_length: int = 512,
+    max_length: int = 1024,
     batch_size: int = 32,
     device: str | None = None,
+    dtype: str = "auto",
+    multi_gpu: bool = True,
+    trust_remote_code: bool = False,
 ) -> tuple[PairScoreFn, Callable[[], None]]:
-    """Initialize a Sentence-Transformers CrossEncoder scorer and cleanup hook."""
+    """Initialize a Sentence-Transformers CrossEncoder scorer (single or multi-GPU)."""
     try:
         import torch
     except ImportError as exc:
@@ -64,27 +214,65 @@ def create_cross_encoder_score_fn(
             "Install dependencies with `uv sync`."
         ) from exc
 
-    resolved_device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    cuda_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    use_multi_gpu = (
+        multi_gpu
+        and cuda_count > 1
+        and (device is None or device.strip().lower() == "cuda")
+    )
+
+    resolved_device = device or ("cuda" if cuda_count > 0 else "cpu")
+    resolved_dtype = resolve_torch_dtype(
+        dtype_spec=dtype,
+        torch_mod=torch,
+        device="cuda:0" if use_multi_gpu else resolved_device,
+    )
+
+    model_kwargs: dict[str, Any] = {"dtype": resolved_dtype}
+    if resolved_dtype in (torch.float16, torch.bfloat16) and cuda_count > 0:
+        model_kwargs["attn_implementation"] = "sdpa"
+
+    init_device = "cpu" if use_multi_gpu else resolved_device
     model: Any = CrossEncoder(
         model_name,
         max_length=max_length,
-        device=resolved_device,
+        device=init_device,
+        trust_remote_code=trust_remote_code,
+        model_kwargs=model_kwargs,
     )
+
+    pool: dict[str, Any] | None = None
+    if use_multi_gpu:
+        target_devices = [f"cuda:{idx}" for idx in range(cuda_count)]
+        pool = model.start_multi_process_pool(target_devices=target_devices)
 
     def _score(pairs: list[tuple[str, str]]) -> list[float]:
         if not pairs:
             return []
         with torch.inference_mode():
-            preds = model.predict(
-                pairs,
-                batch_size=batch_size,
-                show_progress_bar=False,
-                convert_to_numpy=True,
-            )
+            if pool is not None:
+                preds = model.predict(
+                    pairs,
+                    pool=pool,
+                    batch_size=batch_size,
+                    chunk_size=max(batch_size * 4, 128),
+                    show_progress_bar=False,
+                    convert_to_numpy=True,
+                )
+            else:
+                preds = model.predict(
+                    pairs,
+                    batch_size=batch_size,
+                    show_progress_bar=False,
+                    convert_to_numpy=True,
+                )
         return [float(x) for x in preds]
 
     def _cleanup() -> None:
-        nonlocal model
+        nonlocal model, pool
+        if model is not None and pool is not None:
+            model.stop_multi_process_pool(pool)
+        pool = None
         model = None
         gc.collect()
         if torch.cuda.is_available():
@@ -94,7 +282,7 @@ def create_cross_encoder_score_fn(
 
 
 class CrossEncoderReranker:
-    """Reranks Top-K candidates per query from an existing run using Cross-Encoder."""
+    """Reranks Top-K candidates per query from an existing run via local GPU or remote API."""
 
     def __init__(
         self,
@@ -104,24 +292,68 @@ class CrossEncoderReranker:
         batch_size: int | None = None,
         max_length: int | None = None,
         device: str | None = None,
+        dtype: str | None = None,
+        multi_gpu: bool | None = None,
+        trust_remote_code: bool | None = None,
+        api_url: str | None = None,
+        api_key: str | None = None,
+        api_batch_size: int | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.model_name = model_name or self.settings.reranker_model_name
         self.batch_size = batch_size or self.settings.rerank_batch_size
         self.max_length = max_length or self.settings.rerank_max_length
-        self.device = device or self.settings.rerank_device
+        self.device = device if device is not None else self.settings.rerank_device
+        self.dtype = dtype or self.settings.rerank_dtype
+        self.multi_gpu = (
+            multi_gpu if multi_gpu is not None else self.settings.rerank_multi_gpu
+        )
+        self.trust_remote_code = (
+            trust_remote_code
+            if trust_remote_code is not None
+            else self.settings.rerank_trust_remote_code
+        )
+        self.api_url = api_url if api_url is not None else self.settings.rerank_api_url
+        self.api_key = api_key if api_key is not None else self.settings.rerank_api_key
+        self.api_batch_size = api_batch_size or self.settings.rerank_api_batch_size
+
         self._score_fn = score_fn
+        self._has_injected_score_fn = score_fn is not None
         self._cleanup_fn: Callable[[], None] | None = None
 
     def _get_score_fn(self) -> PairScoreFn:
         if self._score_fn is None:
-            self._score_fn, self._cleanup_fn = create_cross_encoder_score_fn(
-                model_name=self.model_name,
-                max_length=self.max_length,
-                batch_size=self.batch_size,
-                device=self.device,
-            )
+            if self.api_url:
+                self._score_fn, self._cleanup_fn = create_remote_reranker_score_fn(
+                    api_url=self.api_url,
+                    model_name=self.model_name,
+                    api_key=self.api_key,
+                    max_length=self.max_length,
+                    batch_size=self.batch_size,
+                    timeout_sec=self.settings.rerank_api_timeout_sec,
+                    max_retries=self.settings.rerank_api_max_retries,
+                )
+            else:
+                self._score_fn, self._cleanup_fn = create_cross_encoder_score_fn(
+                    model_name=self.model_name,
+                    max_length=self.max_length,
+                    batch_size=self.batch_size,
+                    device=self.device,
+                    dtype=self.dtype,
+                    multi_gpu=self.multi_gpu,
+                    trust_remote_code=self.trust_remote_code,
+                )
         return self._score_fn
+
+    def _resolve_outer_chunk_size(self) -> int:
+        """Choose outer chunk size suited to the active scoring backend."""
+        if self._has_injected_score_fn:
+            return self.batch_size
+        if self.api_url:
+            return self.api_batch_size
+        if self.multi_gpu:
+            return max(self.batch_size * 16, 512)
+        return max(self.batch_size * 8, 256)
 
     def rerank_run(
         self,
@@ -137,9 +369,10 @@ class CrossEncoderReranker:
             raise ValueError(f"top_k must be positive, got {top_k}")
 
         score_fn = self._get_score_fn()
+        chunk_size = self._resolve_outer_chunk_size()
         reranked: dict[str, list[ScoredDoc]] = {}
 
-        # Flatten Top-K pairs across queries for efficient batched GPU scoring
+        # Flatten Top-K pairs across queries for efficient batched GPU / API scoring
         flat_pairs: list[tuple[str, str]] = []
         slice_spans: list[tuple[str, int, int, list[ScoredDoc], list[ScoredDoc]]] = []
 
@@ -164,13 +397,14 @@ class CrossEncoderReranker:
             slice_spans.append((qid, start, end, valid_head, tail))
 
         all_scores: list[float] = []
+        desc = "  remote rerank" if self.api_url else "  cross-encoder rerank"
         for start in tqdm(
-            range(0, len(flat_pairs), self.batch_size),
-            desc="  cross-encoder rerank",
-            unit="batch",
+            range(0, len(flat_pairs), chunk_size),
+            desc=desc,
+            unit="chunk",
             leave=False,
         ):
-            batch_pairs = flat_pairs[start : start + self.batch_size]
+            batch_pairs = flat_pairs[start : start + chunk_size]
             all_scores.extend(score_fn(batch_pairs))
 
         for qid, start, end, head_docs, tail_docs in slice_spans:

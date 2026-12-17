@@ -15,9 +15,9 @@ Repository triển khai, đánh giá và so sánh các phương pháp **Conversa
 
 ### Trạng thái hoàn thành
 - **Mã nguồn Sub-track 2a (100%):** Đầy đủ cho cả 2 nhánh Thành viên 1 & Thành viên 2 trong `src/reteco/`:
-  - *Khung dùng chung & Dense / Fusion / Rerank / Cranfield:* `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `main.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF, mặc định `alpha=0.35, k_rrf=10`), `ranking/reranker.py` (Cross-Encoder Reranker), `evaluation/{trec_io,eval_runner,cranfield}.py`.
+  - *Khung dùng chung & Dense / Fusion / Rerank / Cranfield:* `config.py`, `models.py`, `data_loader.py`, `mornitoring.py`, `main.py`, `query_processing/{base,simple}.py`, `indexing/dense_indexer.py` (**Voyage AI `voyage-4-large`** + FAISS `IndexFlatIP`), `retrieval/dense.py`, `ranking/fusion.py` (Weighted RRF, mặc định `alpha=0.35, k_rrf=10`), `ranking/reranker.py` (Reranker đa chế độ: Remote HTTP API + Multi-GPU `auto` `float16`/`bfloat16`), `evaluation/{trec_io,eval_runner,cranfield}.py`.
   - *Lexical BM25 / Query Rewriting / Phân tích:* `indexing/bm25_indexer.py` (tự nhận diện JDK, cache Lucene/Gensim & xuất thống kê term), `retrieval/bm25.py` (khớp parity với `official_baseline.py`), `query_processing/rewriter.py` (**Gemma 4 `gemma-4-31b-it`**, prompt **`recor-qr-v2`** tự động tách nhánh `T1` / `T2+`, `thinking_level=MINIMAL`, `4` luồng + pacing `3.2s` + checkpoint từng turn), `evaluation/analyzer.py` (CLI `analyze` xuất Bảng 1, Bảng 2 `11 domains × T1..T5+`, Error Analysis & Running Example).
-- **Unit tests:** `16/16` tests trong `tests/` (`6` trong `test_member1_pipeline.py` + `10` trong `test_member2_pipeline.py`) chạy pass (test tích hợp Cranfield tự động `skip` nếu chưa tải `cranfield_data/`).
+- **Unit tests:** `19/19` tests trong `tests/` (`6` trong `test_member1_pipeline.py` + `13` trong `test_member2_pipeline.py`) chạy pass (test tích hợp Cranfield tự động `skip` nếu chưa tải `cranfield_data/`).
 - **EDA dữ liệu & Trực quan hóa:** Hoàn tất tại `scripts/domain_stats.py`, `scripts/eda/`, `reports/eda/` và `reports/retrieval_results/` (gồm `reports/retrieval_results/retrieval_eda_report.md` và 4 biểu đồ PNG trong `reports/retrieval_results/figures/`).
 - **Lập chỉ mục & Thực nghiệm đã chạy (lịch sử đầy đủ trong [logs/experiments.jsonl](logs/experiments.jsonl)):**
   - ✔ Index xong cả **Lucene BM25** (`308.69 MB`, thống kê term tại [reports/analysis/bm25_term_stats.md](reports/analysis/bm25_term_stats.md)) và **Dense `voyage-4-large` (`dim=1024`, FAISS `IndexFlatIP`)** cho toàn bộ **11/11 domains (`507,141` docs)**.
@@ -62,14 +62,33 @@ Bảng đầy đủ các độ đo bắt buộc trên toàn bộ tập tài li�
 > **Giải thích `Full-set P / R / F1` vs. `Sweep`:** Khi chấm trên toàn bộ 1,400 tài liệu mà không đặt ngưỡng điểm (`score_threshold=null`), Dense/Hybrid trả về tất cả 1,400 tài liệu cho mỗi query nên `R = 1.0` nhưng `P ≈ 0.00512`; còn `cranfield_bm25` chạy với `positive_only=true` (chỉ giữ tài liệu khớp term có điểm > 0, trung bình `968.72` docs/query). Khi áp dụng `best_threshold_sweep` trong `cranfield.py` (quét 40 bước để tối đa hóa macro `F1`), `F1` tăng lên `0.348–0.363`. *(Riêng `cranfield_bm25` trong `logs/experiments.jsonl` chạy với `positive_only=true` nên chưa lưu kèm `thr`, `P`, `R` của điểm sweep `0.20059`.)*
 
 ### Việc còn lại cần làm tiếp
-1. **Chạy Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`) trên máy có GPU** (khuyến nghị VRAM ≥ 8 GB, ổ trống ≥ 3 GB):
-   - **Trên RETECO `dev` (Top-100, tận dụng `Recall@100 ≈ 94.5–94.6%`):** dùng `--query-mode qr` (đã có cache `recor-qr-v2`) và nâng `RETECO_RERANK_MAX_LENGTH=1024` để tránh cắt cụt đoạn văn dài:
+1. **Chạy Reranker (so sánh Cross-Attention `BAAI/bge-reranker-v2-m3` vs gốc LLM `Qwen/Qwen3-Reranker-0.6B` / `mixedbread-ai/mxbai-rerank-large-v2` / `Qwen/Qwen3-Reranker-4B`)** với 2 chế độ hỗ trợ sẵn cho Kaggle 2× T4 hoặc GPU mạnh hơn:
+   - **Cách A — Test tập nhỏ qua Remote HTTP API (`scripts/kaggle_rerank_server.py`):**
      ```bash
-     RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank \
+     # Trên Kaggle 2x T4:
+     # pip install -q -U "sentence-transformers>=5.4.0" "transformers>=4.51.0" fastapi uvicorn
+     # python scripts/kaggle_rerank_server.py --model Qwen/Qwen3-Reranker-0.6B --port 8000 --api-key my-secret
+     # Mở tunnel: cloudflared tunnel --url http://127.0.0.1:8000
+
+     # Trên máy local (test nhanh 3 domain đại diện):
+     uv run reteco rerank \
          --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
-         --query-mode qr --split dev --domain all --top-k 100
+         --query-mode qr --split dev --domain drones,law,economics --top-k 100 \
+         --reranker-model Qwen/Qwen3-Reranker-0.6B \
+         --run-id dev_rerank_qwen3_0.6b_rep3 \
+         --api-url https://your-tunnel-url.trycloudflare.com \
+         --api-key my-secret
      ```
-     *(Nên chạy thêm trên bản `#1 train11` là `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` để đối chiếu.)*
+   - **Cách B — Chạy chính thức toàn bộ 11 domains trực tiếp trên GPU (Kaggle offline hoặc máy local/A100):**
+     - *Nếu chạy trực tiếp trên máy có GPU đủ bộ:*
+       ```bash
+       RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank \
+           --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
+           --query-mode qr --split dev --domain all --top-k 100 \
+           --reranker-model BAAI/bge-reranker-v2-m3
+       ```
+     - *Nếu chạy trên Kaggle 2× T4 (không cần JDK/`pyserini`/Python 3.13):* đóng gói bundle bằng `scripts/package_kaggle_bundle.py`, chạy `scripts/kaggle_rerank_offline.py` trên Kaggle, tải thư mục `runs/<out_run>` về local rồi chạy `uv run reteco eval` (chi tiết lệnh ở **Mục 4.1**).
+     *(Nên chạy đối chứng thêm trên bản `#1 train11` là `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10`.)*
    - **Trên Cranfield (Top-100):**
      ```bash
      uv run reteco cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100
@@ -152,10 +171,12 @@ uv run reteco fuse \
     --run-b dev_dense_qr_v2 \
     --alpha 0.4 --k-rrf 10 --split dev --domain all
 
-# 3. Rerank Top-K bằng Cross-Encoder (nên chạy trên GPU)
+# 3. Rerank Top-K trên GPU local (auto float16 trên T4 / bfloat16 trên Ampere+, multi-GPU)
+#    hoặc qua Remote API (--api-url, --api-key, --batch-size, --max-length, --dtype)
 RETECO_RERANK_MAX_LENGTH=1024 uv run reteco rerank \
     --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
-    --query-mode qr --split dev --domain all --top-k 100
+    --query-mode qr --split dev --domain all --top-k 100 \
+    --reranker-model BAAI/bge-reranker-v2-m3
 
 # 4. Kiểm tra định dạng TREC & chấm điểm lại một run đã có
 uv run reteco eval --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 --split dev --domain all
@@ -174,6 +195,32 @@ uv run reteco cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top
 ```
 
 > **Mẹo khi thử nghiệm cục bộ:** Nếu chạy thử `--domain drones,law,economics` trên một `run_id` đã có đủ 11 domain, `summary.json` sẽ được ghi theo tập domain vừa truyền; hãy chạy `uv run reteco eval --run <run_id> --domain all` khi muốn tổng hợp lại đủ 11 domain.
+
+### 4.1. Quy trình Rerank trên Kaggle 2× T4 (Cách B — Chạy offline nhiều domain)
+
+1. **Đóng gói bundle tối giản tại local** (chỉ gồm `documents.jsonl`, query cache, `run.trec` và script offline):
+   ```bash
+   uv run python scripts/package_kaggle_bundle.py \
+       --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
+       --split dev --query-mode qr --domain all \
+       --cranfield-run cranfield_dense_voyage-4-large
+   ```
+2. **Upload file `.tar.gz` trong `artifacts/` lên Kaggle Dataset** (giải nén vào `/kaggle/working/bundle`) và chạy với 2× T4 (`auto` dùng `float16` + multi-process pool trên `cuda:0`, `cuda:1`):
+   ```bash
+   pip install -q -U "sentence-transformers>=5.4.0" "transformers>=4.51.0" accelerate
+   python /kaggle/working/bundle/scripts/kaggle_rerank_offline.py \
+       --data-root /kaggle/working/bundle \
+       --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10 \
+       --out-run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10_rerank100_qwen3_0.6b \
+       --reranker-model Qwen/Qwen3-Reranker-0.6B \
+       --split dev --query-mode qr --domain all --top-k 100 \
+       --archive-out /kaggle/working/rerank_output.tar.gz
+   ```
+   *(Thêm `--cranfield --run cranfield_dense_voyage-4-large` nếu muốn rerank luôn Cranfield.)*
+3. **Tải `rerank_output.tar.gz` giải nén vào thư mục gốc repo** (`runs/<out_run>/`) rồi kiểm chuẩn & chấm điểm bằng CLI local:
+   ```bash
+   uv run reteco eval --run dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10_rerank100_qwen3_0.6b --split dev --domain all
+   ```
 
 ---
 
@@ -225,6 +272,9 @@ Các script gốc của BTC trong `src/reteco/starter_kit/` và `src/reteco/util
 ├── scripts/
 │   ├── domain_stats.py               # Thống kê corpus, hội thoại, turn depth & qrels cho 11 domain
 │   ├── download_cranfield.py         # Tải & chuẩn hóa Cranfield từ University of Glasgow
+│   ├── kaggle_rerank_server.py       # [Cách A] FastAPI server host reranker trên Kaggle 2× T4 qua tunnel
+│   ├── kaggle_rerank_offline.py      # [Cách B] Script rerank offline multi-GPU độc lập trên Kaggle
+│   ├── package_kaggle_bundle.py      # Đóng gói bundle tối giản (documents, queries, run.trec) cho Kaggle Cách B
 │   └── eda/
 │       ├── eda_data_quality.py       # EDA chất lượng dữ liệu & báo cáo tổng hợp
 │       ├── eda_chunking.py           # EDA phân bố độ dài & đánh giá chiến lược chunking
