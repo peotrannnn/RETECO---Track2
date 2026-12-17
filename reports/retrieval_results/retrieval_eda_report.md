@@ -18,8 +18,10 @@ Báo cáo phân tích định lượng và trực quan hóa kết quả thực n
 | **`dev_dense_qr_v2`** | **`qr v2`** | **0.4802** | **0.4808** | 0.3812 | 0.6713 | 0.9381 | 0.4747 |
 | `dev_fuse_bm25_concat_dense_qr_a0.4_k10` | Hybrid `v1` | 0.5146 | 0.5144 | 0.4158 | 0.7073 | 0.9427 | 0.5063 |
 | `dev_fuse_bm25_concat_dense_qr_a0.5_k10` | Hybrid `v1` | 0.5173 | 0.5222 | 0.4190 | 0.7067 | 0.9432 | 0.5107 |
+| `dev_rerank_mxbai_large_v2` | Rerank Top-100 (`mxbai-rerank-large-v2`) | 0.5112 | 0.5124 | 0.4162 | 0.6794 | 0.9448 | 0.5200 |
 | `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` | Hybrid `v2` (`#1 train11`) | 0.5280 | 0.5281 | 0.4304 | 0.7095 | **0.9458** | 0.5310 |
-| **`dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10`** | **Hybrid `v2` (`#1 dev`)** | **0.5342** | **0.5342** | **0.4386** | **0.7109** | 0.9448 | **0.5371** |
+| `dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10` | Hybrid `v2` (`#1 Stage 1`) | 0.5342 | 0.5342 | 0.4386 | 0.7109 | 0.9448 | 0.5371 |
+| **`dev_fuse_stage1_mxbai_a0.4_k10`** | **Stage 1 + Rerank RRF (`a=0.4, k=10`)** | **0.5548** | **0.5548** | **0.4579** | **0.7271** | 0.9448 | **0.5638** |
 
 ### Phát hiện cốt lõi
 1. **Tác động trái ngược của Query Mode lên BM25 vs. Dense:**
@@ -67,4 +69,24 @@ Báo cáo phân tích định lượng và trực quan hóa kết quả thực n
   - `biology / 5_turn_2` (T2): `BM25 (concat)` đạt `0.0000` vì ngập từ khóa chung *"twin"* từ lịch sử, trong khi `recor-qr-v2` xác định rõ thuật ngữ *"superfecundation in fraternal dizygotic twins ... two different fathers"*, giúp `Dense (qr v2)` và `Hybrid v2` đưa `gold_doc` (`Superfecundation_0.txt`) lên **Rank 1 (`nDCG@10 = 1.0000`)**.
   - `hardware / ex_10266_turn_2` (T2): `BM25 (concat)` đạt `0.0000` do nhiễu từ lịch sử về *"SATA SSD"*, trong khi `recor-qr-v2` làm rõ ngữ cảnh *"NVMe SSD instead of SATA SSD improve code build speeds, or is CPU the primary bottleneck"*, đưa `gold_doc` lên **Rank 1 (`nDCG@10 = 1.0000`)**.
 - **Worst Cases (cơ hội cho Cross-Encoder Reranking):**
-  - `earth_science / 1_turn_6` (T6, `delta = -0.7109`): `BM25 (concat)` tìm đúng `gold_doc` (`Tropical_cyclone1.txt`) ở **Rank 1**, nhưng nhánh Dense ưu tiên các đoạn fan-wiki tương tự hơn nên RRF kéo tụt hạng tài liệu gốc. Vì `Recall@100` của Hybrid `v2` đã đạt **`94.48–94.58%`**, bước **Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`)** có dư địa lớn để phục hồi trực tiếp các ca này.
+  - `earth_science / 1_turn_6` (T6, `delta = -0.7109`): `BM25 (concat)` tìm đúng `gold_doc` (`Tropical_cyclone1.txt`) ở **Rank 1**, nhưng nhánh Dense ưu tiên các đoạn fan-wiki tương tự hơn nên RRF kéo tụt hạng tài liệu gốc. Vì `Recall@100` của Hybrid `v2` đã đạt **`94.48–94.58%`**, bước **Reranking** có dư địa lớn để phục hồi trực tiếp các ca này.
+
+---
+
+## 6. Kết quả Reranking (`mxbai-rerank-large-v2`) & Stage 1 + Rerank Fusion (`dev`, 11 domains)
+
+*(Bổ sung từ [`reports/analysis/analysis_report.md`](../analysis/analysis_report.md) và [`logs/experiments.jsonl`](../../logs/experiments.jsonl). Lưu ý: 4 biểu đồ PNG ở trên phản ánh tập chạy Stage 1 trước bước reranking.)*
+
+1. **Sàng lọc mô hình Reranker trên 3 domains đại diện (`drones, law, economics`, 196 turns, `top_k=100`, `max_length=1024`, nguồn `dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10`):**
+   - `Qwen/Qwen3-Reranker-0.6B` (`dev_rerank_qwen3_0.6b_rep3`): `Macro nDCG@10 = 0.3859` (`Official = 0.3864`)
+   - `BAAI/bge-reranker-v2-m3` (`dev_rerank_bge_m3_rep3`): `Macro nDCG@10 = 0.4583` (`Official = 0.4584`)
+   - **`mixedbread-ai/mxbai-rerank-large-v2`** (`dev_rerank_mxbai_large_v2_rep3`): **`0.4783`** (`Official = 0.4790`) và khi fuse lại với Stage 1 (`alpha=0.4, k=10`) đạt **`0.5146`** trên `rep3`.
+2. **Rerank toàn bộ 11 domains (`dev_rerank_mxbai_large_v2` vs Stage 1 `dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10`):**
+   - Đứng một mình, `dev_rerank_mxbai_large_v2` đạt `Macro nDCG@10 = 0.5112` (`Official = 0.5124`, `MRR = 0.5200`).
+   - Reranker kéo điểm tăng mạnh ở nhóm domain cần suy luận/ngữ nghĩa sâu như `medicalsciences` (`0.3857 → 0.4416`, **`+0.0560`**), `law` (`0.3994 → 0.4488`, **`+0.0494`**), `psychology` (`0.6217 → 0.6325`, `+0.0108`), nhưng lại giảm ở các domain giàu thuật ngữ kỹ thuật hoặc tài liệu dài (`robotics` `-0.0886`, `sustainable_living` `-0.0739`, `hardware` `-0.0515`, `earth_science` `-0.0461`) khi bị thay thế hoàn toàn thứ hạng Stage 1.
+3. **Fuse Stage 1 + Rerank (`dev_fuse_stage1_mxbai_a0.4_k10`, Weighted RRF `alpha=0.4, k_rrf=10`):**
+   - Kết hợp `dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10` (trọng số `0.4`) và `dev_rerank_mxbai_large_v2` (trọng số `0.6`) giúp giữ ổn định các domain mạnh về lexical/hybrid đồng thời cộng hưởng tín hiệu reranker, đưa **`Macro nDCG@10`** lên **`0.5548`** (`0.55479`, `Official = 0.55480`), **`+0.0206`** so với Stage 1 (`0.5342`) và **`+26.7%`** so với Official Baseline (`0.4379`).
+   - Các chỉ số top-rank đều tăng rõ rệt: `nDCG@1` (`0.3892 → 0.4205`, `+0.0313`), `MRR` (`0.5371 → 0.5638`, `+0.0267`), `MAP@10` (`0.4386 → 0.4579`, `+0.0193`), `Recall@10` (`0.7109 → 0.7271`, `+0.0162`).
+   - Cải thiện **8/11 domains**: `psychology` (`0.6748`, `+0.0531`), `law` (`0.4512`, `+0.0518`), `medicalsciences` (`0.4364`, `+0.0507`), `drones` (`0.4674`, `+0.0305`), `economics` (`0.6237`, `+0.0281`), `politics` (`0.5029`, `+0.0218`), `biology` (`0.6945`, `+0.0154`), `hardware` (`0.4248`, `+0.0018`); chỉ giảm nhẹ ở `sustainable_living` (`-0.0050`), `earth_science` (`-0.0092`), `robotics` (`-0.0122`).
+   - Theo độ sâu lượt thoại (`T1..T5+`): tăng ở `T1` (`0.4562 → 0.4899`, `+0.0338`), `T2` (`0.5680 → 0.5861`, `+0.0181`), `T3` (`0.5683 → 0.5900`, `+0.0217`), `T5+` (`0.4776 → 0.5019`, `+0.0244`), chỉ dao động nhẹ ở `T4` (`0.5720 → 0.5686`, `-0.0034`).
+   - Minh họa Error Analysis tiêu biểu (`sustainable_living / 28_turn_5`, `T5+`): Stage 1 đặt `gold_doc` (`ENERGYSTARStrategicVisionandGuidingPrinciplespdf_3.txt`) ở Rank 3 (`nDCG@10 = 0.5000`), còn cả `dev_rerank_mxbai_large_v2` lẫn `dev_fuse_stage1_mxbai_a0.4_k10` đều đưa `gold_doc` lên **Rank 1 (`nDCG@10 = 1.0000`)**.

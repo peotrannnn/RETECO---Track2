@@ -24,28 +24,31 @@ Repository triển khai, đánh giá và so sánh các phương pháp **Conversa
   - ✔ **Nâng cấp Query Rewriting lên `recor-qr-v2` & Grid Search RRF trên `train` (11 domains, `2,113` turns):**
     - `train11_dense_qr_v2` đạt **`0.53378`** (**`+0.0417`** so với `v1` `0.4921`, tăng trên **11/11 domains**); `train11_bm25_concat` (`0.45388`) vẫn vượt `train11_bm25_qr_v2` (`0.43540`).
     - Grid Search RRF (`train11_bm25_concat + train11_dense_qr_v2`): **`#1` `a=0.35, k=10`** đạt **`0.56661`** (`Official = 0.56655`, `Recall@100 = 0.95308`, sạch ties), kế tiếp `a=0.30, k=10` (`0.56589`) và `a=0.40, k=10` (`0.56502`) — vượt xa mốc `v1` (`0.55007`).
-  - ✔ Chạy đầy đủ các cấu hình **BM25 (`raw`, `concat`, `qr`)**, **Dense (`concat`, `qr v1`, `qr v2`)** và **Hybrid RRF (`v1` & `v2`)** trên **`dev`** (11 domains, `858` turns) — báo cáo chi tiết tại [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md) và [reports/reteco_status_note.md](reports/reteco_status_note.md).
+  - ✔ Chạy đầy đủ các cấu hình **BM25 (`raw`, `concat`, `qr`)**, **Dense (`concat`, `qr v1`, `qr v2`)**, **Hybrid RRF (`v1` & `v2`)**, **Rerank (`mixedbread-ai/mxbai-rerank-large-v2`, Top-100)** và **Stage 1 + Rerank RRF Fusion** trên **`dev`** (11 domains, `858` turns) — báo cáo chi tiết tại [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md), [reports/retrieval_results/retrieval_eda_report.md](reports/retrieval_results/retrieval_eda_report.md) và [reports/reteco_status_note.md](reports/reteco_status_note.md).
   - ✔ Chạy xong **Cranfield** (`1,400` docs / `225` queries) cho BM25, Dense và Hybrid.
 
 ### Tóm tắt kết quả chính thức trên RETECO `dev` (11 domains, 858 turns)
 
 | Hạng | Run ID | Chiến lược | `Macro nDCG@10` | `Official nDCG@10` | `Recall@10` | `Recall@100` | `MRR` |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **#1** | **`dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10`** | Hybrid RRF (`a=0.4, k=10`, QR `v2`, sạch ties) | **0.53416** | **0.53423** | **0.71091** | 0.94475 | **0.53707** |
-| #2 | `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, QR `v2`, #1 `train11`, sạch ties) | 0.52796 | 0.52807 | 0.70954 | **0.94579** | 0.53095 |
-| #3 | `dev_fuse_bm25_concat_dense_qr_a0.5_k10` | Hybrid RRF (`a=0.5, k=10`, QR `v1`, #1 `train11` v1) | 0.51734 | 0.52223 | 0.70667 | 0.94318 | 0.51065 |
-| #4 | `dev_fuse_bm25_concat_dense_qr_a0.4_k10` | Hybrid RRF (`a=0.4, k=10`, QR `v1`, sạch ties) | 0.51455 | 0.51444 | 0.70732 | 0.94267 | 0.50626 |
-| #5 | `dev_fuse_bm25_concat_dense_qr_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, QR `v1`, tune `train3`) | 0.51028 | 0.51018 | 0.70475 | 0.94576 | 0.50135 |
-| #6 | **`dev_dense_qr_v2`** | Dense `voyage-4-large` + QR **`recor-qr-v2`** (`gemma-4-31b-it`) | **0.48019** | **0.48078** | 0.67133 | 0.93805 | 0.47465 |
-| #7 | `dev_dense_qr` | Dense `voyage-4-large` + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.45851 | 0.45916 | 0.63686 | 0.91785 | 0.45580 |
-| **#8** | **`dev_bm25_concat`** | **Official Baseline: BM25 + `concat`** | **0.43787** | **0.43876** | 0.56307 | 0.82171 | 0.46231 |
-| #9 | `dev_dense_concat` | Dense `voyage-4-large` + `concat` | 0.42101 | 0.42117 | 0.61186 | 0.91098 | 0.41374 |
-| #10 | `dev_bm25_qr` | BM25 + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.37099 | 0.37093 | 0.51649 | 0.80916 | 0.38050 |
-| #11 | `dev_bm25_raw` | BM25 + `raw` (chỉ turn hiện tại) | 0.18267 | 0.18270 | 0.27943 | 0.55607 | 0.18617 |
+| **#1** | **`dev_fuse_stage1_mxbai_a0.4_k10`** | **Stage 1 + Rerank RRF** (`a=0.4, k=10`, Stage 1 `#2` + `mxbai-rerank-large-v2`) | **0.55479** | **0.55480** | **0.72711** | 0.94475 | **0.56381** |
+| #2 | `dev_fuse_bm25_concat_dense_qr_v2_a0.4_k10` | Hybrid RRF Stage 1 (`a=0.4, k=10`, QR `v2`, sạch ties) | 0.53416 | 0.53423 | 0.71091 | 0.94475 | 0.53707 |
+| #3 | `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` | Hybrid RRF Stage 1 (`a=0.35, k=10`, QR `v2`, #1 `train11`, sạch ties) | 0.52796 | 0.52807 | 0.70954 | **0.94579** | 0.53095 |
+| #4 | `dev_fuse_bm25_concat_dense_qr_a0.5_k10` | Hybrid RRF (`a=0.5, k=10`, QR `v1`, #1 `train11` v1) | 0.51734 | 0.52223 | 0.70667 | 0.94318 | 0.51065 |
+| #5 | `dev_fuse_bm25_concat_dense_qr_a0.4_k10` | Hybrid RRF (`a=0.4, k=10`, QR `v1`, sạch ties) | 0.51455 | 0.51444 | 0.70732 | 0.94267 | 0.50626 |
+| #6 | `dev_rerank_mxbai_large_v2` | Rerank Top-100 (`mixedbread-ai/mxbai-rerank-large-v2`, `max_len=1024`) | 0.51115 | 0.51235 | 0.67938 | 0.94475 | 0.52000 |
+| #7 | `dev_fuse_bm25_concat_dense_qr_a0.35_k10` | Hybrid RRF (`a=0.35, k=10`, QR `v1`, tune `train3`) | 0.51028 | 0.51018 | 0.70475 | 0.94576 | 0.50135 |
+| #8 | **`dev_dense_qr_v2`** | Dense `voyage-4-large` + QR **`recor-qr-v2`** (`gemma-4-31b-it`) | **0.48019** | **0.48078** | 0.67133 | 0.93805 | 0.47465 |
+| #9 | `dev_dense_qr` | Dense `voyage-4-large` + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.45851 | 0.45916 | 0.63686 | 0.91785 | 0.45580 |
+| **#10** | **`dev_bm25_concat`** | **Official Baseline: BM25 + `concat`** | **0.43787** | **0.43876** | 0.56307 | 0.82171 | 0.46231 |
+| #11 | `dev_dense_concat` | Dense `voyage-4-large` + `concat` | 0.42101 | 0.42117 | 0.61186 | 0.91098 | 0.41374 |
+| #12 | `dev_bm25_qr` | BM25 + QR `recor-qr-v1` (`gemma-4-31b-it`) | 0.37099 | 0.37093 | 0.51649 | 0.80916 | 0.38050 |
+| #13 | `dev_bm25_raw` | BM25 + `raw` (chỉ turn hiện tại) | 0.18267 | 0.18270 | 0.27943 | 0.55607 | 0.18617 |
 
-> **Ghi chú kỹ thuật (`recor-qr-v2` & đồng điểm RRF):**
-> - Prompt `recor-qr-v2` giữ nguyên `recor-qr-v1` cho lượt đầu `T1` (`0.4548`) và áp dụng rewrite 1 dòng định lượng (`20–35` từ, `3–6` thực thể neo từ cả câu hỏi & câu trả lời trước + `0–2` khái niệm suy luận, 2-shot) cho `T2+`, giúp `dev_dense_qr_v2` tăng **`+0.0217`** (`0.45851 → 0.48019`) và đẩy Hybrid RRF (`a=0.4, k=10`) lên **`0.53416`** (**`+22.0%`** so với Official Baseline `0.43787`).
-> - Ở mốc `v1`, `alpha = 0.5` tạo `271` cặp đồng điểm trong Top-10 giữa BM25 và Dense, khiến `pytrec_eval` (`0.51734`) và `scorer.py` (`0.52223`) lệch `0.0049`. Cả hai cấu hình dẫn đầu của `v2` (`a=0.4` và `a=0.35`) đều sạch ties (`pytrec_eval` và `scorer.py` lệch `< 0.00012`).
+> **Ghi chú kỹ thuật (`recor-qr-v2`, Reranking & đồng điểm RRF):**
+> - Prompt `recor-qr-v2` giữ nguyên `recor-qr-v1` cho lượt đầu `T1` (`0.4548`) và áp dụng rewrite 1 dòng định lượng (`20–35` từ, `3–6` thực thể neo từ cả câu hỏi & câu trả lời trước + `0–2` khái niệm suy luận, 2-shot) cho `T2+`, giúp `dev_dense_qr_v2` tăng **`+0.0217`** (`0.45851 → 0.48019`) và đẩy Hybrid RRF Stage 1 (`a=0.4, k=10`) lên **`0.53416`** (**`+22.0%`** so với Official Baseline `0.43787`).
+> - Trên 3 domains đại diện (`drones, law, economics`), `mixedbread-ai/mxbai-rerank-large-v2` (`0.47828`) vượt `BAAI/bge-reranker-v2-m3` (`0.45833`) và `Qwen/Qwen3-Reranker-0.6B` (`0.38585`). Trên đủ **11 domains**, `dev_rerank_mxbai_large_v2` (`0.51115`) tăng mạnh ở `medicalsciences` (`+0.0560`) và `law` (`+0.0494`), nhưng giảm ở `robotics` / `sustainable_living`; khi **fuse Stage 1 + Rerank** (`alpha=0.4, k_rrf=10`), **`dev_fuse_stage1_mxbai_a0.4_k10`** đạt **`0.55479`** (`Official = 0.55480`, **`+0.02063`** so với Stage 1, **`+26.7%`** so với Official Baseline), cải thiện **8/11 domains**.
+> - Ở mốc `v1`, `alpha = 0.5` tạo `271` cặp đồng điểm trong Top-10 giữa BM25 và Dense, khiến `pytrec_eval` (`0.51734`) và `scorer.py` (`0.52223`) lệch `0.0049`. Các cấu hình `a=0.4`, `a=0.35` (`v2`) và `dev_fuse_stage1_mxbai_a0.4_k10` đều sạch ties (`pytrec_eval` và `scorer.py` lệch `< 0.00012`).
 
 ### Tóm tắt kết quả trên Cranfield (1,400 docs / 225 queries — Đánh giá độc lập)
 
@@ -62,7 +65,7 @@ Bảng đầy đủ các độ đo bắt buộc trên toàn bộ tập tài li�
 > **Giải thích `Full-set P / R / F1` vs. `Sweep`:** Khi chấm trên toàn bộ 1,400 tài liệu mà không đặt ngưỡng điểm (`score_threshold=null`), Dense/Hybrid trả về tất cả 1,400 tài liệu cho mỗi query nên `R = 1.0` nhưng `P ≈ 0.00512`; còn `cranfield_bm25` chạy với `positive_only=true` (chỉ giữ tài liệu khớp term có điểm > 0, trung bình `968.72` docs/query). Khi áp dụng `best_threshold_sweep` trong `cranfield.py` (quét 40 bước để tối đa hóa macro `F1`), `F1` tăng lên `0.348–0.363`. *(Riêng `cranfield_bm25` trong `logs/experiments.jsonl` chạy với `positive_only=true` nên chưa lưu kèm `thr`, `P`, `R` của điểm sweep `0.20059`.)*
 
 ### Việc còn lại cần làm tiếp
-1. **Chạy Reranker (so sánh Cross-Attention `BAAI/bge-reranker-v2-m3` vs gốc LLM `Qwen/Qwen3-Reranker-0.6B` / `mixedbread-ai/mxbai-rerank-large-v2` / `Qwen/Qwen3-Reranker-4B`)** với 2 chế độ hỗ trợ sẵn cho Kaggle 2× T4 hoặc GPU mạnh hơn:
+1. **Reranking mở rộng (tùy chọn):** Đã hoàn tất 11 domains cho `mixedbread-ai/mxbai-rerank-large-v2` (`dev_rerank_mxbai_large_v2`, `0.51115`) và fuse lại với Stage 1 (`dev_fuse_stage1_mxbai_a0.4_k10`, **`0.55479`**). Có thể đối chứng thêm `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-4B` trên 11 domains hoặc chạy rerank trên `dev_fuse_bm25_concat_dense_qr_v2_a0.35_k10` (`Recall@100 = 94.58%`) bằng 2 chế độ hỗ trợ sẵn cho Kaggle 2× T4 hoặc GPU mạnh hơn:
    - **Cách A — Test tập nhỏ qua Remote HTTP API (`scripts/kaggle_rerank_server.py`):**
      ```bash
      # Trên Kaggle 2x T4:
@@ -93,7 +96,7 @@ Bảng đầy đủ các độ đo bắt buộc trên toàn bộ tập tài li�
      ```bash
      uv run reteco cranfield rerank --run cranfield_dense_voyage-4-large --rerank-top-k 100
      ```
-   - **Cập nhật báo cáo phân tích sau khi rerank:** chạy lại `uv run reteco analyze ...` để bổ sung cột Rerank vào Bảng 1, Bảng 2 và Error Analysis.
+   - **Cập nhật báo cáo phân tích khi thêm mô hình mới:** chạy lại `uv run reteco analyze ...` để bổ sung cột vào Bảng 1, Bảng 2 và Error Analysis (đã cập nhật sẵn `dev_rerank_mxbai_large_v2` và `dev_fuse_stage1_mxbai_a0.4_k10`).
 2. **Hoàn thiện Slide & Báo cáo CS419 (5 mục theo [TODO.md](TODO.md)):** Lấy số liệu từ [reports/analysis/analysis_report.md](reports/analysis/analysis_report.md), [reports/reteco_status_note.md](reports/reteco_status_note.md) và 4 hình trong `reports/retrieval_results/figures/`.
 3. *(Ngoài phạm vi hiện tại)* Phần sinh câu trả lời và chấm LLM Judge cho **Sub-tracks 2b/2c** chưa được triển khai.
 

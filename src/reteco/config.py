@@ -81,10 +81,10 @@ class Settings(BaseSettings):
     # Cross-Encoder / LLM Reranker parameters (top_k=100 leverages Recall@100~94.5%,
     # max_length=1024 avoids truncating long passages; auto dtype picks float16 on T4,
     # bfloat16 on Ampere+)
-    reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
+    reranker_model_name: str = None
     rerank_top_k: int = 100
-    rerank_batch_size: int = 32
-    rerank_max_length: int = 1024
+    rerank_batch_size: int = 64
+    rerank_max_length: int = 2048
     rerank_device: str | None = None
     rerank_dtype: Literal["auto", "float16", "bfloat16", "float32"] = "auto"
     rerank_multi_gpu: bool = True
